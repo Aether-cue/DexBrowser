@@ -1,0 +1,1014 @@
+17:11:15.729
+Sistema
+Compilación
+ Render Start 
+17:11:15.729
+System
+Log
+ Build successful and cleared previous logs 
+17:11:16.929
+Backend
+Log
+ Environment variables updated. Dev server not running. 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:53.544 10095 I/dio.koma.browsr: Late-enabling -Xcheck:jni 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:53.562 10095 I/dio.koma.browsr: Using CollectorTypeCMC GC. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:53.569 10095 D/nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:53.664 10095 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:53.665 10095 W/ziparchive: Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory
+Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.233 10095 D/nativeloader: Configuring clns-7 for other apk /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64:/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.aistudio.koma.browsr 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.242 10095 V/GraphicsEnvironment: Currently set values for:
+angle_gl_driver_selection_pkgs=[]
+angle_gl_driver_selection_values=[]
+Global.Settings values are invalid: number of packages: 0, number of values: 0
+Neither updatable production driver nor prerelease driver is supported. 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.404 10095 W/HWUI    : Unknown dataspace 0 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.585 10095 W/dio.koma.browsr: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed) 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.598 10095 I/dio.koma.browsr: Compiler allocated 5250KB to compile void android.view.ViewRootImpl.performTraversals() 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.666 10095 D/nativeloader: Load /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64/libcrashhelper.so using ns clns-7 from class loader (caller=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!classes8.dex): ok 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.669 10095 D/GeckoThread: State changed to LAUNCHED 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.670 10095 I/GeckoThread: preparing to run Gecko 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.672 10095 D/nativeloader: Load /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64/libmozglue.so using ns clns-7 from class loader (caller=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!classes8.dex): ok 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.672 10095 D/GeckoThread: State changed to MOZGLUE_READY 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.680 10095 D/GeckoRuntime: Lifecycle: onCreate
+Lifecycle: onStart
+Lifecycle: onResume 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.683 10095 D/GeckoNetworkManager: Incoming event start for state OffNoListeners -> OnNoListeners 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.686 10095 D/GeckoNetworkManager: New network state: UP, WIFI, WIFI 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.696 10095 D/GeckoLoader: Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.697 10095 W/Settings: Setting animator_duration_scale has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only global URI. 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.700 10154 I/wsr:crashhelper: Late-enabling -Xcheck:jni 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.709 10095 D/GeckoLoader: Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64 
+17:11:30.393
+Android
+Error
+ 12-25 00:11:54.712 10095 E/GeckoLibLoad: Load sqlite start 
+17:11:30.393
+Android
+Error
+ 12-25 00:11:54.713 10095 E/GeckoLibLoad: Load sqlite done 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.713 10154 I/wsr:crashhelper: Using CollectorTypeCMC GC. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.713 10095 D/GeckoLoader: Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64 
+17:11:30.393
+Android
+Error
+ 12-25 00:11:54.713 10095 E/GeckoLibLoad: Load nss start
+Load nss done 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.713 10095 D/GeckoLoader: Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.717 10154 D/nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok 
+17:11:30.393
+Android
+Error
+ 12-25 00:11:54.739 10095 E/GeckoLibLoad: Loaded libs in 25.048375ms total, 3ms(32ms) user, 13ms(24ms) system, 0(0) faults 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.741 10095 D/GeckoThread: State changed to LIBS_READY 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.743 10095 W/GeckoThread: zerdatime 2187212 - runGecko 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.753 10154 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.754 10154 W/ziparchive: Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory
+Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.816 10095 I/Gecko:DumpUtils: Fifo watcher disabled via pref. 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.816 10095 I/com.aistudio.koma.browsr: type=1400 audit(0.0:110): avc:  denied  { bind } for  comm=4E65746C696E6B204D6F6E69746F72 scontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tcontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tclass=netlink_route_socket permissive=1 bug=b/155595000 app=com.aistudio.koma.browsr
+type=1400 audit(0.0:111): avc:  denied  { nlmsg_readpriv } for  comm=4E65746C696E6B204D6F6E69746F72 scontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tcontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tclass=netlink_route_socket permissive=1 bug=b/155595000 app=com.aistudio.koma.browsr
+type=1400 audit(0.0:112): avc:  denied  { nlmsg_getneigh } for  comm=4E65746C696E6B204D6F6E69746F72 scontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tcontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tclass=netlink_route_socket permissive=1 bug=b/155595000 app=com.aistudio.koma.browsr 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.859 10095 D/GeckoAppShell: System memory: 3920MB. 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.860 10095 W/dio.koma.browsr: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (unsupported, JNI, allowed)
+Accessing hidden field Ljava/lang/Boolean;->value:Z (max-target-p, JNI, denied)
+Accessing hidden field Ljava/lang/Integer;->value:I (max-target-p, JNI, denied)
+Accessing hidden field Ljava/lang/Long;->value:J (max-target-p, JNI, denied)
+Accessing hidden field Ljava/lang/Double;->value:D (max-target-p, JNI, denied) 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.861 10095 D/GeckoThread: State changed to JNI_READY 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.879 10095 D/ServiceAllocator: org.mozilla.gecko.process.GeckoChildProcessServices$tab11 updateBindings: BACKGROUND priority, 0 importance, 2 successful binds, 0 failed binds, 0 successful unbinds 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.905 10183 I/ma.browsr:tab11: Late-enabling -Xcheck:jni 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.921 10183 I/ma.browsr:tab11: Using CollectorTypeCMC GC. 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.925 10095 I/GeckoConsole: No chrome package registered for chrome://browser/content/built_in_addons.json 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.926 10183 D/nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.926 10095 I/GeckoConsole: 1798157514926	addons.xpi	WARN	Force scan SCOPE_APPLICATION (app-builtin-addons location missing from XPIStates) 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.951 10095 D/GeckoThread: State changed to PROFILE_READY 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.954 10183 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.955 10183 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.956 10183 W/ziparchive: Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory
+Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:54.962 10095 D/GeckoThread: State changed to RUNNING 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:54.964 10095 I/EGL_emulation: Opening libGLESv1_CM_emulation.so
+Opening libGLESv2_emulation.so 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.975 10095 W/HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without... 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:54.982 10095 W/HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:55.016 10095 I/Gralloc4: mapper 4.x is not supported 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:55.102 10095 I/Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.104 10095 D/GeckoNetworkManager: Incoming event receivedUpdate for state OnNoListeners -> OnNoListeners 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.105 10095 D/GeckoNetworkManager: New network state: UP, WIFI, WIFI 
+17:11:30.393
+Android
+Warning
+ 12-25 00:11:55.158 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.185 10095 D/GeckoNetworkManager: Incoming event enableNotifications for state OnNoListeners -> OnWithListeners
+New network state: UP, WIFI, WIFI 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.262 10095 D/GeckoNetworkManager: Incoming event receivedUpdate for state OnWithListeners -> OnWithListeners 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.272 10095 D/GeckoNetworkManager: New network state: UP, WIFI, WIFI 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.439 10154 D/nativeloader: Configuring clns-7 for other apk /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64:/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.aistudio.koma.browsr 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.467 10154 V/GraphicsEnvironment: Currently set values for:
+angle_gl_driver_selection_pkgs=[] 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.468 10154 V/GraphicsEnvironment: angle_gl_driver_selection_values=[]
+Global.Settings values are invalid: number of packages: 0, number of values: 0
+Neither updatable production driver nor prerelease driver is supported. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.691 10154 D/nativeloader: Load /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64/libcrashhelper.so using ns clns-7 from class loader (caller=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!classes8.dex): ok 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.888 10183 D/nativeloader: Configuring clns-7 for other apk /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64:/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.aistudio.koma.browsr 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.908 10183 V/GraphicsEnvironment: Currently set values for: 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:55.909 10183 V/GraphicsEnvironment: angle_gl_driver_selection_pkgs=[]
+angle_gl_driver_selection_values=[]
+Global.Settings values are invalid: number of packages: 0, number of values: 0
+Neither updatable production driver nor prerelease driver is supported. 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:56.011 10183 I/ServiceChildProcess: onCreate 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:56.016 10183 D/GeckoThread: State changed to LAUNCHED 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:56.017 10183 I/GeckoThread: preparing to run Gecko 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:56.290 10095 D/EGL_emulation: app_time_stats: avg=21.78ms min=1.00ms max=200.87ms count=37 
+17:11:30.393
+Android
+Log
+ 12-25 00:11:56.701 10095 I/GeckoConsole: 1798157516701	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequest
+1798157516701	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "web
+1798157516701	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:57.304 10095 D/EGL_emulation: app_time_stats: avg=6.23ms min=1.09ms max=14.50ms count=49 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:58.324 10095 D/EGL_emulation: app_time_stats: avg=8.06ms min=1.11ms max=21.44ms count=49 
+17:11:30.393
+Android
+Debug
+ 12-25 00:11:59.336 10095 D/EGL_emulation: app_time_stats: avg=8.28ms min=1.32ms max=18.08ms count=49 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:00.084 10095 D/ProfileInstaller: Installing profile for com.aistudio.koma.browsr 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:00.340 10095 D/EGL_emulation: app_time_stats: avg=6.78ms min=0.93ms max=18.66ms count=49 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.007 10095 D/WebExtension: handleMessage GeckoView:WebExtension:InstallPrompt 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.056 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalling 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.088 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalled 
+17:11:30.393
+Android
+Log
+ 12-25 00:12:01.096 10095 I/GeckoConsole: 1798157521096	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequest
+1798157521096	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "web 
+17:11:30.393
+Android
+Log
+ 12-25 00:12:01.097 10095 I/GeckoConsole: 1798157521097	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.183 10095 D/HardwareCodecCapability: Found candidate decoder c2.goldfish.vp9.decoder 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.185 10095 V/HardwareCodecCapability: Color: 0x7f000789
+Color: 0x7f420888
+Color: 0x13
+Color: 0x15
+Color: 0x14
+Color: 0x27
+Profile: 0x1/Level=0x100
+Profile: 0x4/Level=0x100 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.185 10095 D/HardwareCodecCapability: Found target decoder c2.goldfish.vp9.decoder. Color: 0x13
+Found candidate decoder c2.goldfish.vp9.decoder 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.185 10095 V/HardwareCodecCapability: Color: 0x7f000789
+Color: 0x7f420888
+Color: 0x13
+Color: 0x15
+Color: 0x14
+Color: 0x27
+Profile: 0x1/Level=0x100
+Profile: 0x4/Level=0x100 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.185 10095 D/HardwareCodecCapability: Found target decoder c2.goldfish.vp9.decoder. Color: 0x13 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.219 10095 D/ServiceAllocator: org.mozilla.gecko.process.GeckoChildProcessServices$gpu updateBindings: FOREGROUND priority, 0 importance, 3 successful binds, 0 failed binds, 0 successful unbinds 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.241 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabling 
+17:11:30.393
+Android
+Log
+ 12-25 00:12:01.243 10317 I/koma.browsr:gpu: Late-enabling -Xcheck:jni 
+17:11:30.393
+Android
+Log
+ 12-25 00:12:01.266 10317 I/koma.browsr:gpu: Using CollectorTypeCMC GC. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.279 10317 D/nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.289 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.307 10317 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.309 10317 W/ziparchive: Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.310 10317 W/ziparchive: Unable to open '/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.dm': No such file or directory 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.348 10095 D/EGL_emulation: app_time_stats: avg=8.79ms min=1.05ms max=40.89ms count=48 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.364 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.659 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.667 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.701 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabled
+No listener for GeckoView:WebExtension:OnEnabling 
+17:11:30.393
+Android
+Log
+ 12-25 00:12:01.721 10095 I/GeckoConsole: 1798157521721	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequest
+1798157521721	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "web 
+17:11:30.393
+Android
+Log
+ 12-25 00:12:01.725 10095 I/GeckoConsole: 1798157521725	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest. 
+17:11:30.393
+Android
+Debug
+ 12-25 00:12:01.737 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update 
+17:11:30.393
+Android
+Error
+ 12-25 00:12:01.789 10095 E/GeckoConsole: [JavaScript Error: "Promise resolved after context unloaded
+" {file: "moz-extension://75dd2877-57c0-48e5-ba44-47f471597c6c/js/vapi-background.js" line: 140}]
+get@moz-extension://75dd2877-57c0-48e5-ba44-47f471597c6c/js/vapi-background.js:140:37 
+17:11:30.393
+Android
+Warning
+ 12-25 00:12:01.881 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabled
+No listener for GeckoView:WebExtension:OnReady 
+17:11:30.393
+Android
+Error
+ 12-25 00:12:01.903 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.393
+Android
+Error
+ 12-25 00:12:01.904 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:01.905 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:01.906 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:01.907 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:01.921 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:01.926 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.129 10317 D/nativeloader: Configuring clns-7 for other apk /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64:/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.aistudio.koma.browsr 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.138 10317 V/GraphicsEnvironment: Currently set values for:
+angle_gl_driver_selection_pkgs=[]
+angle_gl_driver_selection_values=[]
+Global.Settings values are invalid: number of packages: 0, number of values: 0 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.139 10317 V/GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported. 
+17:11:30.394
+Android
+Log
+ 12-25 00:12:02.187 10317 I/ServiceChildProcess: onCreate 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.189 10317 D/GeckoThread: State changed to LAUNCHED 
+17:11:30.394
+Android
+Log
+ 12-25 00:12:02.190 10317 I/GeckoThread: preparing to run Gecko 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.210 10317 D/nativeloader: Load /data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64/libmozglue.so using ns clns-7 from class loader (caller=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/base.apk!classes8.dex): ok 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.211 10317 D/GeckoThread: State changed to MOZGLUE_READY 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.211 10317 D/GeckoLoader: Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64
+Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:02.212 10317 E/GeckoLibLoad: Load sqlite start
+Load sqlite done 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.212 10317 D/GeckoLoader: Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:02.212 10317 E/GeckoLibLoad: Load nss start
+Load nss done 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.212 10317 D/GeckoLoader: Library base=/data/app/~~w3VwOMNGKZeh2rPMZACECg==/com.aistudio.koma.browsr-lCM3enXQMb2kAco3EXAyhA==/lib/arm64 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:02.234 10317 E/GeckoLibLoad: Loaded libs in 21.164917ms total, 4ms(6ms) user, 4ms(3ms) system, 0(0) faults 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.237 10317 D/GeckoThread: State changed to LIBS_READY 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:02.237 10317 W/GeckoThread: zerdatime 2194706 - runGecko 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.241 10317 D/GeckoThread: State changed to RUNNING 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.356 10095 D/EGL_emulation: app_time_stats: avg=7.33ms min=1.39ms max=18.80ms count=47 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.519 10095 D/HardwareCodecCapability: Found candidate encoder c2.android.avc.encoder
+Found candidate encoder OMX.google.h264.encoder
+Found candidate encoder c2.android.vp8.encoder
+Found candidate encoder OMX.google.vp8.encoder
+Found candidate decoder c2.goldfish.vp8.decoder 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.519 10095 V/HardwareCodecCapability: Color: 0x7f000789
+Color: 0x7f420888
+Color: 0x13
+Color: 0x15
+Color: 0x14
+Color: 0x27
+Profile: 0x1/Level=0x1 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.519 10095 D/HardwareCodecCapability: Found target decoder c2.goldfish.vp8.decoder. Color: 0x13 
+17:11:30.394
+Android
+Log
+ 12-25 00:12:02.566 10317 I/EGL_emulation: Opening libGLESv1_CM_emulation.so 
+17:11:30.394
+Android
+Log
+ 12-25 00:12:02.567 10317 I/EGL_emulation: Opening libGLESv2_emulation.so 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:02.572 10317 D/HardwareCodecCapability: MIME support: SW audio/3gpp
+MIME support: SW audio/flac
+MIME support: SW video/hevc
+MIME support: HW video/x-vnd.on2.vp8
+MIME support: SW video/3gpp
+MIME support: SW audio/g711-mlaw
+MIME support: SW video/mp4v-es
+MIME support: SW audio/mp4a-latm
+MIME support: SW audio/vorbis
+MIME support: HW video/x-vnd.on2.vp9
+MIME support: SW video/av01
+MIME support: SW audio/raw
+MIME support: HW video/avc
+MIME support: SW audio/opus
+MIME support: SW audio/mpeg
+MIME support: SW audio/g711-alaw
+MIME support: SW audio/amr-wb
+MIME support: SW video/x-vnd.on2.vp8
+MIME support: SW video/avc
+MIME support: SW video/x-vnd.on2.vp9 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:03.361 10095 D/EGL_emulation: app_time_stats: avg=5.14ms min=0.95ms max=15.22ms count=51 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:03.479 10095 D/GeckoNetworkManager: Incoming event enableNotifications for state OnWithListeners -> null 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:03.479 10095 W/GeckoNetworkManager: Invalid event enableNotifications for state OnWithListeners 
+17:11:30.394
+Android
+Log
+ 12-25 00:12:03.979 10095 I/GeckoConsole: 1798157523979	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing permissions: Error processing permissions.5: Value "contextMenus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", 
+1798157523979	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+1798157523979	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing sidebar_action: An unexpected property was found in the WebExtension manifest. 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:04.371 10095 D/EGL_emulation: app_time_stats: avg=6.21ms min=1.11ms max=18.00ms count=50 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:04.807 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:05.021 10095 D/WebExtension: handleMessage GeckoView:WebExtension:InstallPrompt 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:05.024 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalling 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:05.375 10095 D/EGL_emulation: app_time_stats: avg=7.22ms min=0.95ms max=16.16ms count=50 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:05.457 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalled 
+17:11:30.394
+Android
+Log
+ 12-25 00:12:05.482 10095 I/GeckoConsole: 1798157525482	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing permissions: Error processing permissions.5: Value "contextMenus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest",  
+17:11:30.394
+Android
+Log
+ 12-25 00:12:05.483 10095 I/GeckoConsole: 1798157525483	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest. 
+17:11:30.394
+Android
+Log
+ 12-25 00:12:05.484 10095 I/GeckoConsole: 1798157525484	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing sidebar_action: An unexpected property was found in the WebExtension manifest. 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:05.506 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:05.508 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabling 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:05.539 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update 
+17:11:30.394
+Android
+Debug
+ 12-25 00:12:05.616 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update
+handleMessage GeckoView:BrowserAction:Update 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:05.780 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:05.788 10095 W/GeckoConsole: [JavaScript Warning: "In add-on {446900e4-71c2-419f-a6a7-df9c091e268b}, attempting to use listener "notifications.onButtonClicked", which is unimplemented." {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1330}] 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:05.794 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady 
+17:11:30.394
+Android
+Warning
+ 12-25 00:12:05.795 10095 W/GeckoConsole: [JavaScript Warning: "Loading failed for the <script> with source “moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/assets/685.js”." {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.html" line: 1}] 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:05.795 10095 E/GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1364}]
+getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1364:13
+recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1262:24
+_recv@resource://gre/modules/ConduitsChild.sys.mjs:90:20
+receiveMessage@resource://gre/modules/ConduitsParent.sys.mjs:474:20 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:05.796 10095 E/GeckoConsole: [JavaScript Error: "sendRemoveListener on closed conduit {446900e4-71c2-419f-a6a7-df9c091e268b}.63" {file: "resource://gre/modules/ConduitsChild.sys.mjs" line: 122}]
+_send@resource://gre/modules/ConduitsChild.sys.mjs:122:13
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:715:34
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:971:40
+getAPI/makeOnChangedEventTarget/register/<@chrome://extensions/content/child/ext-storage.js:8:170
+removeListener@resource://gre/modules/ExtensionCommon.sys.mjs:2956:7
+revoke@resource://gre/modules/ExtensionCommon.sys.mjs:2978:12
+close@resource://gre/modules/ExtensionCommon.sys.mjs:2983:10
+unload@resource://gre/modules/ExtensionCommon.sys.mjs:978:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:279:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:322:11
+destroyExtensionContext@resource://gre/modules/ExtensionPageChild.sys.mjs:494:15
+observe@resource://gre/modules/ExtensionPageChild.sys.mjs:395:12
+[JavaScript Error: "sendRemoveListener on closed conduit {446900e4-71c2-419f-a6a7-df9c091e268b}.63" {file: "resource://gre/modules/ConduitsChild.sys.mjs" line: 122}]
+_send@resource://gre/modules/ConduitsChild.sys.mjs:122:13
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:715:34
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:971:40
+getAPI/makeOnChangedEventTarget/register/<@chrome://extensions/content/child/ext-storage.js:8:170
+removeListener@resource://gre/modules/ExtensionCommon.sys.mjs:2956:7
+revoke@resource://gre/modules/ExtensionCommon.sys.mjs:2978:12
+close@resource://gre/modules/ExtensionCommon.sys.mjs:2983:10
+unload@resource://gre/modules/ExtensionCommon.sys.mjs:978:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:279:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:322:11
+destroyExtensionContext@resource://gre/modules/ExtensionPageChild.sys.mjs:494:15
+observe@resource://gre/modules/ExtensionPageChild.sys.mjs:395:12 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:05.797 10095 E/GeckoConsole: [JavaScript Error: "sendRemoveListener on closed conduit {446900e4-71c2-419f-a6a7-df9c091e268b}.63" {file: "resource://gre/modules/ConduitsChild.sys.mjs" line: 122}]
+_send@resource://gre/modules/ConduitsChild.sys.mjs:122:13
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:715:34
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:971:40
+getAPI/makeOnChangedEventTarget/register/<@chrome://extensions/content/child/ext-storage.js:8:170
+removeListener@resource://gre/modules/ExtensionCommon.sys.mjs:2956:7
+revoke@resource://gre/modules/ExtensionCommon.sys.mjs:2978:12
+close@resource://gre/modules/ExtensionCommon.sys.mjs:2983:10
+unload@resource://gre/modules/ExtensionCommon.sys.mjs:978:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:279:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:322:11
+destroyExtensionContext@resource://gre/modules/ExtensionPageChild.sys.mjs:494:15
+observe@resource://gre/modules/ExtensionPageChild.sys.mjs:395:12
+[JavaScript Error: "sendRemoveListener on closed conduit {446900e4-71c2-419f-a6a7-df9c091e268b}.63" {file: "resource://gre/modules/ConduitsChild.sys.mjs" line: 122}]
+_send@resource://gre/modules/ConduitsChild.sys.mjs:122:13
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:715:34
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:971:40
+getAPI/makeOnChangedEventTarget/register/<@chrome://extensions/content/child/ext-storage.js:8:170
+removeListener@resource://gre/modules/ExtensionCommon.sys.mjs:2956:7
+revoke@resource://gre/modules/ExtensionCommon.sys.mjs:2978:12
+close@resource://gre/modules/ExtensionCommon.sys.mjs:2983:10
+unload@resource://gre/modules/ExtensionCommon.sys.mjs:978:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:279:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:322:11
+destroyExtensionContext@resource://gre/modules/ExtensionPageChild.sys.mjs:494:15
+observe@resource://gre/modules/ExtensionPageChild.sys.mjs:395:12
+[JavaScript Error: "sendRemoveListener on closed conduit {446900e4-71c2-419f-a6a7-df9c091e268b}.63" {file: "resource://gre/modules/ConduitsChild.sys.mjs" line: 122}]
+_send@resource://gre/modules/ConduitsChild.sys.mjs:122:13
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:715:34
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:971:40
+getAPI/makeOnChangedEventTarget/register/<@chrome://extensions/content/child/ext-storage.js:8:170
+removeListener@resource://gre/modules/ExtensionCommon.sys.mjs:2956:7
+revoke@resource://gre/modules/ExtensionCommon.sys.mjs:2978:12
+close@resource://gre/modules/ExtensionCommon.sys.mjs:2983:10
+unload@resource://gre/modules/ExtensionCommon.sys.mjs:978:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:279:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:322:11
+destroyExtensionContext@resource://gre/modules/ExtensionPageChild.sys.mjs:494:15
+observe@resource://gre/modules/ExtensionPageChild.sys.mjs:395:12 
+17:11:30.394
+Android
+Error
+ 12-25 00:12:05.798 10095 E/GeckoConsole: [JavaScript Error: "sendRemoveListener on closed conduit {446900e4-71c2-419f-a6a7-df9c091e268b}.63" {file: "resource://gre/modules/ConduitsChild.sys.mjs" line: 122}]
+_send@resource://gre/modules/ConduitsChild.sys.mjs:122:13
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:715:34
+removeListener@resource://gre/modules/ExtensionChild.sys.mjs:971:40
+getAPI/makeOnChangedEventTarget/register/<@chrome://extensions/content/child/ext-storage.js:8:170
+removeListener@resource://gre/modules/ExtensionCommon.sys.mjs:2956:7
+revoke@resource://gre/modules/ExtensionCommon.sys.mjs:2978:12
+close@resource://gre/modules/ExtensionCommon.sys.mjs:2983:10
+unload@resource://gre/modules/ExtensionCommon.sys.mjs:978:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:279:11
+unload@resource://gre/modules/ExtensionPageChild.sys.mjs:322:11
+destroyExtensionContext@resource://gre/modules/ExtensionPageChild.sys.mjs:494:15
+observe@resource://gre/modules/ExtensionPageChild.sys.mjs:395:12 
+17:11:30.395
+Android
+Error
+ 12-25 00:12:05.799 10095 E/GeckoConsole: [JavaScript Error: "Promise rejected after context unloaded: Actor 'Conduits' destroyed before query 'RuntimeMessage' was resolved
+" {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js" line: 1}]
+4795/FV/<@moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js:1:1562908 
+17:11:30.395
+Android
+Warning
+ 12-25 00:12:05.800 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabled
+No listener for GeckoView:WebExtension:OnEnabling 
+17:11:30.395
+Android
+Error
+ 12-25 00:12:05.800 10095 E/GeckoConsole: [JavaScript Error: "AbortError: Actor 'Conduits' destroyed before query 'RunListener' was resolved"] 
+17:11:30.395
+Android
+Log
+ 12-25 00:12:05.820 10095 I/GeckoConsole: 1798157525820	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing permissions: Error processing permissions.5: Value "contextMenus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", 
+1798157525820	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+1798157525820	addons.webextension.{446900e4-71c2-419f-a6a7-df9c091e268b}	WARN	Loading extension '{446900e4-71c2-419f-a6a7-df9c091e268b}': Reading manifest: Warning processing sidebar_action: An unexpected property was found in the WebExtension manifest. 
+17:11:30.395
+Android
+Debug
+ 12-25 00:12:05.825 10095 D/WebExtension: handleMessage GeckoView:BrowserAction:Update 
+17:11:30.395
+Android
+Error
+ 12-25 00:12:05.832 10095 E/GeckoConsole: [JavaScript Error: "Promise resolved after context unloaded
+" {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js" line: 1}]
+4795/getStore/</<@moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js:1:1633106
+[JavaScript Error: "Promise resolved after context unloaded
+" {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js" line: 1}]
+4795/getStore/</<@moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js:1:1633106 
+17:11:30.395
+Android
+Error
+ 12-25 00:12:05.833 10095 E/GeckoConsole: [JavaScript Error: "Promise resolved after context unloaded
+" {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js" line: 1}]
+4795/getStore/</<@moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js:1:1633106
+[JavaScript Error: "Promise resolved after context unloaded
+" {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js" line: 1}]
+4795/getStore/</<@moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js:1:1633106
+[JavaScript Error: "Promise resolved after context unloaded
+" {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js" line: 1}]
+4795/getStore/</<@moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js:1:1633106 
+17:11:30.395
+Android
+Warning
+ 12-25 00:12:05.977 10095 W/GeckoConsole: [JavaScript Warning: "In add-on {446900e4-71c2-419f-a6a7-df9c091e268b}, attempting to use listener "notifications.onButtonClicked", which is unimplemented." {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1330}] 
+17:11:30.395
+Android
+Error
+ 12-25 00:12:05.977 10095 E/GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 46}]
+init@resource://gre/modules/NativeManifests.sys.mjs:46:15
+lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:207:17
+lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+getManagedStorageManifestData@chrome://extensions/content/parent/ext-storage.js:104:20
+get@chrome://extensions/content/parent/ext-storage.js:414:30
+recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:16
+withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:666:14
+recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1222:19
+withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:676:26
+recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1221:24
+callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1172:14
+recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1220:25 
+17:11:30.395
+Android
+Warning
+ 12-25 00:12:05.980 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabled 
+17:11:30.395
+Android
+Warning
+ 12-25 00:12:05.981 10095 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady 
+17:11:30.395
+Android
+Error
+ 12-25 00:12:05.984 10095 E/GeckoConsole: [JavaScript Error: "Error: Could not establish connection. Receiving end does not exist." {file: "moz-extension://a7cb4048-08bb-4e26-bb2e-825a972697a2/background.js" line: 1}] 
+17:11:30.395
+Android
+Debug
+ 12-25 00:12:06.168 10095 D/GeckoIdleService: Registering Idle observer callback
+Register idle observer 0x6e4da12d60 for 180 seconds
+Register: adjusting next switch from -1 to 180 seconds
+next timeout 180000 msec from now
+SetTimerExpiryIfBefore: next timeout 180000 msec from now
+reset timer expiry to 180010 msec from now
+Register idle observer 0x6e4c75c3c0 for 300 seconds 

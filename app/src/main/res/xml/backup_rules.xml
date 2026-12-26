@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="database" path="koma_browser.db" />
+    <include domain="database" path="koma_browser.db-wal" />
+    <include domain="database" path="koma_browser.db-shm" />
+    <include domain="file" path="datastore/koma_settings.preferences_pb" />
+    <include domain="file" path="koma_backup.json" />
+    <include domain="file" path="koma_workspace.json" />
+    <include domain="sharedpref" path="." />
+</full-backup-content>

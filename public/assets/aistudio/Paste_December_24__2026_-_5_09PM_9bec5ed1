@@ -1,0 +1,523 @@
+17:08:30.541
+Sistema
+Compilación
+ Render Start 
+17:08:30.541
+System
+Log
+ Build successful and cleared previous logs 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:10.072 9298 I/dio.koma.browsr: Late-enabling -Xcheck:jni 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:10.095 9298 I/dio.koma.browsr: Using CollectorTypeCMC GC. 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:10.098 9298 D/nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:10.114 9298 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:10.115 9298 W/ziparchive: Unable to open '/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.dm': No such file or directory
+Unable to open '/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.dm': No such file or directory 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:10.738 9298 D/nativeloader: Configuring clns-7 for other apk /data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64:/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.aistudio.koma.browsr 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:10.746 9298 V/GraphicsEnvironment: Currently set values for:
+angle_gl_driver_selection_pkgs=[]
+angle_gl_driver_selection_values=[]
+Global.Settings values are invalid: number of packages: 0, number of values: 0 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:10.747 9298 V/GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported. 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:10.891 9298 W/HWUI    : Unknown dataspace 0 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.073 9298 W/dio.koma.browsr: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed) 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.091 9298 I/dio.koma.browsr: Compiler allocated 5250KB to compile void android.view.ViewRootImpl.performTraversals() 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.158 9298 D/nativeloader: Load /data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64/libcrashhelper.so using ns clns-7 from class loader (caller=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk!classes8.dex): ok 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.163 9298 D/GeckoThread: State changed to LAUNCHED 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.164 9298 I/GeckoThread: preparing to run Gecko 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.167 9298 D/nativeloader: Load /data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64/libmozglue.so using ns clns-7 from class loader (caller=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk!classes8.dex): ok 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.168 9298 D/GeckoThread: State changed to MOZGLUE_READY 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.172 9298 D/GeckoRuntime: Lifecycle: onCreate
+Lifecycle: onStart
+Lifecycle: onResume 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.176 9298 D/GeckoNetworkManager: Incoming event start for state OffNoListeners -> OnNoListeners 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.179 9298 D/GeckoNetworkManager: New network state: UP, WIFI, WIFI 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.184 9361 I/wsr:crashhelper: Late-enabling -Xcheck:jni 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.195 9298 D/GeckoLoader: Library base=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.195 9361 I/wsr:crashhelper: Using CollectorTypeCMC GC. 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.196 9298 W/Settings: Setting animator_duration_scale has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only global URI. 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.200 9361 D/nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.216 9298 D/GeckoLoader: Library base=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64 
+17:08:50.481
+Android
+Error
+ 12-25 00:09:11.216 9298 E/GeckoLibLoad: Load sqlite start 
+17:08:50.481
+Android
+Error
+ 12-25 00:09:11.217 9298 E/GeckoLibLoad: Load sqlite done 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.217 9298 D/GeckoLoader: Library base=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64 
+17:08:50.481
+Android
+Error
+ 12-25 00:09:11.217 9298 E/GeckoLibLoad: Load nss start
+Load nss done 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.217 9298 D/GeckoLoader: Library base=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.230 9361 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.230 9361 W/ziparchive: Unable to open '/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.dm': No such file or directory 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.231 9361 W/ziparchive: Unable to open '/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.dm': No such file or directory 
+17:08:50.481
+Android
+Error
+ 12-25 00:09:11.233 9298 E/GeckoLibLoad: Loaded libs in 16.346792ms total, 0ms(14ms) user, 12ms(16ms) system, 0(0) faults 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.233 9298 D/GeckoThread: State changed to LIBS_READY 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.244 9298 W/GeckoThread: zerdatime 2023712 - runGecko 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.309 9298 I/Gecko:DumpUtils: Fifo watcher disabled via pref. 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.308 9298 I/com.aistudio.koma.browsr: type=1400 audit(0.0:101): avc:  denied  { bind } for  comm=4E65746C696E6B204D6F6E69746F72 scontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tcontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tclass=netlink_route_socket permissive=1 bug=b/155595000 app=com.aistudio.koma.browsr
+type=1400 audit(0.0:102): avc:  denied  { nlmsg_readpriv } for  comm=4E65746C696E6B204D6F6E69746F72 scontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tcontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tclass=netlink_route_socket permissive=1 bug=b/155595000 app=com.aistudio.koma.browsr
+type=1400 audit(0.0:103): avc:  denied  { nlmsg_getneigh } for  comm=4E65746C696E6B204D6F6E69746F72 scontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tcontext=u:r:untrusted_app:s0:c215,c256,c512,c768 tclass=netlink_route_socket permissive=1 bug=b/155595000 app=com.aistudio.koma.browsr 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.348 9298 D/GeckoAppShell: System memory: 3920MB. 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.348 9298 W/dio.koma.browsr: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (unsupported, JNI, allowed) 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.349 9298 W/dio.koma.browsr: Accessing hidden field Ljava/lang/Boolean;->value:Z (max-target-p, JNI, denied)
+Accessing hidden field Ljava/lang/Integer;->value:I (max-target-p, JNI, denied)
+Accessing hidden field Ljava/lang/Long;->value:J (max-target-p, JNI, denied)
+Accessing hidden field Ljava/lang/Double;->value:D (max-target-p, JNI, denied) 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.349 9298 D/GeckoThread: State changed to JNI_READY 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.360 9298 D/ServiceAllocator: org.mozilla.gecko.process.GeckoChildProcessServices$tab1 updateBindings: BACKGROUND priority, 0 importance, 2 successful binds, 0 failed binds, 0 successful unbinds 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.379 9389 I/oma.browsr:tab1: Late-enabling -Xcheck:jni 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.393 9389 I/oma.browsr:tab1: Using CollectorTypeCMC GC. 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.398 9389 D/nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.426 9389 D/ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.427 9389 W/ziparchive: Unable to open '/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.dm': No such file or directory
+Unable to open '/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.dm': No such file or directory 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.436 9298 I/GeckoConsole: No chrome package registered for chrome://browser/content/built_in_addons.json 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.439 9298 I/GeckoConsole: 1798157351439	addons.xpi	WARN	Force scan SCOPE_APPLICATION (app-builtin-addons location missing from XPIStates) 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.454 9298 I/EGL_emulation: Opening libGLESv1_CM_emulation.so
+Opening libGLESv2_emulation.so 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.457 9298 W/HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without... 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.463 9298 W/HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.470 9298 D/GeckoThread: State changed to PROFILE_READY 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.480 9298 D/GeckoThread: State changed to RUNNING 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.529 9298 I/Gralloc4: mapper 4.x is not supported 
+17:08:50.481
+Android
+Warning
+ 12-25 00:09:11.552 9298 W/GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:11.681 9298 I/Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread. 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.684 9298 D/GeckoNetworkManager: Incoming event receivedUpdate for state OnNoListeners -> OnNoListeners 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.692 9298 D/GeckoNetworkManager: New network state: UP, WIFI, WIFI 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.860 9298 D/GeckoNetworkManager: Incoming event enableNotifications for state OnNoListeners -> OnWithListeners 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.867 9298 D/GeckoNetworkManager: New network state: UP, WIFI, WIFI 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.906 9298 D/GeckoNetworkManager: Incoming event receivedUpdate for state OnWithListeners -> OnWithListeners 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:11.921 9298 D/GeckoNetworkManager: New network state: UP, WIFI, WIFI 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:12.055 9361 D/nativeloader: Configuring clns-7 for other apk /data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64:/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.aistudio.koma.browsr 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:12.072 9361 V/GraphicsEnvironment: Currently set values for:
+angle_gl_driver_selection_pkgs=[]
+angle_gl_driver_selection_values=[]
+Global.Settings values are invalid: number of packages: 0, number of values: 0
+Neither updatable production driver nor prerelease driver is supported. 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:12.097 9389 D/nativeloader: Configuring clns-7 for other apk /data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64:/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.aistudio.koma.browsr 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:12.104 9389 V/GraphicsEnvironment: Currently set values for:
+angle_gl_driver_selection_pkgs=[]
+angle_gl_driver_selection_values=[]
+Global.Settings values are invalid: number of packages: 0, number of values: 0
+Neither updatable production driver nor prerelease driver is supported. 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:12.157 9389 I/ServiceChildProcess: onCreate 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:12.161 9389 D/GeckoThread: State changed to LAUNCHED 
+17:08:50.481
+Android
+Log
+ 12-25 00:09:12.162 9389 I/GeckoThread: preparing to run Gecko 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:12.205 9361 D/nativeloader: Load /data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/lib/arm64/libcrashhelper.so using ns clns-7 from class loader (caller=/data/app/~~Fp6sqVJuzLMY0spVJg0Rhw==/com.aistudio.koma.browsr-PVjiRzLIWqZ0iG9_LCxcjw==/base.apk!classes8.dex): ok 
+17:08:50.481
+Android
+Debug
+ 12-25 00:09:16.706 9298 D/ProfileInstaller: Installing profile for com.aistudio.koma.browsr 
+17:09:10.392
+Android
+Debug
+ 12-25 00:09:34.916 9298 D/EGL_emulation: app_time_stats: avg=5825.35ms min=10.02ms max=22820.82ms count=4 
+17:09:10.392
+Android
+Error
+ 12-25 00:09:35.152 9298 E/InputEventReceiver: Exception dispatching input event. 
+17:09:10.392
+Android
+Error
+ 12-25 00:09:35.152 9298 E/MessageQueue-JNI: Exception in MessageQueue callback: handleReceiveCallback 
+17:09:10.393
+Android
+Error
+ 12-25 00:09:35.154 9298 E/MessageQueue-JNI: java.lang.IllegalStateException: Only one GeckoRuntime instance is allowed
+at org.mozilla.geckoview.GeckoRuntime.<init>(GeckoRuntime.java:278)
+at org.mozilla.geckoview.GeckoRuntime.create(GeckoRuntime.java:662)
+at com.example.engine.GeckoEngineManager.createRuntime(GeckoEngineManager.kt:92)
+at com.example.engine.GeckoEngineManager.runtime_delegate$lambda$0(GeckoEngineManager.kt:40)
+at com.example.engine.GeckoEngineManager$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+at com.example.engine.GeckoEngineManager.getRuntime(GeckoEngineManager.kt:40)
+at com.example.engine.GeckoEngineManager.createSession(GeckoEngineManager.kt:132)
+at com.example.ui.BrowserViewModel.ensureSession(BrowserViewModel.kt:192)
+at com.example.ui.BrowserViewModel.navigateTo(BrowserViewModel.kt:357)
+at com.example.ui.BrowserViewModel.navigateTo$default(BrowserViewModel.kt:353)
+at com.example.MainActivityKt.BrowserMainLayout$lambda$0$0$1$0$1$0(MainActivity.kt:493)
+at com.example.MainActivityKt.$r8$lambda$I1ozlwYvrV7kt-C86nia7WDKpyE(Unknown Source:0)
+at com.example.MainActivityKt$$ExternalSyntheticLambda87.invoke(D8$$SyntheticClass:0)
+at com.example.ui.components.NewTabPageKt.NewTabPage$lambda$2$0$3$1$0(NewTabPage.kt:205)
+at com.example.ui.components.NewTabPageKt.$r8$lambda$yiZZYxWNKbYPDwlTCMYQ7naCprw(Unknown Source:0)
+at com.example.ui.components.NewTabPageKt$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
+at com.example.ui.components.NewTabPageKt.ShortcutTile$lambda$0$0(NewTabPage.kt:308)
+at com.example.ui.components.NewTabPageKt.$r8$lambda$JKZndkLJewZr2iaOWhksaYGI4uI(Unknown Source:0)
+at com.example.ui.components.NewTabPageKt$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+at androidx.compose.foundation.ClickableNode.handleUpEvent(Clickable.kt:958)
+at androidx.compose.foundation.ClickableNode.onPointerEvent-H0pRuoY(Clickable.kt:895)
+at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:446)
+at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:432)
+at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:432)
+at androidx.compose.ui.input.pointer.NodeParent.dispatchMainEventPass(HitPathTracker.kt:285)
+at androidx.compose.ui.input.pointer.HitPathTracker.dispatchChanges(HitPathTracker.kt:181)
+at androidx.compose.ui.input.pointer.PointerInputEventProcessor.process-BIzXfog(PointerInputEventProcessor.kt:118)
+at androidx.compose.ui.platform.AndroidComposeView.sendMotionEvent-8iAsVTc(AndroidComposeView.android.kt:2870)
+at androidx.compose.ui.platform.AndroidComposeView.handleMotionEvent-8iAsVTc(AndroidComposeView.android.kt:2812)
+at androidx.compose.ui.platform.AndroidComposeView.dispatchTouchEvent(AndroidComposeView.android.kt:2650)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:458)
+at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1980)
+at android.app.Activity.dispatchTouchEvent(Activity.java:4533)
+at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:416)
+at android.view.View.dispatchPointerEvent(View.java:16729)
+at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:7947)
+at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:7710)
+at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:7106)
+at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:7163)
+at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:7129)
+at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:7295)
+at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:7137)
+at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:7352)
+at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:7110)
+at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:7163)
+at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:7129)
+at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:7137)
+at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:7110)
+at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:10214)
+at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:10165)
+at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:10134)
+at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:10356)
+at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:295)
+at android.os.MessageQueue.nativePollOnce(Native Method)
+at android.os.MessageQueue.next(MessageQueue.java:346)
+at android.os.Looper.loopOnce(Looper.java:189)
+at android.os.Looper.loop(Looper.java:317)
+at android.app.ActivityThread.main(ActivityThread.java:8705)
+at java.lang.reflect.Method.invoke(Native Method)
+at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886) 
+17:09:10.393
+Android
+Debug
+ 12-25 00:09:35.157 9298 D/AndroidRuntime: Shutting down VM 
+17:09:10.393
+Android
+Error
+ 12-25 00:09:35.159 9298 E/AndroidRuntime: FATAL EXCEPTION: main
+Process: com.aistudio.koma.browsr, PID: 9298
+java.lang.IllegalStateException: Only one GeckoRuntime instance is allowed
+at org.mozilla.geckoview.GeckoRuntime.<init>(GeckoRuntime.java:278)
+at org.mozilla.geckoview.GeckoRuntime.create(GeckoRuntime.java:662)
+at com.example.engine.GeckoEngineManager.createRuntime(GeckoEngineManager.kt:92)
+at com.example.engine.GeckoEngineManager.runtime_delegate$lambda$0(GeckoEngineManager.kt:40)
+at com.example.engine.GeckoEngineManager$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+at com.example.engine.GeckoEngineManager.getRuntime(GeckoEngineManager.kt:40)
+at com.example.engine.GeckoEngineManager.createSession(GeckoEngineManager.kt:132)
+at com.example.ui.BrowserViewModel.ensureSession(BrowserViewModel.kt:192)
+at com.example.ui.BrowserViewModel.navigateTo(BrowserViewModel.kt:357)
+at com.example.ui.BrowserViewModel.navigateTo$default(BrowserViewModel.kt:353)
+at com.example.MainActivityKt.BrowserMainLayout$lambda$0$0$1$0$1$0(MainActivity.kt:493)
+at com.example.MainActivityKt.$r8$lambda$I1ozlwYvrV7kt-C86nia7WDKpyE(Unknown Source:0)
+at com.example.MainActivityKt$$ExternalSyntheticLambda87.invoke(D8$$SyntheticClass:0)
+at com.example.ui.components.NewTabPageKt.NewTabPage$lambda$2$0$3$1$0(NewTabPage.kt:205)
+at com.example.ui.components.NewTabPageKt.$r8$lambda$yiZZYxWNKbYPDwlTCMYQ7naCprw(Unknown Source:0)
+at com.example.ui.components.NewTabPageKt$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
+at com.example.ui.components.NewTabPageKt.ShortcutTile$lambda$0$0(NewTabPage.kt:308)
+at com.example.ui.components.NewTabPageKt.$r8$lambda$JKZndkLJewZr2iaOWhksaYGI4uI(Unknown Source:0)
+at com.example.ui.components.NewTabPageKt$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+at androidx.compose.foundation.ClickableNode.handleUpEvent(Clickable.kt:958)
+at androidx.compose.foundation.ClickableNode.onPointerEvent-H0pRuoY(Clickable.kt:895)
+at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:446)
+at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:432)
+at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:432)
+at androidx.compose.ui.input.pointer.NodeParent.dispatchMainEventPass(HitPathTracker.kt:285)
+at androidx.compose.ui.input.pointer.HitPathTracker.dispatchChanges(HitPathTracker.kt:181)
+at androidx.compose.ui.input.pointer.PointerInputEventProcessor.process-BIzXfog(PointerInputEventProcessor.kt:118)
+at androidx.compose.ui.platform.AndroidComposeView.sendMotionEvent-8iAsVTc(AndroidComposeView.android.kt:2870)
+at androidx.compose.ui.platform.AndroidComposeView.handleMotionEvent-8iAsVTc(AndroidComposeView.android.kt:2812)
+at androidx.compose.ui.platform.AndroidComposeView.dispatchTouchEvent(AndroidComposeView.android.kt:2650)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3122)
+at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2803)
+at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:458)
+at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1980)
+at android.app.Activity.dispatchTouchEvent(Activity.java:4533)
+at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:416)
+at android.view.View.dispatchPointerEvent(View.java:16729)
+at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:7947)
+at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:7710)
+at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:7106)
+at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:7163)
+at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:7129)
+at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:7295)
+at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:7137)
+at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:7352)
+at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:7110)
+at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:7163)
+at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:7129)
+at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:7137)
+at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:7110)
+at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:10214)
+at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:10165)
+at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:10134)
+at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:10356)
+at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:295)
+at android.os.MessageQueue.nativePollOnce(Native Method)
+at android.os.MessageQueue.next(MessageQueue.java:346)
+at android.os.Looper.loopOnce(Looper.java:189)
+at android.os.Looper.loop(Looper.java:317)
+at android.app.ActivityThread.main(ActivityThread.java:8705)
+at java.lang.reflect.Method.invoke(Native Method)
+at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886) 
+17:09:10.393
+Android
+Debug
+ 12-25 00:09:35.932 9298 D/EGL_emulation: app_time_stats: avg=13.13ms min=1.72ms max=107.97ms count=40 
+17:09:10.393
+Android
+Debug
+ 12-25 00:09:36.943 9298 D/EGL_emulation: app_time_stats: avg=16.27ms min=4.53ms max=32.54ms count=31 
+17:09:10.393
+Android
+Debug
+ 12-25 00:09:37.960 9298 D/EGL_emulation: app_time_stats: avg=13.60ms min=4.59ms max=35.03ms count=50 
+17:09:10.393
+Android
+Debug
+ 12-25 00:09:38.977 9298 D/EGL_emulation: app_time_stats: avg=14.53ms min=4.86ms max=33.10ms count=46 
+17:09:10.393
+Android
+Log
+ 12-25 00:09:39.544 9298 I/Process : Sending signal. PID: 9298 SIG: 9 
+17:09:10.393
+Android
+Log
+ 12-25 00:09:39.616 9389 I/ServiceChildProcess: Destroying GeckoServiceChildProcess 
+17:09:10.393
+Android
+Log
+ 12-25 00:09:39.617 9389 I/oma.browsr:tab1: System.exit called, status: 0 
+17:09:10.393
+Android
+Log
+ 12-25 00:09:39.617 9389 I/AndroidRuntime: VM exiting with result code 0, cleanup skipped. 

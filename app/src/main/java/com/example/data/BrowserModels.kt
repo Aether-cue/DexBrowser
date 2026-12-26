@@ -1,0 +1,557 @@
+package com.example.data
+
+import org.mozilla.geckoview.WebExtension
+
+enum class ToolbarMode(val label: String, val subtitle: String) {
+  COMPACT_TOP("Arriba compacto", "Solo barra arriba con contador"),
+  LEFT_RAIL("Lateral izquierda", "Controles verticales en el borde"),
+  QUICK_ACCESS("Acceso rápido", "Barra inferior con pestañas en carrusel"),
+}
+
+enum class ThemeMode(val label: String) {
+  SYSTEM("Sistema"),
+  LIGHT("Claro"),
+  DARK("Oscuro"),
+}
+
+enum class MaterialYouSeed(val label: String, val previewArgb: Long) {
+  SYSTEM("Dinámico", 0xFF5B6CD9),
+  INDIGO("Cobalto", 0xFF3649A8),
+  TEAL("Menta", 0xFF006D5B),
+  SAGE("Salvia", 0xFF356847),
+  OCEAN("Océano", 0xFF006780),
+  AMETHYST("Amatista", 0xFF70489E),
+  ROSE("Rosa", 0xFFB33B6B),
+  TERRACOTTA("Terracota", 0xFFB04E38),
+  AMBER("Ámbar", 0xFF8C5A00),
+}
+
+enum class WebThemeIntensity(val label: String, val wireValue: String) {
+  SUBTLE("Sutil", "subtle"),
+  BALANCED("Equilibrado", "balanced"),
+  FULL("Inmersivo", "full"),
+}
+
+enum class CornerStyle(
+  val label: String,
+  val smallDp: Int,
+  val mediumDp: Int,
+  val largeDp: Int,
+  val extraLargeDp: Int,
+) {
+  COMPACT("Compacto", 6, 10, 14, 18),
+  SOFT("Suave", 10, 16, 22, 28),
+  ROUNDED("Redondeado", 14, 22, 28, 34),
+  PILL("Cápsula", 18, 26, 32, 40),
+}
+
+enum class UiDensity(val label: String, val scale: Float) {
+  COMPACT("Compacta", 0.86f),
+  STANDARD("Estándar", 1.0f),
+  SPACIOUS("Amplia", 1.15f),
+}
+
+enum class AnimationSpeed(val label: String, val durationFactor: Float) {
+  EXPRESSIVE("Expresivas", 1.0f),
+  FAST("Rápidas", 0.65f),
+  REDUCED("Reducidas", 0.25f),
+}
+
+enum class TrackingLevel(val label: String, val description: String) {
+  STANDARD("Estándar", "Equilibrio entre privacidad y compatibilidad"),
+  STRICT("Estricta", "Bloqueo agresivo de rastreadores y huellas"),
+}
+
+enum class ExternalAppBehavior(val label: String, val description: String) {
+  ASK("Preguntar siempre", "Confirmar antes de abrir enlaces externos en otra app"),
+  STAY_IN_KOMA("Mantener en Koma", "Evitar redirecciones a aplicaciones externas"),
+  ALLOW_APPS("Abrir directo", "Permitir enlaces en su aplicación correspondiente"),
+}
+
+enum class ExternalAppRuleMode(val label: String) {
+  GLOBAL("Usar ajuste global"),
+  ASK_EACH_TIME("Preguntar cada vez"),
+  ALLOW_TEMPORARY("Permitir por tiempo"),
+  ALLOW_PERMANENT("Permitir siempre"),
+  BLOCK_TEMPORARY("Bloquear por tiempo"),
+  BLOCK_PERMANENT("Bloquear siempre"),
+}
+
+enum class AutoplayPolicy(val label: String, val description: String) {
+  ALLOW("Permitir", "Reproducir vídeo y audio automáticamente"),
+  MUTED_ONLY("Solo sin audio", "Permitir reproducción automática solo silenciada"),
+  BLOCK("Bloquear", "Evitar reproducción automática en sitios web"),
+}
+
+enum class PermissionDecision(val label: String) {
+  ASK("Preguntar"),
+  ALLOW("Permitir"),
+  DENY("Bloquear"),
+}
+
+enum class SiteRuleTriState(val label: String) {
+  DEFAULT("Predeterminado"),
+  ALLOW("Forzar activo"),
+  DENY("Forzar desactivado"),
+}
+
+enum class WebPermissionType(val label: String) {
+  CAMERA("Cámara"),
+  MICROPHONE("Micrófono"),
+  LOCATION("Ubicación"),
+  NOTIFICATIONS("Notificaciones"),
+}
+
+enum class TranslateLanguageOption(val code: String, val label: String) {
+  SPANISH("es", "Español"),
+  ENGLISH("en", "Inglés"),
+  FRENCH("fr", "Francés"),
+  GERMAN("de", "Alemán"),
+  PORTUGUESE("pt", "Portugués"),
+  ITALIAN("it", "Italiano"),
+}
+
+data class CustomMaterialYouPalette(
+  val id: String,
+  val name: String,
+  val primaryHue: Float = 230f,
+  val secondaryHue: Float = 258f,
+  val saturation: Float = 0.72f,
+  val surfaceTint: Float = 0.35f,
+  val vibrancy: Float = 0.65f,
+) {
+  companion object {
+    const val MAX_CUSTOM_PALETTES = 3
+  }
+}
+
+data class KomaSpace(
+  val id: String,
+  val name: String,
+  val iconKey: String = "home",
+  val seed: MaterialYouSeed = MaterialYouSeed.SYSTEM,
+  val customPaletteId: String? = null,
+) {
+  companion object {
+    const val DEFAULT_SPACE_ID = "personal"
+  }
+}
+
+data class SiteRule(
+  val host: String,
+  val camera: PermissionDecision = PermissionDecision.ASK,
+  val microphone: PermissionDecision = PermissionDecision.ASK,
+  val location: PermissionDecision = PermissionDecision.ASK,
+  val notifications: PermissionDecision = PermissionDecision.ASK,
+  val javaScript: SiteRuleTriState = SiteRuleTriState.DEFAULT,
+  val desktopMode: SiteRuleTriState = SiteRuleTriState.DEFAULT,
+  val materialYouWeb: SiteRuleTriState = SiteRuleTriState.DEFAULT,
+  val customZoomPercent: Int? = null,
+  val externalAppMode: ExternalAppRuleMode = ExternalAppRuleMode.GLOBAL,
+  val externalAppUntilMillis: Long = 0L,
+) {
+  fun effectiveExternalAppMode(nowMillis: Long = System.currentTimeMillis()): ExternalAppRuleMode {
+    return when (externalAppMode) {
+      ExternalAppRuleMode.ALLOW_TEMPORARY,
+      ExternalAppRuleMode.BLOCK_TEMPORARY,
+      -> if (externalAppUntilMillis > nowMillis) externalAppMode else ExternalAppRuleMode.ASK_EACH_TIME
+      else -> externalAppMode
+    }
+  }
+
+  fun hasCustomOverrides(): Boolean =
+    camera != PermissionDecision.ASK ||
+      microphone != PermissionDecision.ASK ||
+      location != PermissionDecision.ASK ||
+      notifications != PermissionDecision.ASK ||
+      javaScript != SiteRuleTriState.DEFAULT ||
+      desktopMode != SiteRuleTriState.DEFAULT ||
+      materialYouWeb != SiteRuleTriState.DEFAULT ||
+      customZoomPercent != null ||
+      externalAppMode != ExternalAppRuleMode.GLOBAL
+}
+
+enum class SearchEnginePreset(
+  val id: String,
+  val displayName: String,
+  val searchTemplate: String,
+) {
+  DUCKDUCKGO("ddg", "DuckDuckGo", "https://duckduckgo.com/?q=%s"),
+  GOOGLE("google", "Google", "https://www.google.com/search?q=%s"),
+  BRAVE("brave", "Brave Search", "https://search.brave.com/search?q=%s"),
+  STARTPAGE("startpage", "Startpage", "https://www.startpage.com/sp/search?query=%s"),
+  ECOSIA("ecosia", "Ecosia", "https://www.ecosia.org/search?q=%s"),
+  CUSTOM("custom", "Personalizado", "https://duckduckgo.com/?q=%s"),
+}
+
+enum class BitwardenRegion(val label: String, val url: String) {
+  US("Global (US)", "https://vault.bitwarden.com"),
+  EU("Europa (EU)", "https://vault.bitwarden.eu"),
+  CUSTOM("Servidor propio", ""),
+}
+
+data class BrowserSettings(
+  val toolbarMode: ToolbarMode = ToolbarMode.COMPACT_TOP,
+  val searchEngineId: String = SearchEnginePreset.DUCKDUCKGO.id,
+  val customSearchTemplate: String = "https://duckduckgo.com/?q=%s",
+  val themeMode: ThemeMode = ThemeMode.SYSTEM,
+  val dynamicColor: Boolean = true,
+  val materialYouSeed: MaterialYouSeed = MaterialYouSeed.SYSTEM,
+  val activeCustomPaletteId: String? = null,
+  val customPalettes: List<CustomMaterialYouPalette> = emptyList(),
+  val amoledBlack: Boolean = false,
+  val chameleonMaterialYou: Boolean = false,
+  val cornerStyle: CornerStyle = CornerStyle.SOFT,
+  val uiDensity: UiDensity = UiDensity.STANDARD,
+  val animationSpeed: AnimationSpeed = AnimationSpeed.EXPRESSIVE,
+  val hapticFeedbackEnabled: Boolean = true,
+  val trackingLevel: TrackingLevel = TrackingLevel.STRICT,
+  val httpsOnly: Boolean = true,
+  val doNotTrack: Boolean = true,
+  val globalPrivacyControl: Boolean = true,
+  val blockThirdPartyCookies: Boolean = true,
+  val javaScriptEnabled: Boolean = true,
+  val blockPopups: Boolean = true,
+  val defaultDesktopMode: Boolean = false,
+  val restoreTabs: Boolean = true,
+  val bitwardenServerUrl: String = BitwardenRegion.US.url,
+  val textZoomPercent: Int = 100,
+  val experimentalMaterialYouWeb: Boolean = false,
+  val webThemeIntensity: WebThemeIntensity = WebThemeIntensity.BALANCED,
+  val safeBrowsing: Boolean = true,
+  val blockPrivateScreenshots: Boolean = true,
+  val closePrivateTabsOnExit: Boolean = false,
+  val autoClearCacheOnExit: Boolean = false,
+  val autoClearCookiesOnExit: Boolean = false,
+  val autoClearHistoryOnExit: Boolean = false,
+  val confirmDownloads: Boolean = true,
+  val wifiOnlyDownloadWarning: Boolean = false,
+  val maxConcurrentDownloads: Int = 2,
+  val keepScreenOn: Boolean = false,
+  val saveRecentSearches: Boolean = true,
+  val immersiveMode: Boolean = false,
+  val homePageUrl: String = "",
+  val defaultZoomPercent: Int = 100,
+  val forceEnableZoom: Boolean = false,
+  val preferredTranslateLang: String = TranslateLanguageOption.SPANISH.code,
+  val externalAppBehavior: ExternalAppBehavior = ExternalAppBehavior.ASK,
+  val blockExternalAppsInDesktopMode: Boolean = true,
+  val autoplayPolicy: AutoplayPolicy = AutoplayPolicy.MUTED_ONLY,
+  val autoEnterPip: Boolean = true,
+  val customNewTabGreeting: String = "",
+  val showNewTabFavorites: Boolean = true,
+  val showNewTabWebApps: Boolean = true,
+  val showNewTabShortcuts: Boolean = true,
+  val desktopModeEnabled: Boolean = false,
+  val activeSpaceId: String = KomaSpace.DEFAULT_SPACE_ID,
+) {
+  fun resolveSearchTemplate(): String {
+    val preset = SearchEnginePreset.entries.find { it.id == searchEngineId }
+    return if (preset == SearchEnginePreset.CUSTOM && customSearchTemplate.contains("%s")) {
+      customSearchTemplate
+    } else {
+      (preset ?: SearchEnginePreset.DUCKDUCKGO).searchTemplate
+    }
+  }
+
+  fun activeSearchEngine(): SearchEnginePreset =
+    SearchEnginePreset.entries.find { it.id == searchEngineId } ?: SearchEnginePreset.DUCKDUCKGO
+
+  fun resolveActiveCustomPalette(): CustomMaterialYouPalette? =
+    activeCustomPaletteId?.let { id -> customPalettes.find { it.id == id } }
+}
+
+sealed interface ActiveScreen {
+  data object Browser : ActiveScreen
+  data object Tabs : ActiveScreen
+  data object Extensions : ActiveScreen
+  data object Bookmarks : ActiveScreen
+  data object History : ActiveScreen
+  data object Downloads : ActiveScreen
+  data object Settings : ActiveScreen
+}
+
+data class SecurityInfo(
+  val isSecure: Boolean = false,
+  val host: String = "",
+  val issuer: String = "",
+  val protocol: String = "",
+)
+
+enum class TranslationStatus {
+  IDLE,
+  TRANSLATING,
+  TRANSLATED,
+  ERROR,
+}
+
+data class TabTranslationState(
+  val status: TranslationStatus = TranslationStatus.IDLE,
+  val targetLang: String = "es",
+  val segmentsTranslated: Int = 0,
+  val errorMessage: String? = null,
+)
+
+data class TabState(
+  val id: String,
+  val url: String = "",
+  val title: String = "Nueva pestaña",
+  val isPrivate: Boolean = false,
+  val isDesktopMode: Boolean = false,
+  val progress: Int = 0,
+  val isLoading: Boolean = false,
+  val canGoBack: Boolean = false,
+  val canGoForward: Boolean = false,
+  val isSecure: Boolean = false,
+  val isBitwardenVault: Boolean = false,
+  val zoomPercent: Int = 100,
+  val securityInfo: SecurityInfo = SecurityInfo(),
+  val trackersBlocked: Int = 0,
+  val lastAccessed: Long = System.currentTimeMillis(),
+  val detectedAmoXpiUrl: String? = null,
+  val detectedAmoTitle: String? = null,
+  val loadError: String? = null,
+  val groupId: String? = null,
+  val isPinned: Boolean = false,
+  val spaceId: String = KomaSpace.DEFAULT_SPACE_ID,
+  val isMuted: Boolean = false,
+  val hasAudioPlaying: Boolean = false,
+  val hasVideoPlaying: Boolean = false,
+  val isMediaFullscreen: Boolean = false,
+  val brandColorArgb: Long? = null,
+  val translationState: TabTranslationState = TabTranslationState(),
+) {
+  val isHomePage: Boolean
+    get() = url.isBlank() || url == "about:blank" || url == "koma://newtab"
+
+  val isExtensionPage: Boolean
+    get() = url.startsWith("moz-extension://", ignoreCase = true)
+}
+
+enum class ExtensionInstallStatus {
+  READY,
+  INSTALLING,
+  NOT_INSTALLED,
+  ERROR,
+}
+
+data class ExtensionCatalogItem(
+  val id: String,
+  val name: String,
+  val summary: String,
+  val xpiUrl: String,
+  val amoPageUrl: String,
+  val isDefault: Boolean = false,
+  val category: String,
+)
+
+object ExtensionCatalog {
+  const val UBLOCK_ID = "uBlock0@raymondhill.net"
+  const val BITWARDEN_ID = "{446900e4-71c2-419f-a6a7-df9c091e268b}"
+
+  val items: List<ExtensionCatalogItem> = listOf(
+    ExtensionCatalogItem(
+      id = UBLOCK_ID,
+      name = "uBlock Origin",
+      summary = "Bloqueador eficiente de anuncios, rastreadores y scripts molestos.",
+      xpiUrl = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+      amoPageUrl = "https://addons.mozilla.org/es/firefox/addon/ublock-origin/",
+      isDefault = true,
+      category = "Privacidad",
+    ),
+    ExtensionCatalogItem(
+      id = BITWARDEN_ID,
+      name = "Bitwarden",
+      summary = "Gestor de contraseñas cifrado de extremo a extremo y autocompletado.",
+      xpiUrl = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi",
+      amoPageUrl = "https://addons.mozilla.org/es/firefox/addon/bitwarden-password-manager/",
+      isDefault = true,
+      category = "Seguridad",
+    ),
+    ExtensionCatalogItem(
+      id = "addon@darkreader.org",
+      name = "Dark Reader",
+      summary = "Modo oscuro adaptable para cualquier sitio web con ajuste de contraste.",
+      xpiUrl = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
+      amoPageUrl = "https://addons.mozilla.org/es/firefox/addon/darkreader/",
+      category = "Lectura",
+    ),
+    ExtensionCatalogItem(
+      id = "jid1-MnnxcxisBPnSXQ@jetpack",
+      name = "Privacy Badger",
+      summary = "Aprende automáticamente a bloquear rastreadores invisibles de terceros.",
+      xpiUrl = "https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi",
+      amoPageUrl = "https://addons.mozilla.org/es/firefox/addon/privacy-badger17/",
+      category = "Privacidad",
+    ),
+    ExtensionCatalogItem(
+      id = "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}",
+      name = "Violentmonkey",
+      summary = "Ejecuta scripts de usuario compatibles con Greasemonkey.",
+      xpiUrl = "https://addons.mozilla.org/firefox/downloads/latest/violentmonkey/latest.xpi",
+      amoPageUrl = "https://addons.mozilla.org/es/firefox/addon/violentmonkey/",
+      category = "Utilidades",
+    ),
+  )
+
+  val defaultExtensions: List<ExtensionCatalogItem>
+    get() = items.filter { it.isDefault }
+}
+
+data class InstalledExtensionState(
+  val id: String,
+  val name: String,
+  val version: String,
+  val description: String,
+  val enabled: Boolean,
+  val allowedInPrivate: Boolean,
+  val hasPopup: Boolean,
+  val badgeText: String? = null,
+  val isDefault: Boolean = false,
+  val installStatus: ExtensionInstallStatus = ExtensionInstallStatus.READY,
+  val errorMessage: String? = null,
+  val optionsPageUrl: String? = null,
+  val openOptionsPageInTab: Boolean = true,
+  val baseUrl: String? = null,
+  val webExtensionRef: WebExtension? = null,
+)
+
+data class PendingExtensionPrompt(
+  val name: String,
+  val version: String,
+  val permissions: List<String>,
+  val onDecision: (Boolean) -> Unit,
+)
+
+data class PendingWebPermissionPrompt(
+  val host: String,
+  val permissionType: WebPermissionType,
+  val uri: String,
+  val onDecision: (allow: Boolean, rememberForSite: Boolean) -> Unit,
+)
+
+data class PendingExternalAppPrompt(
+  val url: String,
+  val sourceHost: String,
+  val isPlayStore: Boolean = false,
+  val onDecision: (allow: Boolean, ruleMode: ExternalAppRuleMode?, durationMinutes: Int) -> Unit,
+)
+
+data class ActiveDownloadProgress(
+  val downloadId: Long,
+  val downloadedBytes: Long,
+  val totalBytes: Long,
+  val speedBytesPerSec: Long,
+  val status: String,
+) {
+  val progressFraction: Float?
+    get() = if (totalBytes > 0L) (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f) else null
+}
+
+enum class DesktopWindowKind {
+  TAB,
+  WEB_APP,
+  TOOL,
+}
+
+enum class DesktopToolType(val label: String) {
+  BOOKMARKS("Marcadores"),
+  HISTORY("Historial"),
+  DOWNLOADS("Descargas"),
+  EXTENSIONS("Extensiones"),
+  SETTINGS("Ajustes"),
+}
+
+enum class DesktopSnapMode {
+  FLOATING,
+  LEFT_HALF,
+  RIGHT_HALF,
+  MAXIMIZED,
+}
+
+data class DesktopWindowState(
+  val id: String,
+  val kind: DesktopWindowKind,
+  val title: String,
+  val tabId: String? = null,
+  val webAppId: String? = null,
+  val toolType: DesktopToolType? = null,
+  val snapMode: DesktopSnapMode = DesktopSnapMode.FLOATING,
+  val isMinimized: Boolean = false,
+  val xFraction: Float = 0.04f,
+  val yFraction: Float = 0.04f,
+  val widthFraction: Float = 0.84f,
+  val heightFraction: Float = 0.72f,
+  val zOrder: Long = System.currentTimeMillis(),
+  val desktopIndex: Int = 0,
+) {
+  companion object {
+    const val MAX_VIRTUAL_DESKTOPS = 3
+    const val MAX_OPEN_WINDOWS = 24
+  }
+}
+
+data class FindInPageState(
+  val isVisible: Boolean = false,
+  val query: String = "",
+  val currentMatch: Int = 0,
+  val totalMatches: Int = 0,
+)
+
+data class QuickShortcut(
+  val label: String,
+  val url: String,
+  val isBitwarden: Boolean = false,
+  val isExtensions: Boolean = false,
+)
+
+enum class TabGroupColor(val label: String, val hex: Long) {
+  INDIGO("Índigo", 0xFF4F5BD5),
+  SAGE("Salvia", 0xFF2E7D6B),
+  AMBER("Ámbar", 0xFFC5821A),
+  CORAL("Coral", 0xFFC75252),
+  CYAN("Cian", 0xFF1F7FA3),
+  SLATE("Pizarra", 0xFF5D6A7E),
+}
+
+data class TabGroup(
+  val id: String,
+  val name: String,
+  val colorIndex: Int = 0,
+  val isCollapsed: Boolean = false,
+) {
+  fun color(): TabGroupColor = TabGroupColor.entries.getOrElse(colorIndex) { TabGroupColor.INDIGO }
+}
+
+data class FavoriteSite(
+  val id: String,
+  val title: String,
+  val url: String,
+  val isBitwarden: Boolean = false,
+)
+
+data class ClearDataOptions(
+  val cache: Boolean = true,
+  val cookiesAndLogins: Boolean = false,
+  val history: Boolean = true,
+  val recentSearches: Boolean = true,
+  val downloads: Boolean = false,
+)
+
+enum class WebAppColor(val label: String, val hex: Long) {
+  INDIGO("Índigo", 0xFF4F5BD5),
+  TEAL("Turquesa", 0xFF00796B),
+  CRIMSON("Carmesí", 0xFFC62828),
+  AMBER("Ámbar", 0xFFC5821A),
+  VIOLET("Violeta", 0xFF6D28D9),
+  SLATE("Pizarra", 0xFF334155),
+}
+
+data class InstalledWebApp(
+  val id: String,
+  val title: String,
+  val url: String,
+  val colorHex: Long = WebAppColor.INDIGO.hex,
+  val isFullscreen: Boolean = false,
+  val createdAt: Long = System.currentTimeMillis(),
+)

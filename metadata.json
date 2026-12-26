@@ -1,0 +1,6 @@
+{
+  "name": "DexBrowser",
+  "description": "Navegador Android con motor Firefox GeckoView, modo escritorio multitarea con ventanas y escritorios virtuales, extensiones .xpi y diseño Material You.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
