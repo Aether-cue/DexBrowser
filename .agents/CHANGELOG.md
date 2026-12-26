@@ -36,3 +36,9 @@
 - Pruebas unitarias añadidas: `BookmarkHtmlSerializerTest`, `UrlUtilsTest` y `DesktopWindowCoordinatorTest`.
 - Compilación (`compile_applet`): **OK**.
 - Pruebas unitarias (`./gradlew :app:testDebugUnitTest`): **BUILD SUCCESSFUL** (33 tareas, 10 ejecutadas, 0 errores).
+
+### Actualización tablet horizontal y ocultamiento temporal del modo móvil
+- `MainActivity`: modo navegador móvil normal ocultado visual y temporalmente; `DexBrowser` entra siempre al entorno de escritorio Dex (tras el onboarding).
+- `DesktopWindowCoordinator`: proporciones predeterminadas optimizadas para tablets en horizontal (`widthFraction = 0.65f`, `heightFraction = 0.82f`, cascada compacta) + `minimizeAllWindows` / `restoreAllWindows`.
+- `DesktopWorkspaceView`: cuadrícula de accesos directos contenida en columna lateral izquierda en horizontal (`widthIn(max = 280.dp)`), botones independientes de dividir pantalla izquierda/derecha (con ícono izquierdo espejado), barra de tareas más amplia (`60.dp`) con fecha/hora completa, botón **Mostrar escritorio**, `BackHandler` inteligente (navega atrás en la pestaña o minimiza la ventana sin salir de Dex) y menú Inicio más ancho (`660.dp`).
+- `DexOnboardingScreen`, `SettingsScreen` y `SettingsSectionsExtra`: eliminadas visualmente las opciones de «Modo Móvil clásico» y «Disposición de barra» móvil, y onboarding ensanchado para tablets (`760.dp`).

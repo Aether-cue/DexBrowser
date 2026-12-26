@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -73,7 +72,7 @@ fun DexOnboardingScreen(
   modifier: Modifier = Modifier,
 ) {
   var step by remember { mutableIntStateOf(0) }
-  var useDexMode by remember { mutableStateOf(currentSettings.desktopModeEnabled) }
+  var useDexMode by remember { mutableStateOf(true) }
   var dynamicColor by remember { mutableStateOf(currentSettings.dynamicColor) }
   var wallpaper by remember { mutableStateOf(currentSettings.desktopWallpaper) }
   var searchEngineId by remember { mutableStateOf(currentSettings.searchEngineId) }
@@ -98,7 +97,7 @@ fun DexOnboardingScreen(
           .statusBarsPadding()
           .navigationBarsPadding()
           .padding(horizontal = 20.dp, vertical = 16.dp)
-          .widthIn(max = 560.dp)
+          .widthIn(max = 760.dp)
           .align(Alignment.Center),
       ) {
         // Header + Skip
@@ -157,27 +156,25 @@ fun DexOnboardingScreen(
               when (currentStep) {
                 0 -> {
                   Text(
-                    text = "Elige cómo usar DexBrowser",
+                    text = "Bienvenido a DexBrowser",
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "Puedes cambiarlo o repetir esta guía cuando quieras desde Ajustes.",
+                    text = "Diseñado para tablets y pantallas horizontales con ventanas multitarea, pantalla dividida y hasta 3 escritorios virtuales.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                   OnboardingChoiceCard(
-                    title = "Modo Dex (Recomendado)",
-                    subtitle = "Ventanas flotantes, hasta 3 escritorios virtuales, accesos directos y barra de tareas.",
+                    title = "Modo Escritorio Dex (Activo)",
+                    subtitle = "Ventanas flotantes, acoplamiento izquierda/derecha, accesos directos anclados y barra de tareas optimizada para horizontal.",
                     icon = Icons.Filled.DesktopWindows,
-                    selected = useDexMode,
+                    selected = true,
                     onClick = { useDexMode = true },
                   )
-                  OnboardingChoiceCard(
-                    title = "Modo Móvil clásico",
-                    subtitle = "Navegación tradicional a pantalla completa con barra compacta o lateral.",
-                    icon = Icons.Filled.Smartphone,
-                    selected = !useDexMode,
-                    onClick = { useDexMode = false },
+                  Text(
+                    text = "El modo móvil clásico está desactivado temporalmente para priorizar la experiencia de escritorio en tablets.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                 }
 
@@ -306,7 +303,7 @@ fun DexOnboardingScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
-                  SummaryBullet("Inicio", if (useDexMode) "Modo Dex (Escritorio)" else "Modo Móvil clásico")
+                  SummaryBullet("Entorno", "Modo Dex (Escritorio para tablets)")
                   SummaryBullet("Fondo", wallpaper.label)
                   SummaryBullet(
                     "Buscador",

@@ -175,6 +175,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   val activeDesktopIndex: StateFlow<Int> = workspaceStore.activeDesktopIndex
   val pinnedDesktopAppIds: StateFlow<Set<String>> = workspaceStore.pinnedDesktopAppIds
   val pinnedTaskbarAppIds: StateFlow<Set<String>> = workspaceStore.pinnedTaskbarAppIds
+  val desktopShortcutPositions: StateFlow<Map<String, Pair<Float, Float>>> =
+    workspaceStore.desktopShortcutPositions
   val activeDownloadProgress: StateFlow<Map<Long, ActiveDownloadProgress>> = downloadController.activeProgress
 
   private val _webAppIcons = MutableStateFlow<Map<String, Bitmap>>(emptyMap())
@@ -431,14 +433,25 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
   private fun loadWebAppIcons() {
     viewModelScope.launch(Dispatchers.IO) {
+      val apps = workspaceStore.installedWebApps.value
       val map = buildMap<String, Bitmap> {
-        workspaceStore.installedWebApps.value.forEach { app ->
+        apps.forEach { app ->
           put(app.id, webAppManager.resolveOrCreateIcon(app))
         }
       }
       _webAppIcons.value = map
+      // Upgrade any fallback icons with real site logos in the background
+      apps.filter { !webAppManager.hasRealLogo(it.id) }.forEach { app ->
+        val logo = webAppManager.fetchSiteLogo(app.url)
+        if (logo != null) {
+          val composed = webAppManager.saveRealAppIcon(app.id, app.title, app.colorHex, logo)
+          _webAppIcons.update { it + (app.id to composed) }
+        }
+      }
     }
   }
+
+  suspend fun fetchStoreLogo(url: String): Bitmap? = webAppManager.fetchSiteLogo(url)
 
   private fun createExtensionTabSessionResult(url: String, active: Boolean): GeckoResult<GeckoSession> {
     val result = GeckoResult<GeckoSession>()
@@ -2467,6 +2480,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
   fun switchSpace(spaceId: String) {
     workspaceStore.setActiveSpace(spaceId)
+    val spaceIdx = spaces.value.indexOfFirst { it.id == spaceId }
+    if (spaceIdx >= 0) {
+      workspaceStore.setActiveDesktopIndex(spaceIdx)
+    }
     viewModelScope.launch {
       settingsRepo.updateActiveSpaceId(spaceId)
       val spaceTabs = _tabs.value.filter { !it.isPrivate && it.spaceId == spaceId }
@@ -2584,26 +2601,49 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   }
 
   fun setActiveDesktopIndex(index: Int) {
-    workspaceStore.setActiveDesktopIndex(index)
+    val space = spaces.value.getOrNull(index)
+    if (space != null) {
+      switchSpace(space.id)
+    } else {
+      workspaceStore.setActiveDesktopIndex(index)
+    }
   }
 
   fun addVirtualDesktop() {
-    val ok = workspaceStore.addVirtualDesktop()
-    if (ok) {
-      notifyMessage("Escritorio ${workspaceStore.desktopCount.value} añadido")
+    val nextNum = spaces.value.size + 1
+    val created = workspaceStore.createSpace(
+      name = "Espacio $nextNum",
+      iconKey = "workspaces",
+      seed = MaterialYouSeed.SYSTEM,
+    )
+    if (created != null) {
+      switchSpace(created.id)
+      notifyMessage("Espacio «${created.name}» creado")
     } else {
-      notifyMessage("Máximo ${DesktopWindowState.MAX_VIRTUAL_DESKTOPS} escritorios virtuales")
+      notifyMessage("Máximo ${WorkspaceStore.MAX_SPACES} espacios permitidos")
     }
   }
 
   fun removeVirtualDesktop(index: Int) {
-    workspaceStore.removeVirtualDesktop(index)
-    notifyMessage("Escritorio ${index + 1} eliminado")
+    val space = spaces.value.getOrNull(index)
+    if (space != null && space.id != KomaSpace.DEFAULT_SPACE_ID) {
+      deleteSpace(space.id)
+      notifyMessage("Espacio «${space.name}» eliminado")
+    } else if (space == null) {
+      workspaceStore.removeVirtualDesktop(index)
+      notifyMessage("Espacio ${index + 1} eliminado")
+    } else {
+      notifyMessage("El espacio principal no se puede eliminar")
+    }
   }
 
   fun moveWindowToDesktop(windowId: String, desktopIndex: Int) {
     workspaceStore.moveWindowToDesktop(windowId, desktopIndex)
-    val destName = if (desktopIndex == -1) "todos los escritorios" else "Escritorio ${desktopIndex + 1}"
+    val destName = if (desktopIndex == -1) {
+      "todos los espacios"
+    } else {
+      spaces.value.getOrNull(desktopIndex)?.name?.let { "«$it»" } ?: "Espacio ${desktopIndex + 1}"
+    }
     notifyMessage("Ventana movida a $destName")
   }
 
@@ -2660,6 +2700,15 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     notifyMessage(if (pinned) "Anclada a la barra de tareas" else "Quitada de la barra de tareas")
   }
 
+  fun updateDesktopShortcutPosition(key: String, xFraction: Float, yFraction: Float) {
+    workspaceStore.updateDesktopShortcutPosition(key, xFraction, yFraction)
+  }
+
+  fun resetDesktopShortcutPositions() {
+    workspaceStore.resetDesktopShortcutPositions()
+    notifyMessage("Iconos del escritorio restablecidos")
+  }
+
   fun installDexShortcutFromTab(tabId: String) {
     val tab = _tabs.value.find { it.id == tabId } ?: return
     val url = tab.url.trim()
@@ -2695,6 +2744,19 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     if (existing == null) {
       workspaceStore.upsertWebApp(app)
       scheduleAutoBackup(delayMs = 800L)
+    }
+    if (!webAppManager.hasRealLogo(app.id)) {
+      viewModelScope.launch(Dispatchers.IO) {
+        val cached = webAppManager.getCachedSiteLogo(app.url)
+        val logo = cached ?: webAppManager.fetchSiteLogo(app.url)
+        if (logo != null) {
+          val composed = webAppManager.saveRealAppIcon(app.id, app.title, app.colorHex, logo)
+          _webAppIcons.update { it + (app.id to composed) }
+        } else {
+          val fallback = webAppManager.resolveOrCreateIcon(app)
+          _webAppIcons.update { current -> if (app.id in current) current else current + (app.id to fallback) }
+        }
+      }
     }
     workspaceStore.pinAppToDesktop(app.id)
     if (pinTaskbar && app.id !in pinnedTaskbarAppIds.value) {
@@ -2780,6 +2842,18 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
   fun snapDesktopWindow(windowId: String, snapMode: DesktopSnapMode) {
     workspaceStore.updateDesktopWindows(DesktopWindowCoordinator.snapWindow(desktopWindows.value, windowId, snapMode))
+  }
+
+  fun toggleShowDesktop() {
+    val activeIdx = activeDesktopIndex.value
+    val currentOnDesktop = desktopWindows.value.filter { it.desktopIndex == activeIdx || it.desktopIndex == -1 }
+    val hasVisible = currentOnDesktop.any { !it.isMinimized }
+    val updated = if (hasVisible) {
+      DesktopWindowCoordinator.minimizeAllWindows(desktopWindows.value, activeIdx)
+    } else {
+      DesktopWindowCoordinator.restoreAllWindows(desktopWindows.value, activeIdx)
+    }
+    workspaceStore.updateDesktopWindows(updated)
   }
 
   fun moveOrResizeDesktopWindow(

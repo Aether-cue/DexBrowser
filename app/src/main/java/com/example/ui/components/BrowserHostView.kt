@@ -27,8 +27,9 @@ fun BrowserHostView(
         if (useTextureView) {
           setViewBackend(GeckoView.BACKEND_TEXTURE_VIEW)
           setDynamicToolbarMaxHeight(0)
+        } else {
+          coverUntilFirstPaint(coverColor)
         }
-        coverUntilFirstPaint(coverColor)
         onViewAttached(this)
       }
     },
@@ -47,10 +48,6 @@ fun BrowserHostView(
         }
       } else if (session == null && geckoView.session != null) {
         geckoView.releaseSession()
-      } else if (useTextureView) {
-        geckoView.post {
-          geckoView.requestLayout()
-        }
       }
     },
     onRelease = { geckoView ->

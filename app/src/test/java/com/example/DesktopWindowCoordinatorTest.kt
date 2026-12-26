@@ -57,4 +57,23 @@ class DesktopWindowCoordinatorTest {
     assertEquals(0, reassigned.first { it.id == filesId }.desktopIndex)
     assertEquals(1, reassigned.first { it.id == settingsId }.desktopIndex)
   }
+
+  @Test
+  fun landscapeWindowSizingAndShowDesktopToggle() {
+    var windows = DesktopWindowCoordinator.openOrFocusTabWindow(
+      current = emptyList(),
+      tab = TabState(id = "tab_land", title = "Tablet"),
+      targetDesktopIndex = 0,
+      isLandscape = true,
+    ).first
+    val win = windows.first()
+    assertEquals(0.65f, win.widthFraction, 0.001f)
+    assertEquals(0.82f, win.heightFraction, 0.001f)
+
+    windows = DesktopWindowCoordinator.minimizeAllWindows(windows, desktopIndex = 0)
+    assertTrue(windows.all { it.isMinimized })
+
+    windows = DesktopWindowCoordinator.restoreAllWindows(windows, desktopIndex = 0)
+    assertFalse(windows.any { it.isMinimized })
+  }
 }

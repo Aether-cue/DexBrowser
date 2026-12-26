@@ -1,16 +1,27 @@
 package com.example.ui.components
 
+import android.Manifest
 import android.content.ContentResolver
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Point
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.DocumentsContract
+import android.provider.Settings
+import android.webkit.MimeTypeMap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +75,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -102,6 +114,7 @@ private data class InAppFileEntry(
   val sizeBytes: Long,
   val isDirectory: Boolean,
   val documentId: String? = null,
+  val localFile: File? = null,
 )
 
 private data class FolderBreadcrumb(
@@ -109,6 +122,27 @@ private data class FolderBreadcrumb(
   val docId: String,
   val label: String,
 )
+
+private fun pickerHasAllFilesAccess(context: Context): Boolean =
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    Environment.isExternalStorageManager()
+  } else {
+    ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+  }
+
+private fun pickerLaunchAllFilesSettings(context: Context) {
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    val launched = runCatching {
+      context.startActivity(
+        Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}")),
+      )
+      true
+    }.getOrDefault(false)
+    if (!launched) {
+      runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+    }
+  }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,9 +152,13 @@ fun InAppFilePickerSheet(
   onDismiss: () -> Unit,
 ) {
   val context = LocalContext.current
+  val lifecycleOwner = LocalLifecycleOwner.current
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
   var refreshTick by remember { mutableStateOf(0) }
+  var hasStorageAccess by remember { mutableStateOf(pickerHasAllFilesAccess(context)) }
+  var activeLocalDir by remember { mutableStateOf<File?>(null) }
+
   val linkedRoots = remember(refreshTick) {
     context.contentResolver.persistedUriPermissions
       .filter { it.isReadPermission && DocumentsContract.isTreeUri(it.uri) }
@@ -131,19 +169,55 @@ fun InAppFilePickerSheet(
       }
   }
 
-  // Null tree path means "Descargas de Koma" virtual root
   val folderStack = remember { mutableStateListOf<FolderBreadcrumb>() }
   var selectedRootKey by remember { mutableStateOf("downloads") }
   var searchQuery by remember { mutableStateOf("") }
   var onlyMatchingType by remember(request) { mutableStateOf(request.mimeTypes.isNotEmpty()) }
   var selectedUris by remember(request) { mutableStateOf<List<Uri>>(emptyList()) }
 
-  // Select first linked folder automatically if there are no Koma downloads yet
-  LaunchedEffect(linkedRoots.size, downloads.size) {
-    if (downloads.isEmpty() && linkedRoots.isNotEmpty() && selectedRootKey == "downloads" && folderStack.isEmpty()) {
-      val first = linkedRoots.first()
-      selectedRootKey = first.treeUri.toString()
-      folderStack.add(first)
+  val storagePermLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.RequestPermission(),
+  ) { granted ->
+    hasStorageAccess = granted
+    if (granted) {
+      val dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+      folderStack.clear()
+      activeLocalDir = dl
+      selectedRootKey = "local_downloads"
+      refreshTick++
+    }
+  }
+
+  DisposableEffect(lifecycleOwner) {
+    val obs = LifecycleEventObserver { _, event ->
+      if (event == Lifecycle.Event.ON_RESUME) {
+        val now = pickerHasAllFilesAccess(context)
+        if (now != hasStorageAccess) {
+          hasStorageAccess = now
+          if (now) {
+            val dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            folderStack.clear()
+            activeLocalDir = dl
+            selectedRootKey = "local_downloads"
+          }
+          refreshTick++
+        }
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(obs)
+    onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+  }
+
+  LaunchedEffect(hasStorageAccess, linkedRoots.size, downloads.size) {
+    if (activeLocalDir == null && folderStack.isEmpty() && selectedRootKey == "downloads") {
+      if (hasStorageAccess) {
+        activeLocalDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        selectedRootKey = "local_downloads"
+      } else if (downloads.isEmpty() && linkedRoots.isNotEmpty()) {
+        val first = linkedRoots.first()
+        selectedRootKey = first.treeUri.toString()
+        folderStack.add(first)
+      }
     }
   }
 
@@ -192,17 +266,20 @@ fun InAppFilePickerSheet(
   }
 
   val currentFolder = folderStack.lastOrNull()
+  val rootStorage = remember { Environment.getExternalStorageDirectory() }
   val entries by produceState<List<InAppFileEntry>>(
     initialValue = emptyList(),
     currentFolder,
+    activeLocalDir,
     downloads,
     refreshTick,
   ) {
     value = withContext(Dispatchers.IO) {
-      if (currentFolder != null) {
-        queryTreeChildren(context.contentResolver, currentFolder.treeUri, currentFolder.docId)
-      } else {
-        buildDownloadsEntries(context.contentResolver, downloads)
+      val local = activeLocalDir
+      when {
+        local != null -> queryLocalDirectory(context, local)
+        currentFolder != null -> queryTreeChildren(context.contentResolver, currentFolder.treeUri, currentFolder.docId)
+        else -> buildDownloadsEntries(context.contentResolver, downloads)
       }
     }
   }
@@ -234,9 +311,19 @@ fun InAppFilePickerSheet(
           .padding(start = 12.dp, end = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        if (folderStack.size > 1) {
+        val canGoUpLocal = activeLocalDir != null && activeLocalDir!!.absolutePath != rootStorage.absolutePath
+        if (canGoUpLocal || folderStack.size > 1) {
           IconButton(
-            onClick = { folderStack.removeAt(folderStack.lastIndex) },
+            onClick = {
+              if (canGoUpLocal) {
+                val parent = activeLocalDir?.parentFile
+                if (parent != null && parent.absolutePath.startsWith(rootStorage.absolutePath)) {
+                  activeLocalDir = parent
+                }
+              } else {
+                folderStack.removeAt(folderStack.lastIndex)
+              }
+            },
             modifier = Modifier.testTag("file_picker_up_button"),
           ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Subir carpeta")
@@ -251,7 +338,7 @@ fun InAppFilePickerSheet(
         }
         Column(modifier = Modifier.weight(1f)) {
           Text(
-            text = currentFolder?.label ?: request.title,
+            text = activeLocalDir?.name?.ifBlank { "Almacenamiento" } ?: currentFolder?.label ?: request.title,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -279,19 +366,57 @@ fun InAppFilePickerSheet(
           .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
+        if (hasStorageAccess) {
+          val quickDirs = remember {
+            listOf(
+              "local_downloads" to ("Descargas" to Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)),
+              "local_images" to ("Imágenes" to Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
+              "local_docs" to ("Documentos" to Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)),
+              "local_root" to ("Todo" to Environment.getExternalStorageDirectory()),
+            )
+          }
+          quickDirs.forEach { (key, pair) ->
+            val (label, dir) = pair
+            FilterChip(
+              selected = activeLocalDir?.absolutePath == dir.absolutePath,
+              onClick = {
+                folderStack.clear()
+                activeLocalDir = dir
+                selectedRootKey = key
+              },
+              label = { Text(label) },
+              leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            )
+          }
+        } else {
+          FilterChip(
+            selected = false,
+            onClick = {
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                pickerLaunchAllFilesSettings(context)
+              } else {
+                storagePermLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+              }
+            },
+            label = { Text("Acceso completo") },
+            leadingIcon = { Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp)) },
+          )
+        }
         FilterChip(
-          selected = currentFolder == null,
+          selected = activeLocalDir == null && currentFolder == null,
           onClick = {
+            activeLocalDir = null
             folderStack.clear()
             selectedRootKey = "downloads"
           },
-          label = { Text("Descargas (${downloads.size})") },
+          label = { Text("Dex (${downloads.size})") },
           leadingIcon = { Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp)) },
         )
         linkedRoots.forEach { root ->
           FilterChip(
-            selected = currentFolder?.treeUri == root.treeUri,
+            selected = activeLocalDir == null && currentFolder?.treeUri == root.treeUri,
             onClick = {
+              activeLocalDir = null
               folderStack.clear()
               folderStack.add(root)
               selectedRootKey = root.treeUri.toString()
@@ -302,7 +427,10 @@ fun InAppFilePickerSheet(
         }
         FilterChip(
           selected = false,
-          onClick = { linkFolderLauncher.launch(null) },
+          onClick = {
+            activeLocalDir = null
+            linkFolderLauncher.launch(null)
+          },
           label = { Text("Vincular carpeta") },
           leadingIcon = { Icon(Icons.Filled.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp)) },
           modifier = Modifier.testTag("file_picker_link_folder"),
@@ -423,7 +551,9 @@ fun InAppFilePickerSheet(
               isMultiple = request.isMultiple,
               isSelected = isSelected,
               onClick = {
-                if (entry.isDirectory && currentFolder != null && entry.documentId != null) {
+                if (entry.isDirectory && entry.localFile != null) {
+                  activeLocalDir = entry.localFile
+                } else if (entry.isDirectory && currentFolder != null && entry.documentId != null) {
                   folderStack.add(
                     FolderBreadcrumb(
                       treeUri = currentFolder.treeUri,
@@ -614,6 +744,35 @@ private fun queryTreeChildren(
     }
   }
   return out.sortedWith(compareByDescending<InAppFileEntry> { it.isDirectory }.thenBy { it.name.lowercase() })
+}
+
+private fun queryLocalDirectory(
+  context: Context,
+  dir: File,
+): List<InAppFileEntry> {
+  return runCatching {
+    dir.listFiles()
+      ?.filter { !it.name.startsWith(".") }
+      ?.map { f ->
+        val ext = f.extension.lowercase(Locale.ROOT)
+        val mime = if (f.isDirectory) DocumentsContract.Document.MIME_TYPE_DIR
+        else MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+        val uri = if (f.isDirectory) Uri.fromFile(f) else {
+          FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)
+        }
+        InAppFileEntry(
+          id = f.absolutePath,
+          name = f.name,
+          uri = uri,
+          mimeType = mime,
+          sizeBytes = if (f.isDirectory) 0L else f.length(),
+          isDirectory = f.isDirectory,
+          localFile = f,
+        )
+      }
+      ?.sortedWith(compareByDescending<InAppFileEntry> { it.isDirectory }.thenBy { it.name.lowercase(Locale.ROOT) })
+      ?: emptyList()
+  }.getOrDefault(emptyList())
 }
 
 private fun buildDownloadsEntries(

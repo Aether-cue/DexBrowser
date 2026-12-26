@@ -346,69 +346,18 @@ fun SettingsScreen(
               webThemeEnabled = settings.experimentalMaterialYouWeb,
               webIntensity = settings.webThemeIntensity,
             )
-            Spacer(Modifier.height(14.dp))
-            Text(
-              text = "Disposición de barra",
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
+            Spacer(Modifier.height(10.dp))
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
               modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              ToolbarMode.entries.forEach { mode ->
-                val selected = settings.toolbarMode == mode
-                val cardBg by animateColorAsState(
-                  targetValue = if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer
-                  } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
-                  },
-                  animationSpec = KomaMotion.ColorSpring,
-                  label = "mode_card_bg",
-                )
-                val borderColor by animateColorAsState(
-                  targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                  animationSpec = KomaMotion.ColorSpring,
-                  label = "mode_card_border",
-                )
-                val modeInteraction = rememberKomaInteraction()
-                Surface(
-                  shape = RoundedCornerShape(16.dp),
-                  color = cardBg,
-                  border = if (selected) BorderStroke(2.dp, borderColor) else null,
-                  modifier = Modifier
-                    .weight(1f)
-                    .komaBouncyScale(modeInteraction, pressedScale = 0.95f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(
-                      interactionSource = modeInteraction,
-                      indication = LocalIndication.current,
-                    ) { onToolbarModeChange(mode) }
-                    .padding(vertical = 10.dp, horizontal = 6.dp)
-                    .testTag("settings_mode_${mode.name.lowercase()}"),
-                ) {
-                  Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    ToolbarModeMiniPreview(mode = mode, active = selected)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                      text = when (mode) {
-                        ToolbarMode.COMPACT_TOP -> "Compacto"
-                        ToolbarMode.LEFT_RAIL -> "Lateral"
-                        ToolbarMode.QUICK_ACCESS -> "Acceso rápido"
-                      },
-                      style = MaterialTheme.typography.labelSmall,
-                      maxLines = 1,
-                      color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                      } else {
-                        MaterialTheme.colorScheme.onSurface
-                      },
-                    )
-                  }
-                }
-              }
+              Text(
+                text = "Entorno de escritorio Dex activo (optimizado para tablets en horizontal). La disposición móvil está oculta temporalmente.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+              )
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

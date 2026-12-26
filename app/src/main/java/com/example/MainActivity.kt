@@ -1,12 +1,10 @@
 package com.example
 
-import android.Manifest
 import android.app.PictureInPictureParams
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -71,7 +69,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -244,6 +241,7 @@ private fun KomaAppRoot(
   val activeDesktopIndex by viewModel.activeDesktopIndex.collectAsStateWithLifecycle()
   val pinnedDesktopAppIds by viewModel.pinnedDesktopAppIds.collectAsStateWithLifecycle()
   val pinnedTaskbarAppIds by viewModel.pinnedTaskbarAppIds.collectAsStateWithLifecycle()
+  val desktopShortcutPositions by viewModel.desktopShortcutPositions.collectAsStateWithLifecycle()
   val pendingDownloadConfirm by viewModel.pendingDownloadConfirm.collectAsStateWithLifecycle()
   val pendingWebPermission by viewModel.pendingWebPermission.collectAsStateWithLifecycle()
   val pendingExternalApp by viewModel.pendingExternalApp.collectAsStateWithLifecycle()
@@ -366,22 +364,7 @@ private fun KomaAppRoot(
     }
   }
 
-  // Optional notification permission for downloads on Android 13+
-  val notificationPermissionLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.RequestPermission(),
-  ) { /* handled gracefully */ }
-
-  LaunchedEffect(Unit) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      val granted = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.POST_NOTIFICATIONS,
-      ) == PackageManager.PERMISSION_GRANTED
-      if (!granted) {
-        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-      }
-    }
-  }
+  // File/folder access prompts are requested contextually inside DexFilesView instead of on startup.
 
   LaunchedEffect(Unit) {
     viewModel.snackbars.collect { event ->
@@ -396,14 +379,7 @@ private fun KomaAppRoot(
     }
   }
 
-  BackHandler(
-    enabled = !isInPipMode &&
-      !settings.desktopModeEnabled &&
-      activeScreen == ActiveScreen.Browser &&
-      (isOmniboxFocused || findState.isVisible || inspectorState.isOpen || showMenuSheet ||
-        showExtensionsMenu || showSecurityDialog || activePopup != null ||
-        (activeTab.canGoBack && !activeTab.isHomePage)),
-  ) {
+  BackHandler(enabled = false) {
     viewModel.handleBackPressed()
   }
 
@@ -714,6 +690,7 @@ private fun KomaAppRoot(
               onSnapWindow = { id, snap -> pulseHaptic(); viewModel.snapDesktopWindow(id, snap) },
               onMoveOrResizeWindow = { id, x, y, w, h -> viewModel.moveOrResizeDesktopWindow(id, x, y, w, h) },
               onExitDesktopMode = { pulseHaptic(); viewModel.setDesktopMode(false) },
+              onToggleShowDesktop = { pulseHaptic(); viewModel.toggleShowDesktop() },
               desktopCount = desktopCount,
               activeDesktopIndex = activeDesktopIndex,
               onSelectDesktop = { idx -> pulseHaptic(); viewModel.setActiveDesktopIndex(idx) },
@@ -722,17 +699,28 @@ private fun KomaAppRoot(
               onMoveWindowToDesktop = { winId, destIdx -> pulseHaptic(); viewModel.moveWindowToDesktop(winId, destIdx) },
               pinnedDesktopAppIds = pinnedDesktopAppIds,
               pinnedTaskbarAppIds = pinnedTaskbarAppIds,
+              desktopShortcutPositions = desktopShortcutPositions,
               onTogglePinDesktop = { pulseHaptic(); viewModel.togglePinAppToDesktop(it) },
               onTogglePinTaskbar = { pulseHaptic(); viewModel.togglePinAppToTaskbar(it) },
+              onMoveDesktopShortcut = { key, x, y -> viewModel.updateDesktopShortcutPosition(key, x, y) },
+              onResetDesktopShortcuts = { pulseHaptic(); viewModel.resetDesktopShortcutPositions() },
+              onHideDexFilesTool = { pulseHaptic(); viewModel.updateShowDexFilesTool(false) },
               onInstallDexShortcut = { pulseHaptic(); viewModel.installDexShortcutFromTab(it) },
               onWallpaperChange = { viewModel.updateDesktopWallpaper(it) },
               onCustomWallpaperSelected = { viewModel.updateCustomWallpaperUri(it) },
               onRepeatOnboarding = { pulseHaptic(); viewModel.resetOnboarding() },
+              extensions = extensions,
+              extensionIcons = extensionIcons,
+              onOpenExtensionPopup = { pulseHaptic(); viewModel.openExtensionPopup(it) },
+              onOpenExtensionAsPage = { pulseHaptic(); viewModel.openExtensionAsPage(it) },
+              onOpenExtensionOptions = { pulseHaptic(); viewModel.openExtensionOptions(it) },
               renderToolContent = { tool ->
                 when (tool) {
                   DesktopToolType.STORE -> DexStoreView(
                     installedWebApps = installedWebApps,
                     pinnedTaskbarAppIds = pinnedTaskbarAppIds,
+                    webAppIcons = webAppIcons,
+                    pinnedDesktopAppIds = pinnedDesktopAppIds,
                     onInstallItem = { item, openNow, pinBar ->
                       pulseHaptic()
                       viewModel.installDexStoreItem(item, openNow, pinBar)
@@ -740,6 +728,32 @@ private fun KomaAppRoot(
                     onTogglePinTaskbar = {
                       pulseHaptic()
                       viewModel.togglePinAppToTaskbar(it)
+                    },
+                    onTogglePinDesktop = {
+                      pulseHaptic()
+                      viewModel.togglePinAppToDesktop(it)
+                    },
+                    onUninstallWebApp = {
+                      pulseHaptic()
+                      viewModel.removeInstalledWebApp(it)
+                    },
+                    onFetchLogo = { viewModel.fetchStoreLogo(it) },
+                    onNotify = { viewModel.notifyMessage(it) },
+                    installedExtensions = extensions,
+                    extensionIcons = extensionIcons,
+                    onInstallExtensionFromUrl = { viewModel.installExtensionFromUrl(it) },
+                    onImportLocalXpi = {
+                      xpiPickerLauncher.launch(arrayOf("application/x-xpinstall", "application/octet-stream", "*/*"))
+                    },
+                    onToggleExtensionEnabled = { ext, enabled -> viewModel.toggleExtensionEnabled(ext, enabled) },
+                    onToggleExtensionPrivate = { ext, allowed -> viewModel.toggleExtensionPrivate(ext, allowed) },
+                    onOpenExtensionPopup = { viewModel.openExtensionPopup(it) },
+                    onOpenExtensionAsPage = { viewModel.openExtensionAsPage(it) },
+                    onOpenExtensionOptions = { viewModel.openExtensionOptions(it) },
+                    onUninstallExtension = { viewModel.uninstallExtension(it) },
+                    onOpenAmoPage = { url ->
+                      viewModel.createNewTab(url = url, focus = true)
+                      viewModel.currentTab()?.let { viewModel.openTabInDesktop(it.id) }
                     },
                   )
                   DesktopToolType.FILES -> DexFilesView(
@@ -755,157 +769,75 @@ private fun KomaAppRoot(
               },
             )
           } else {
-            AnimatedContent(
-              targetState = activeScreen,
-              transitionSpec = {
-                if (targetState == ActiveScreen.Browser) {
-                  (fadeIn(spring(stiffness = 380f)) + slideInVertically { it / 24 }) togetherWith
-                    (fadeOut(spring(stiffness = 420f)) + slideOutVertically { it / 24 })
-                } else {
-                  (fadeIn(spring(stiffness = 380f)) + slideInVertically { it / 16 }) togetherWith
-                    fadeOut(spring(stiffness = 420f))
+            when (activeScreen) {
+              ActiveScreen.Browser -> {
+                val searchEngineName = remember(settings.searchEngineId) {
+                  com.example.data.SearchEnginePreset.entries.find { it.id == settings.searchEngineId }?.displayName ?: "Buscador"
                 }
-              },
-              label = "koma_screen_transition",
-              modifier = Modifier.fillMaxSize(),
-            ) { screen ->
-              when (screen) {
-                ActiveScreen.Browser -> {
-                  BrowserMainLayout(
-                    toolbarMode = settings.toolbarMode,
-                    tabs = tabs,
-                    activeTab = activeTab,
-                    sameModeCount = sameModeCount,
-                    uBlockBadge = uBlockBadge,
-                    searchEngineName = settings.activeSearchEngine().displayName,
-                    favorites = favorites,
-                    bookmarks = bookmarks,
-                    extensions = extensions,
-                    installedWebApps = installedWebApps,
-                    webAppIcons = webAppIcons,
-                    spaces = spaces,
-                    activeSpace = activeSpace,
-                    settings = settings,
-                    findState = findState,
-                    inspectorState = inspectorState,
-                    viewModel = viewModel,
-                    onPulseHaptic = { pulseHaptic() },
-                  )
-                }
-                ActiveScreen.Tabs -> {
-                  if (settings.toolbarMode == ToolbarMode.QUICK_ACCESS) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                      QuickAccessCarouselTabs(
-                        tabs = tabs,
-                        groups = tabGroups,
-                        activeTabId = activeTab.id,
-                        initialPrivateLane = activeTab.isPrivate,
-                        thumbnails = tabThumbnails,
-                        favicons = tabFavicons,
-                        spaces = spaces,
-                        activeSpaceId = settings.activeSpaceId,
-                        onSelectSpace = { pulseHaptic(); viewModel.switchSpace(it) },
-                        onSelectTab = { pulseHaptic(); viewModel.selectTab(it) },
-                        onCloseTab = { pulseHaptic(); viewModel.closeTab(it) },
-                        onCloseAllInLane = { viewModel.closeAllTabs(it) },
-                        onNewTab = { isPriv, gid -> viewModel.createNewTab(isPrivate = isPriv, focus = true, groupId = gid) },
-                        onCreateGroup = { name, colorIdx, tabId -> viewModel.createTabGroup(name, colorIdx, tabId) },
-                        onAssignTabToGroup = { tabId, gid -> viewModel.assignTabToGroup(tabId, gid) },
-                        onTogglePinTab = { pulseHaptic(); viewModel.togglePinTab(it) },
-                        onToggleMuteTab = { pulseHaptic(); viewModel.toggleTabMute(it) },
-                        onCloseDuplicates = { priv, spaceId -> viewModel.closeDuplicateTabs(priv, spaceId) },
-                        canReopenClosedTab = canReopenClosedTab,
-                        onReopenClosedTab = { viewModel.undoCloseTab() },
-                        onReturnToCurrentTab = { viewModel.setActiveScreen(ActiveScreen.Browser) },
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                      )
-                      QuickAccessBottomChrome(
-                        tabCount = sameModeCount,
-                        activeTab = activeTab,
-                        uBlockBadge = uBlockBadge,
-                        activeExtensionsCount = activeExtensionsCount,
-                        isTabsViewOpen = true,
-                        onOpenOmnibox = {
-                          viewModel.setActiveScreen(ActiveScreen.Browser)
-                          viewModel.setOmniboxFocused(true)
-                        },
-                        onBack = { viewModel.setActiveScreen(ActiveScreen.Browser) },
-                        onForward = {},
-                        onOpenUBlock = { viewModel.openExtensionPopup(ExtensionCatalog.UBLOCK_ID) },
-                        onOpenBitwarden = { viewModel.openBitwardenExtension() },
-                        onOpenExtensionsMenu = { viewModel.setShowExtensionsMenu(true) },
-                        onToggleTabs = { viewModel.setActiveScreen(ActiveScreen.Browser) },
-                        onOpenMenu = { viewModel.setShowMenuSheet(true) },
-                      )
-                    }
-                  } else {
-                    TabsSwitcherScreen(
-                      tabs = tabs,
-                      groups = tabGroups,
-                      activeTabId = activeTab.id,
-                      initialPrivateLane = activeTab.isPrivate,
-                      thumbnails = tabThumbnails,
-                      favicons = tabFavicons,
-                      spaces = spaces,
-                      activeSpaceId = settings.activeSpaceId,
-                      onSelectSpace = { pulseHaptic(); viewModel.switchSpace(it) },
-                      onSelectTab = { pulseHaptic(); viewModel.selectTab(it) },
-                      onCloseTab = { pulseHaptic(); viewModel.closeTab(it) },
-                      onCloseAllInLane = { viewModel.closeAllTabs(it) },
-                      onNewTab = { isPriv, gid -> viewModel.createNewTab(isPrivate = isPriv, focus = true, groupId = gid) },
-                      onCreateGroup = { name, colorIdx, tabId -> viewModel.createTabGroup(name, colorIdx, tabId) },
-                      onUpdateGroup = { gid, name, colorIdx -> viewModel.updateTabGroup(gid, name, colorIdx) },
-                      onToggleGroupCollapsed = { gid -> viewModel.toggleTabGroupCollapsed(gid) },
-                      onDeleteGroup = { gid -> viewModel.deleteTabGroup(gid) },
-                      onAssignTabToGroup = { tabId, gid -> viewModel.assignTabToGroup(tabId, gid) },
-                      onTogglePinTab = { pulseHaptic(); viewModel.togglePinTab(it) },
-                      onToggleMuteTab = { pulseHaptic(); viewModel.toggleTabMute(it) },
-                      onCloseDuplicates = { priv, spaceId -> viewModel.closeDuplicateTabs(priv, spaceId) },
-                      onOpenInDesktopWindow = { tabId ->
-                        pulseHaptic()
-                        viewModel.openTabInDesktop(tabId)
-                      },
-                      canReopenClosedTab = canReopenClosedTab,
-                      onReopenClosedTab = { viewModel.undoCloseTab() },
-                      onBack = { viewModel.setActiveScreen(ActiveScreen.Browser) },
-                    )
-                  }
-                }
-                ActiveScreen.Extensions -> renderExtensions(false)
-                ActiveScreen.Bookmarks -> renderBookmarks(false)
-                ActiveScreen.History -> renderHistory(false)
-                ActiveScreen.Downloads -> renderDownloads(false)
-                ActiveScreen.Settings -> renderSettings(false)
+                BrowserMainLayout(
+                  toolbarMode = settings.toolbarMode,
+                  tabs = tabs,
+                  activeTab = activeTab,
+                  sameModeCount = sameModeCount,
+                  uBlockBadge = uBlockBadge,
+                  searchEngineName = searchEngineName,
+                  favorites = favorites,
+                  bookmarks = bookmarks,
+                  extensions = extensions,
+                  installedWebApps = installedWebApps,
+                  webAppIcons = webAppIcons,
+                  spaces = spaces,
+                  activeSpace = activeSpace,
+                  settings = settings,
+                  findState = findState,
+                  inspectorState = inspectorState,
+                  viewModel = viewModel,
+                  onPulseHaptic = { pulseHaptic() },
+                )
               }
-            }
-
-            // Fullscreen Omnibox Overlay
-            AnimatedVisibility(
-              visible = isOmniboxFocused,
-              enter = fadeIn(spring(stiffness = 460f)) + slideInVertically(spring(dampingRatio = 0.85f)) { -it / 18 },
-              exit = fadeOut(spring(stiffness = 500f)) + slideOutVertically { -it / 18 },
-            ) {
-              OmniboxOverlay(
-                initialUrl = if (activeTab.isHomePage) "" else activeTab.url,
-                activeEngineId = settings.searchEngineId,
-                searchEngineName = settings.activeSearchEngine().displayName,
-                bookmarks = bookmarks,
-                history = history,
-                recentSearches = recentSearches,
-                onCopyCurrentUrl = if (!activeTab.isHomePage && activeTab.url.isNotBlank()) {
-                  {
-                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("url", activeTab.url))
-                    viewModel.notifyMessage("Enlace copiado")
-                  }
-                } else null,
-                onSelectSearchEngine = { engineId -> viewModel.updateSearchEngine(engineId, null) },
-                onSearchWithEngine = { q, engineId -> viewModel.navigateToWithEngine(q, engineId) },
-                onRemoveSearch = { q -> viewModel.removeRecentSearch(q) },
-                onClearSearches = { viewModel.clearRecentSearches() },
-                onSubmit = { viewModel.navigateTo(it) },
-                onDismiss = { viewModel.setOmniboxFocused(false) },
+              ActiveScreen.Tabs -> TabsSwitcherScreen(
+                tabs = tabs,
+                groups = tabGroups,
+                activeTabId = activeTab.id,
+                initialPrivateLane = activeTab.isPrivate,
+                thumbnails = tabThumbnails,
+                favicons = tabFavicons,
+                spaces = spaces,
+                activeSpaceId = settings.activeSpaceId,
+                onSelectSpace = { pulseHaptic(); viewModel.switchSpace(it) },
+                onSelectTab = {
+                  pulseHaptic()
+                  viewModel.selectTab(it)
+                  viewModel.setActiveScreen(ActiveScreen.Browser)
+                },
+                onCloseTab = { viewModel.closeTab(it) },
+                onCloseAllInLane = { viewModel.closeAllTabs(it) },
+                onNewTab = { isPriv, groupId ->
+                  viewModel.createNewTab(url = "", isPrivate = isPriv, focus = true, groupId = groupId)
+                  viewModel.setActiveScreen(ActiveScreen.Browser)
+                },
+                onCreateGroup = { name, colorIdx, tabId -> viewModel.createTabGroup(name, colorIdx, tabId) },
+                onUpdateGroup = { gid, name, colorIdx -> viewModel.updateTabGroup(gid, name, colorIdx) },
+                onToggleGroupCollapsed = { viewModel.toggleTabGroupCollapsed(it) },
+                onDeleteGroup = { viewModel.deleteTabGroup(it) },
+                onAssignTabToGroup = { tid, gid -> viewModel.assignTabToGroup(tid, gid) },
+                onTogglePinTab = { viewModel.togglePinTab(it) },
+                onToggleMuteTab = { viewModel.toggleTabMute(it) },
+                onCloseDuplicates = { isPriv, spId -> viewModel.closeDuplicateTabs(isPriv, spId) },
+                onOpenInDesktopWindow = { tabId ->
+                  pulseHaptic()
+                  viewModel.setDesktopMode(true)
+                  viewModel.openTabInDesktop(tabId)
+                },
+                canReopenClosedTab = canReopenClosedTab,
+                onReopenClosedTab = { viewModel.undoCloseTab() },
+                onBack = { viewModel.setActiveScreen(ActiveScreen.Browser) },
               )
+              ActiveScreen.Bookmarks -> renderBookmarks(false)
+              ActiveScreen.History -> renderHistory(false)
+              ActiveScreen.Downloads -> renderDownloads(false)
+              ActiveScreen.Extensions -> renderExtensions(false)
+              ActiveScreen.Settings -> renderSettings(false)
             }
           }
         }
@@ -955,7 +887,7 @@ private fun KomaAppRoot(
           },
           onToggleDesktopWorkspace = {
             pulseHaptic()
-            viewModel.setDesktopMode(!settings.desktopModeEnabled)
+            viewModel.setDesktopMode(true)
           },
           onEnterPip = {
             viewModel.setShowMenuSheet(false)

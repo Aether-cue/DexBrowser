@@ -3,70 +3,107 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DexBrowser — Navegador con modo escritorio para Android</title>
-  <meta name="description" content="Navegador Android basado en Mozilla GeckoView con modo escritorio multitarea, hasta 3 escritorios virtuales, extensiones .xpi y diseño Material You." />
+  <title>DexBrowser — Navegador con modo escritorio y móvil para Android</title>
+  <meta name="description" content="Navegador Android basado en Mozilla GeckoView 144 con modo escritorio Dex multitarea, modo móvil Material You, Dex Store con apps web y extensiones de Firefox, y gestor de archivos completo." />
   <style>
     :root {
       color-scheme: light dark;
       --bg: #f6f7fb;
       --surface: #ffffff;
-      --surface-alt: #e8ecf8;
-      --text: #161a24;
-      --muted: #4b5468;
-      --primary: #3b5bdb;
+      --surface-alt: #eaeeff;
+      --text: #151924;
+      --muted: #4c556b;
+      --primary: #304fc9;
       --primary-on: #ffffff;
-      --border: #d5dceb;
+      --border: #d7deee;
+      --code-bg: #eef1f8;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0f1219;
-        --surface: #181c26;
-        --surface-alt: #212736;
+        --bg: #0e1118;
+        --surface: #161b26;
+        --surface-alt: #1e2638;
         --text: #eef1f7;
-        --muted: #a6b0c4;
-        --primary: #8ea6ff;
-        --primary-on: #0f162d;
-        --border: #2a3245;
+        --muted: #a4aec3;
+        --primary: #93abff;
+        --primary-on: #101933;
+        --border: #273046;
+        --code-bg: #1c2230;
       }
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.6;
     }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--text); }
     main {
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto;
       padding: 48px 20px 72px;
     }
     header {
-      margin-bottom: 40px;
+      margin-bottom: 44px;
     }
     .tag {
       display: inline-block;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.02em;
       padding: 4px 10px;
-      border-radius: 999px;
+      border-radius: 6px;
       background: var(--surface-alt);
       color: var(--primary);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     h1 {
-      font-size: clamp(2rem, 4.5vw, 2.75rem);
-      line-height: 1.12;
-      margin: 0 0 12px;
-      letter-spacing: -0.02em;
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      line-height: 1.1;
+      margin: 0 0 14px;
+      letter-spacing: -0.025em;
     }
     p.lead {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       color: var(--muted);
-      margin: 0 0 24px;
-      max-width: 60ch;
+      margin: 0 0 26px;
+      max-width: 62ch;
     }
     .actions {
       display: flex;
@@ -79,7 +116,7 @@
       font-weight: 600;
       font-size: 14px;
       padding: 11px 18px;
-      border-radius: 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       color: var(--text);
       background: var(--surface);
@@ -90,73 +127,203 @@
       border-color: var(--primary);
     }
     section {
-      margin-top: 40px;
-      padding-top: 28px;
+      margin-top: 48px;
+      padding-top: 32px;
       border-top: 1px solid var(--border);
     }
     h2 {
-      font-size: 1.25rem;
-      margin: 0 0 14px;
+      font-size: 1.35rem;
+      margin: 0 0 18px;
+      letter-spacing: -0.015em;
     }
-    ul {
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .item {
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .item h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+    .item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    ol.steps {
       margin: 0;
       padding-left: 20px;
       display: grid;
       gap: 10px;
     }
-    li strong { color: var(--text); }
     .note {
       margin-top: 16px;
       padding: 14px 16px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface-alt);
       font-size: 14px;
       color: var(--muted);
     }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+    }
+    pre {
+      margin: 14px 0 0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 13px;
+    }
+    pre code {
+      padding: 0;
+      background: transparent;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      width: 34%;
+    }
     footer {
-      margin-top: 48px;
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
       font-size: 13px;
       color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
     }
+    footer a { color: var(--muted); }
   </style>
 </head>
 <body>
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="#">DexBrowser</a>
+      <div class="nav-links">
+        <a href="#funciones">Funciones</a>
+        <a href="#instalar">Instalación</a>
+        <a href="#privacidad">Privacidad</a>
+        <a href="#compilar">Compilar</a>
+      </div>
+    </div>
+  </nav>
+
   <main>
     <header>
       <span class="tag">Android · GeckoView 144 · Material You</span>
       <h1>DexBrowser</h1>
       <p class="lead">
-        Un navegador para Android que funciona como un escritorio real: ventanas flotantes y acopladas, hasta tres escritorios virtuales, extensiones de Firefox y temas dinámicos Material You.
+        Navegador para Android con dos modos reales: un escritorio multitarea tipo tablet/PC con ventanas flotantes y espacios unificados, y un navegador móvil clásico con selector cómodo para subir archivos.
       </p>
       <div class="actions">
-        <a class="btn primary" href="https://github.com/releases">Descargar APK (Actions / Releases)</a>
-        <a class="btn" href="#funciones">Ver funciones</a>
+        <a class="btn primary" href="https://github.com/releases">Descargar APK (Releases)</a>
+        <a class="btn" href="#instalar">Cómo instalar</a>
       </div>
     </header>
 
     <section id="funciones">
-      <h2>Qué incluye</h2>
-      <ul>
-        <li><strong>Modo Dex por defecto:</strong> ventanas arrastrables, redimensionables, minimizables, acoplables a mitad de pantalla o maximizadas, con hasta 3 escritorios virtuales.</li>
-        <li><strong>Accesos directos estilo app:</strong> instala cualquier página en el escritorio Dex y fíjala en la barra de tareas, además de una <em>Dex Store</em> con apps web recomendadas (Photopea, Excalidraw, GitHub y más).</li>
-        <li><strong>Fondos de pantalla y Material You:</strong> paletas dinámicas del sistema, temas curados, modo AMOLED y selección de imagen propia sin permisos invasivos.</li>
-        <li><strong>Motor GeckoView y privacidad:</strong> protección estricta contra rastreo, soporte para extensiones <code>.xpi</code> (como uBlock Origin y Bitwarden) y bloqueo de redirecciones externas en modo escritorio.</li>
-        <li><strong>Administrador de archivos opcional:</strong> acceso seguro a descargas y carpetas elegidas por el usuario mediante Storage Access Framework.</li>
-      </ul>
+      <h2>Funciones principales</h2>
+      <div class="grid">
+        <div class="item">
+          <h3>Modo escritorio Dex</h3>
+          <p>Ventanas arrastrables, redimensionables, minimizables y acoplables a mitad de pantalla. Iconos movibles y desanclables en el escritorio y en la barra de tareas.</p>
+        </div>
+        <div class="item">
+          <h3>Modo móvil normal</h3>
+          <p>Cambia en cualquier momento entre Dex y el navegador clásico desde Ajustes o el menú Inicio, con grupos de pestañas, barra personalizable y modo privado.</p>
+        </div>
+        <div class="item">
+          <h3>Espacios unificados</h3>
+          <p>Arranca limpio con un solo espacio (<strong>Personal</strong>). Cambia, crea o elimina espacios desde el menú compacto de la barra inferior.</p>
+        </div>
+        <div class="item">
+          <h3>Dex Store con apps y extensiones</h3>
+          <p>Instala apps web con sus iconos reales y navega en vivo el catálogo de <strong>Mozilla Add-ons</strong> con capturas, valoraciones, permisos e instalación directa de <code>.xpi</code>.</p>
+        </div>
+        <div class="item">
+          <h3>Bandeja de extensiones estilo PC</h3>
+          <p>Accede a tus extensiones activas desde el desplegable <code>^</code> en la esquina derecha de la barra de tareas, igual que en un escritorio Windows.</p>
+        </div>
+        <div class="item">
+          <h3>Gestor y selector de archivos</h3>
+          <p>Explora almacenamiento interno, Descargas, Imágenes y Documentos con vista lista o cuadrícula, búsqueda, orden, miniaturas, copiar, mover, renombrar, crear carpetas y compartir.</p>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>Compilación automática</h2>
-      <p>
-        El repositorio incluye flujos de GitHub Actions que ejecutan los tests unitarios y compilan el APK de depuración en cada cambio (<code>.github/workflows/android-build.yml</code>).
-      </p>
+    <section id="instalar">
+      <h2>Instalación desde GitHub</h2>
+      <ol class="steps">
+        <li>Abre la pestaña <strong>Actions</strong> o <strong>Releases</strong> del repositorio y descarga el archivo <code>DexBrowser-debug-apk</code>.</li>
+        <li>Descomprime el ZIP si lo descargaste desde Actions y toca el archivo <code>.apk</code>.</li>
+        <li>Permite instalar aplicaciones desconocidas en tu navegador o gestor de archivos de Android.</li>
+        <li>Al abrir <strong>DexBrowser</strong>, elige tu fondo y motor de búsqueda. Puedes alternar entre modo Dex y modo normal cuando quieras.</li>
+      </ol>
       <div class="note">
-        Esta página se publica automáticamente desde la carpeta <code>docs/</code> mediante GitHub Pages. Sustituye el enlace de descarga por la URL exacta de tu repositorio en GitHub.
+        Esta edición se distribuye directamente desde GitHub para uso personal y pruebas.
+      </div>
+    </section>
+
+    <section id="privacidad">
+      <h2>Privacidad y permisos</h2>
+      <table>
+        <tr>
+          <th>Motor web</th>
+          <td>Mozilla GeckoView 144 con protección estricta contra rastreo, anti-fingerprinting y Safe Browsing.</td>
+        </tr>
+        <tr>
+          <th>Acceso a todos los archivos</th>
+          <td>Opcional al abrir <strong>Archivos</strong> o subir archivos desde el navegador. Si no lo concedes, puedes seguir usando el selector seguro de Android o la galería.</td>
+        </tr>
+        <tr>
+          <th>Notificaciones</th>
+          <td>Se usan únicamente para mostrar el progreso de descargas.</td>
+        </tr>
+        <tr>
+          <th>Telemetría y anuncios</th>
+          <td>Sin rastreadores propios, sin publicidad y sin envío de datos a terceros.</td>
+        </tr>
+      </table>
+    </section>
+
+    <section id="compilar">
+      <h2>Compilar localmente</h2>
+      <p>Requisitos: JDK 17 y Android SDK configurado con <code>ANDROID_SDK_ROOT</code>.</p>
+      <pre><code>./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug</code></pre>
+      <div class="note">
+        El flujo automático está en <code>.github/workflows/android-build.yml</code> y esta página se despliega desde <code>docs/</code> con <code>.github/workflows/pages.yml</code>.
       </div>
     </section>
 
     <footer>
-      DexBrowser · Proyecto en desarrollo activo.
+      <span>DexBrowser · Android (Kotlin, Jetpack Compose, GeckoView)</span>
+      <a href="#funciones">Volver arriba</a>
     </footer>
   </main>
 </body>

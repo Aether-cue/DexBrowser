@@ -93,7 +93,7 @@ fun SpacesSettingsCard(
 
   ExtraSectionCard(title = "Espacios de trabajo (${spaces.size}/${WorkspaceStore.MAX_SPACES})", icon = Icons.Filled.Workspaces) {
     Text(
-      text = "Separa pestañas, favoritos y paleta de color por contexto (Personal, Trabajo, Estudio o propios).",
+      text = "Separa pestañas, favoritos y paleta de color por contexto (Personal o los que crees).",
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -473,14 +473,15 @@ fun DesktopAndDownloadsSettingsCard(
 
   ExtraSectionCard(title = "Modo escritorio Dex, descargas y accesibilidad", icon = Icons.Filled.WebAsset) {
     ExtraToggleRow(
-      title = "Modo escritorio Dex por ventanas",
-      subtitle = "Múltiples ventanas flotantes, hasta 3 escritorios virtuales, accesos directos y barra de tareas",
+      title = "Modo escritorio Dex",
+      subtitle = "Ventanas flotantes, pantalla dividida y espacios de trabajo. Desactívalo para volver al navegador móvil normal.",
       checked = settings.desktopModeEnabled,
       onCheckedChange = onDesktopModeEnabledChange,
     )
+    Spacer(Modifier.height(4.dp))
     ExtraToggleRow(
-      title = "Mostrar gestor Archivos en Dex (opcional)",
-      subtitle = "Herramienta ligera con Descargas y carpetas SAF sin pedir permisos invasivos",
+      title = "Mostrar gestor Archivos en Dex",
+      subtitle = "Explorador completo de almacenamiento interno, Descargas y carpetas con operaciones de archivo",
       checked = settings.showDexFilesTool,
       onCheckedChange = onShowDexFilesToolChange,
     )

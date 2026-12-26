@@ -20,8 +20,13 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.example.MainActivity
 import com.example.WebAppActivity
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class WebAppManager(private val context: Context) {
 
@@ -38,6 +43,10 @@ class WebAppManager(private val context: Context) {
     private const val AUTHORITY_LAUNCH = "launch"
     private const val ICON_SIZE_PX = 192
     private const val ICONS_DIR = "webapp_icons"
+    private const val LOGOS_CACHE_DIR = "site_logos"
+    private const val MAX_LOGO_BYTES = 512 * 1024
+    private const val LOGO_CONNECT_TIMEOUT_MS = 4000
+    private const val LOGO_READ_TIMEOUT_MS = 5000
 
     fun normalizeAppUrl(raw: String): String {
       val trimmed = raw.trim()
@@ -68,6 +77,107 @@ class WebAppManager(private val context: Context) {
   }
 
   private val iconsDir = File(context.filesDir, ICONS_DIR).apply { mkdirs() }
+  private val logosDir = File(context.cacheDir, LOGOS_CACHE_DIR).apply { mkdirs() }
+
+  fun isOpaqueSquareLogo(bitmap: Bitmap): Boolean {
+    if (bitmap.isRecycled || bitmap.width < 48 || bitmap.height < 48) return false
+    val w = bitmap.width - 1
+    val h = bitmap.height - 1
+    val inset = (minOf(bitmap.width, bitmap.height) / 16).coerceAtLeast(1)
+    val corners = listOf(
+      bitmap.getPixel(inset, inset),
+      bitmap.getPixel(w - inset, inset),
+      bitmap.getPixel(inset, h - inset),
+      bitmap.getPixel(w - inset, h - inset),
+    )
+    return corners.all { Color.alpha(it) > 220 }
+  }
+
+  fun hasRealLogo(appId: String): Boolean =
+    File(iconsDir, "${safeFileKey(appId)}.real").exists()
+
+  fun getCachedSiteLogo(url: String): Bitmap? {
+    val host = hostFromUrl(url) ?: return null
+    val cacheFile = File(logosDir, "${safeFileKey(host)}.png")
+    if (!cacheFile.exists()) return null
+    return runCatching { BitmapFactory.decodeFile(cacheFile.absolutePath) }.getOrNull()
+  }
+
+  suspend fun fetchSiteLogo(url: String): Bitmap? = withContext(Dispatchers.IO) {
+    val host = hostFromUrl(url) ?: return@withContext null
+    val cacheFile = File(logosDir, "${safeFileKey(host)}.png")
+    if (cacheFile.exists()) {
+      runCatching { BitmapFactory.decodeFile(cacheFile.absolutePath) }.getOrNull()?.let {
+        return@withContext it
+      }
+    }
+    val candidates = listOf(
+      "https://www.google.com/s2/favicons?domain=${Uri.encode(host)}&sz=128",
+      "https://$host/apple-touch-icon.png",
+      "https://$host/favicon.ico",
+    )
+    for (candidate in candidates) {
+      val bmp = downloadLogoBitmap(candidate)
+      if (bmp != null && bmp.width >= 16 && bmp.height >= 16) {
+        runCatching {
+          FileOutputStream(cacheFile).use { out ->
+            bmp.compress(Bitmap.CompressFormat.PNG, 92, out)
+          }
+        }
+        return@withContext bmp
+      }
+    }
+    null
+  }
+
+  fun saveRealAppIcon(appId: String, title: String, colorHex: Long, logo: Bitmap): Bitmap {
+    val composed = generateAppIcon(title, colorHex, logo)
+    saveIcon(appId, composed)
+    runCatching { File(iconsDir, "${safeFileKey(appId)}.real").writeText("1") }
+    return composed
+  }
+
+  private fun hostFromUrl(rawUrl: String): String? {
+    val normalized = normalizeAppUrl(rawUrl)
+    val uri = runCatching { Uri.parse(normalized) }.getOrNull() ?: return null
+    val scheme = uri.scheme?.lowercase() ?: return null
+    if (scheme != "https" && scheme != "http") return null
+    return uri.host?.lowercase()?.takeIf { it.isNotBlank() && it.contains('.') }
+  }
+
+  private fun downloadLogoBitmap(urlStr: String): Bitmap? = runCatching {
+    var conn: HttpURLConnection? = null
+    try {
+      conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+        instanceFollowRedirects = true
+        connectTimeout = LOGO_CONNECT_TIMEOUT_MS
+        readTimeout = LOGO_READ_TIMEOUT_MS
+        requestMethod = "GET"
+        setRequestProperty("Accept", "image/png,image/webp,image/*;q=0.8")
+        setRequestProperty("User-Agent", "DexBrowser/1.0")
+      }
+      val code = conn.responseCode
+      if (code !in 200..299) return null
+      val finalProtocol = conn.url?.protocol?.lowercase()
+      if (finalProtocol != "https" && finalProtocol != "http") return null
+      val bytes = conn.inputStream.use { input ->
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0
+        while (true) {
+          val n = input.read(buf)
+          if (n <= 0) break
+          total += n
+          if (total > MAX_LOGO_BYTES) return null
+          out.write(buf, 0, n)
+        }
+        out.toByteArray()
+      }
+      BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    } finally {
+      conn?.disconnect()
+    }
+  }.getOrNull()
 
   fun suggestTitleFromPage(pageTitle: String, url: String): String {
     val cleanTitle = pageTitle.trim()
@@ -174,20 +284,30 @@ class WebAppManager(private val context: Context) {
     canvas.drawRoundRect(RectF(0f, 0f, size, size), size * 0.24f, size * 0.24f, bgPaint)
 
     if (favicon != null && !favicon.isRecycled && favicon.width > 0 && favicon.height > 0) {
-      val badgePad = size * 0.20f
-      val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(238, 255, 255, 255)
-      }
-      canvas.drawRoundRect(
-        RectF(badgePad, badgePad, size - badgePad, size - badgePad),
-        size * 0.16f,
-        size * 0.16f,
-        badgePaint,
-      )
-      val iconInset = size * 0.26f
-      val dst = RectF(iconInset, iconInset, size - iconInset, size - iconInset)
       val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-      canvas.drawBitmap(favicon, null, dst, bmpPaint)
+      if (isOpaqueSquareLogo(favicon)) {
+        val clipPath = android.graphics.Path().apply {
+          addRoundRect(RectF(0f, 0f, size, size), size * 0.24f, size * 0.24f, android.graphics.Path.Direction.CW)
+        }
+        canvas.save()
+        canvas.clipPath(clipPath)
+        canvas.drawBitmap(favicon, null, RectF(0f, 0f, size, size), bmpPaint)
+        canvas.restore()
+      } else {
+        val badgePad = size * 0.16f
+        val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          color = Color.argb(245, 255, 255, 255)
+        }
+        canvas.drawRoundRect(
+          RectF(badgePad, badgePad, size - badgePad, size - badgePad),
+          size * 0.18f,
+          size * 0.18f,
+          badgePaint,
+        )
+        val iconInset = size * 0.22f
+        val dst = RectF(iconInset, iconInset, size - iconInset, size - iconInset)
+        canvas.drawBitmap(favicon, null, dst, bmpPaint)
+      }
     } else {
       val initial = title.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "W"
       val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -231,6 +351,7 @@ class WebAppManager(private val context: Context) {
 
   fun deleteIcon(appId: String) {
     runCatching { File(iconsDir, "${safeFileKey(appId)}.png").delete() }
+    runCatching { File(iconsDir, "${safeFileKey(appId)}.real").delete() }
   }
 
   private fun safeFileKey(id: String): String =

@@ -350,7 +350,8 @@ class WebAppActivity : ComponentActivity() {
     var inWebFullscreen by remember { mutableStateOf(false) }
     var sessionHolder by remember { mutableStateOf<GeckoSession?>(null) }
 
-    val showTopBar = !config.isFullscreen && !inWebFullscreen
+    // Web apps run clean without URL, reload, or back bars; system Back still navigates inside the app.
+    val showTopBar = false
     val animatedProgress by animateFloatAsState(
       targetValue = (progress / 100f).coerceIn(0f, 1f),
       animationSpec = spring(stiffness = 380f),
@@ -695,8 +696,29 @@ class WebAppActivity : ComponentActivity() {
           modifier = Modifier
             .weight(1f)
             .fillMaxWidth()
-            .then(if (showTopBar) Modifier.navigationBarsPadding() else Modifier),
+            .then(
+              if (!config.isFullscreen && !inWebFullscreen) {
+                Modifier
+                  .windowInsetsPadding(WindowInsets.statusBars)
+                  .navigationBarsPadding()
+              } else {
+                Modifier
+              },
+            ),
         ) {
+          androidx.compose.animation.AnimatedVisibility(
+            visible = isLoading && progress in 1..99,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.TopCenter),
+          ) {
+            LinearProgressIndicator(
+              progress = { animatedProgress },
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(2.dp),
+            )
+          }
           val active = sessionHolder
           val fatalError = initError
           when {

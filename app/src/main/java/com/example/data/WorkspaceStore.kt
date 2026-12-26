@@ -19,8 +19,6 @@ class WorkspaceStore(context: Context) {
 
     val defaultSpaces: List<KomaSpace> = listOf(
       KomaSpace(id = KomaSpace.DEFAULT_SPACE_ID, name = "Personal", iconKey = "home", seed = MaterialYouSeed.SYSTEM),
-      KomaSpace(id = "work", name = "Trabajo", iconKey = "work", seed = MaterialYouSeed.OCEAN),
-      KomaSpace(id = "study", name = "Estudio", iconKey = "school", seed = MaterialYouSeed.SAGE),
     )
 
     val defaultFavorites: List<FavoriteSite> = listOf(
@@ -31,21 +29,7 @@ class WorkspaceStore(context: Context) {
       FavoriteSite(id = "fav_github", title = "GitHub", url = "https://github.com"),
     )
 
-    fun defaultFavoritesForSpace(spaceId: String): List<FavoriteSite> = when (spaceId) {
-      "work" -> listOf(
-        FavoriteSite(id = "fav_work_bitwarden", title = "Bitwarden", url = "koma://bitwarden", isBitwarden = true),
-        FavoriteSite(id = "fav_work_github", title = "GitHub", url = "https://github.com"),
-        FavoriteSite(id = "fav_work_docs", title = "Docs", url = "https://docs.google.com"),
-        FavoriteSite(id = "fav_work_calendar", title = "Calendar", url = "https://calendar.google.com"),
-      )
-      "study" -> listOf(
-        FavoriteSite(id = "fav_study_wiki", title = "Wikipedia", url = "https://es.wikipedia.org"),
-        FavoriteSite(id = "fav_study_scholar", title = "Scholar", url = "https://scholar.google.com"),
-        FavoriteSite(id = "fav_study_mdn", title = "MDN Docs", url = "https://developer.mozilla.org/es/"),
-        FavoriteSite(id = "fav_study_ddg", title = "DuckDuckGo", url = "https://duckduckgo.com"),
-      )
-      else -> defaultFavorites
-    }
+    fun defaultFavoritesForSpace(spaceId: String): List<FavoriteSite> = defaultFavorites
   }
 
   private val file = File(context.filesDir, WORKSPACE_FILE_NAME)
@@ -80,8 +64,10 @@ class WorkspaceStore(context: Context) {
   private val _desktopWindows = MutableStateFlow<List<DesktopWindowState>>(emptyList())
   val desktopWindows: StateFlow<List<DesktopWindowState>> = _desktopWindows.asStateFlow()
 
-  private val _desktopCount = MutableStateFlow(2)
+  private val _desktopCount = MutableStateFlow(1)
   val desktopCount: StateFlow<Int> = _desktopCount.asStateFlow()
+
+  private var singleDefaultSpaceMigrated: Boolean = true
 
   private val _activeDesktopIndex = MutableStateFlow(0)
   val activeDesktopIndex: StateFlow<Int> = _activeDesktopIndex.asStateFlow()
@@ -91,6 +77,9 @@ class WorkspaceStore(context: Context) {
 
   private val _pinnedTaskbarAppIds = MutableStateFlow<Set<String>>(emptySet())
   val pinnedTaskbarAppIds: StateFlow<Set<String>> = _pinnedTaskbarAppIds.asStateFlow()
+
+  private val _desktopShortcutPositions = MutableStateFlow<Map<String, Pair<Float, Float>>>(emptyMap())
+  val desktopShortcutPositions: StateFlow<Map<String, Pair<Float, Float>>> = _desktopShortcutPositions.asStateFlow()
 
   init {
     loadFromDisk()
@@ -276,7 +265,7 @@ class WorkspaceStore(context: Context) {
         }
       }
 
-      val loadedDesktopCount = root.optInt("desktopCount", 2).coerceIn(1, DesktopWindowState.MAX_VIRTUAL_DESKTOPS)
+      val loadedDesktopCount = root.optInt("desktopCount", 1).coerceIn(1, DesktopWindowState.MAX_VIRTUAL_DESKTOPS)
       val loadedActiveDesktopIndex = root.optInt("activeDesktopIndex", 0).coerceIn(0, loadedDesktopCount - 1)
 
       val loadedPinnedDesktop = buildSet {
@@ -294,19 +283,67 @@ class WorkspaceStore(context: Context) {
         }
       }
 
-      _desktopCount.value = loadedDesktopCount
-      _activeDesktopIndex.value = loadedActiveDesktopIndex
+      val loadedShortcutPositions = linkedMapOf<String, Pair<Float, Float>>()
+      root.optJSONObject("desktopShortcutPositions")?.let { obj ->
+        val iter = obj.keys()
+        while (iter.hasNext()) {
+          val key = iter.next()
+          val pos = obj.optJSONObject(key) ?: continue
+          val x = pos.optDouble("x", Double.NaN)
+          val y = pos.optDouble("y", Double.NaN)
+          if (!x.isNaN() && !y.isNaN()) {
+            loadedShortcutPositions[key] =
+              x.toFloat().coerceIn(0f, 1f) to y.toFloat().coerceIn(0f, 1f)
+          }
+        }
+      }
+
+      val alreadyMigrated = root.optBoolean("singleDefaultSpaceMigrated", false)
+      var finalSpaces = loadedSpaces
+      var finalWindows = savedDesktopWindows
+      var finalDesktopCount = loadedDesktopCount
+      var finalActiveDesktopIndex = loadedActiveDesktopIndex
+      var finalSpaceFavorites = perSpaceFavs.toMap()
+
+      if (!alreadyMigrated) {
+        val factoryRemoveIds = setOf("work", "study")
+        val keptSpaces = mutableListOf<KomaSpace>()
+        val indexRemap = mutableMapOf<Int, Int>()
+        loadedSpaces.forEachIndexed { oldIdx, sp ->
+          if (sp.id in factoryRemoveIds) {
+            indexRemap[oldIdx] = 0
+          } else {
+            indexRemap[oldIdx] = keptSpaces.size
+            keptSpaces.add(sp)
+          }
+        }
+        finalSpaces = keptSpaces.ifEmpty { defaultSpaces }
+        finalWindows = savedDesktopWindows.map { win ->
+          if (win.desktopIndex < 0) win
+          else win.copy(desktopIndex = indexRemap[win.desktopIndex] ?: 0)
+        }
+        finalDesktopCount = finalSpaces.size.coerceAtLeast(1)
+        finalActiveDesktopIndex = (indexRemap[loadedActiveDesktopIndex] ?: 0).coerceIn(0, finalDesktopCount - 1)
+        finalSpaceFavorites = perSpaceFavs.filterKeys { it !in factoryRemoveIds }
+        if (activeSpaceId in factoryRemoveIds) activeSpaceId = KomaSpace.DEFAULT_SPACE_ID
+      }
+
+      singleDefaultSpaceMigrated = true
+      _desktopCount.value = finalDesktopCount
+      _activeDesktopIndex.value = finalActiveDesktopIndex
       _pinnedDesktopAppIds.value = loadedPinnedDesktop
       _pinnedTaskbarAppIds.value = loadedPinnedTaskbar
+      _desktopShortcutPositions.value = loadedShortcutPositions
       _tabGroups.value = groups
       _tabGroupAssignments.value = assignments
-      _spaces.value = loadedSpaces
-      _spaceFavorites.value = perSpaceFavs
-      _favorites.value = perSpaceFavs[activeSpaceId] ?: legacyFavs
+      _spaces.value = finalSpaces
+      _spaceFavorites.value = finalSpaceFavorites
+      _favorites.value = finalSpaceFavorites[activeSpaceId] ?: legacyFavs
       _recentSearches.value = searches
       _installedWebApps.value = webApps
       _siteRules.value = rules
-      _desktopWindows.value = savedDesktopWindows
+      _desktopWindows.value = finalWindows
+      if (!alreadyMigrated) saveToDisk()
     }
   }
 
@@ -435,6 +472,16 @@ class WorkspaceStore(context: Context) {
 
       val pinnedDesktopArr = JSONArray().apply { _pinnedDesktopAppIds.value.forEach { put(it) } }
       val pinnedTaskbarArr = JSONArray().apply { _pinnedTaskbarAppIds.value.forEach { put(it) } }
+      val shortcutPositionsObj = JSONObject().apply {
+        _desktopShortcutPositions.value.forEach { (key, pos) ->
+          put(
+            key,
+            JSONObject()
+              .put("x", pos.first.toDouble())
+              .put("y", pos.second.toDouble()),
+          )
+        }
+      }
 
       val root = JSONObject()
         .put("version", 4)
@@ -451,6 +498,8 @@ class WorkspaceStore(context: Context) {
         .put("activeDesktopIndex", _activeDesktopIndex.value)
         .put("pinnedDesktopAppIds", pinnedDesktopArr)
         .put("pinnedTaskbarAppIds", pinnedTaskbarArr)
+        .put("desktopShortcutPositions", shortcutPositionsObj)
+        .put("singleDefaultSpaceMigrated", singleDefaultSpaceMigrated)
 
       val tmp = File(file.parentFile, "$WORKSPACE_FILE_NAME.tmp")
       tmp.writeText(root.toString(2), Charsets.UTF_8)
@@ -487,6 +536,7 @@ class WorkspaceStore(context: Context) {
     )
     _spaces.value = _spaces.value + space
     _spaceFavorites.value = _spaceFavorites.value + (space.id to defaultFavoritesForSpace(space.id))
+    _desktopCount.value = _spaces.value.size
     saveToDisk()
     return space
   }
@@ -512,10 +562,23 @@ class WorkspaceStore(context: Context) {
 
   fun deleteSpace(spaceId: String) {
     if (spaceId == KomaSpace.DEFAULT_SPACE_ID || _spaces.value.size <= 1) return
+    val removedIdx = _spaces.value.indexOfFirst { it.id == spaceId }
     _spaces.value = _spaces.value.filterNot { it.id == spaceId }
     _spaceFavorites.value = _spaceFavorites.value - spaceId
+    if (removedIdx >= 0) {
+      _desktopWindows.value = DesktopWindowCoordinator.reassignWindowsFromRemovedDesktop(
+        current = _desktopWindows.value,
+        removedIndex = removedIdx,
+        fallbackIndex = 0,
+      )
+    }
+    _desktopCount.value = _spaces.value.size.coerceAtLeast(1)
     if (activeSpaceId == spaceId) {
       setActiveSpace(KomaSpace.DEFAULT_SPACE_ID)
+      _activeDesktopIndex.value = 0
+    } else {
+      val newIdx = _spaces.value.indexOfFirst { it.id == activeSpaceId }.coerceAtLeast(0)
+      _activeDesktopIndex.value = newIdx
     }
     saveToDisk()
   }
@@ -551,7 +614,8 @@ class WorkspaceStore(context: Context) {
   }
 
   fun setActiveDesktopIndex(index: Int) {
-    val bounded = index.coerceIn(0, (_desktopCount.value - 1).coerceAtLeast(0))
+    val maxSlots = maxOf(_desktopCount.value, _spaces.value.size).coerceAtLeast(1)
+    val bounded = index.coerceIn(0, maxSlots - 1)
     _activeDesktopIndex.value = bounded
     saveToDisk()
   }
@@ -597,6 +661,9 @@ class WorkspaceStore(context: Context) {
     val current = _pinnedDesktopAppIds.value
     val nowPinned = appId !in current
     _pinnedDesktopAppIds.value = if (nowPinned) current + appId else current - appId
+    if (!nowPinned && appId in _desktopShortcutPositions.value) {
+      _desktopShortcutPositions.value = _desktopShortcutPositions.value - appId
+    }
     saveToDisk()
     return nowPinned
   }
@@ -608,6 +675,18 @@ class WorkspaceStore(context: Context) {
     _pinnedTaskbarAppIds.value = if (nowPinned) current + appId else current - appId
     saveToDisk()
     return nowPinned
+  }
+
+  fun updateDesktopShortcutPosition(key: String, xFraction: Float, yFraction: Float) {
+    if (key.isBlank()) return
+    val clamped = xFraction.coerceIn(0f, 1f) to yFraction.coerceIn(0f, 1f)
+    _desktopShortcutPositions.value = _desktopShortcutPositions.value + (key to clamped)
+    saveToDisk()
+  }
+
+  fun resetDesktopShortcutPositions() {
+    _desktopShortcutPositions.value = emptyMap()
+    saveToDisk()
   }
 
   fun createGroup(name: String, colorIndex: Int): TabGroup {
@@ -744,6 +823,9 @@ class WorkspaceStore(context: Context) {
 
   fun removeWebApp(id: String) {
     _installedWebApps.value = _installedWebApps.value.filterNot { it.id == id }
+    _pinnedDesktopAppIds.value = _pinnedDesktopAppIds.value - id
+    _pinnedTaskbarAppIds.value = _pinnedTaskbarAppIds.value - id
+    _desktopShortcutPositions.value = _desktopShortcutPositions.value - id
     saveToDisk()
   }
 

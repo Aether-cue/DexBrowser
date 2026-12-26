@@ -8,6 +8,7 @@ object DesktopWindowCoordinator {
     current: List<DesktopWindowState>,
     tab: TabState,
     targetDesktopIndex: Int = 0,
+    isLandscape: Boolean = true,
   ): Pair<List<DesktopWindowState>, Boolean> {
     val existing = current.find { it.kind == DesktopWindowKind.TAB && it.tabId == tab.id }
     val nextZ = nextZOrder(current)
@@ -25,16 +26,16 @@ object DesktopWindowCoordinator {
     if (current.size >= DesktopWindowState.MAX_OPEN_WINDOWS) {
       return current to false
     }
-    val offset = (current.size % 6) * 0.05f
+    val offset = (current.size % 5) * 0.05f
     val win = DesktopWindowState(
       id = "win_tab_${UUID.randomUUID().toString().take(8)}",
       kind = DesktopWindowKind.TAB,
       title = tab.title.ifBlank { "Pestaña" },
       tabId = tab.id,
-      xFraction = (0.04f + offset).coerceAtMost(0.24f),
-      yFraction = (0.04f + offset).coerceAtMost(0.24f),
-      widthFraction = 0.84f,
-      heightFraction = 0.74f,
+      xFraction = if (isLandscape) (0.08f + offset).coerceAtMost(0.32f) else (0.04f + offset).coerceAtMost(0.24f),
+      yFraction = if (isLandscape) (0.04f + offset).coerceAtMost(0.18f) else (0.04f + offset).coerceAtMost(0.24f),
+      widthFraction = if (isLandscape) 0.65f else 0.84f,
+      heightFraction = if (isLandscape) 0.82f else 0.74f,
       zOrder = nextZ,
       desktopIndex = targetDesktopIndex,
     )
@@ -45,6 +46,7 @@ object DesktopWindowCoordinator {
     current: List<DesktopWindowState>,
     app: InstalledWebApp,
     targetDesktopIndex: Int = 0,
+    isLandscape: Boolean = true,
   ): Pair<List<DesktopWindowState>, Boolean> {
     val existing = current.find { it.kind == DesktopWindowKind.WEB_APP && it.webAppId == app.id }
     val nextZ = nextZOrder(current)
@@ -62,16 +64,16 @@ object DesktopWindowCoordinator {
     if (current.size >= DesktopWindowState.MAX_OPEN_WINDOWS) {
       return current to false
     }
-    val offset = (current.size % 6) * 0.05f
+    val offset = (current.size % 5) * 0.05f
     val win = DesktopWindowState(
       id = "win_app_${UUID.randomUUID().toString().take(8)}",
       kind = DesktopWindowKind.WEB_APP,
       title = app.title,
       webAppId = app.id,
-      xFraction = (0.06f + offset).coerceAtMost(0.26f),
-      yFraction = (0.05f + offset).coerceAtMost(0.24f),
-      widthFraction = 0.80f,
-      heightFraction = 0.74f,
+      xFraction = if (isLandscape) (0.10f + offset).coerceAtMost(0.32f) else (0.06f + offset).coerceAtMost(0.26f),
+      yFraction = if (isLandscape) (0.05f + offset).coerceAtMost(0.18f) else (0.05f + offset).coerceAtMost(0.24f),
+      widthFraction = if (isLandscape) 0.65f else 0.80f,
+      heightFraction = if (isLandscape) 0.82f else 0.74f,
       zOrder = nextZ,
       desktopIndex = targetDesktopIndex,
     )
@@ -82,6 +84,7 @@ object DesktopWindowCoordinator {
     current: List<DesktopWindowState>,
     toolType: DesktopToolType,
     targetDesktopIndex: Int = 0,
+    isLandscape: Boolean = true,
   ): Pair<List<DesktopWindowState>, Boolean> {
     val existing = current.find { it.kind == DesktopWindowKind.TOOL && it.toolType == toolType }
     val nextZ = nextZOrder(current)
@@ -97,21 +100,45 @@ object DesktopWindowCoordinator {
     if (current.size >= DesktopWindowState.MAX_OPEN_WINDOWS) {
       return current to false
     }
-    val offset = (current.size % 6) * 0.05f
+    val offset = (current.size % 5) * 0.05f
     val win = DesktopWindowState(
       id = "win_tool_${UUID.randomUUID().toString().take(8)}",
       kind = DesktopWindowKind.TOOL,
       title = toolType.label,
       toolType = toolType,
-      xFraction = (0.08f + offset).coerceAtMost(0.26f),
-      yFraction = (0.06f + offset).coerceAtMost(0.24f),
-      widthFraction = 0.78f,
-      heightFraction = 0.74f,
+      xFraction = if (isLandscape) (0.12f + offset).coerceAtMost(0.32f) else (0.08f + offset).coerceAtMost(0.26f),
+      yFraction = if (isLandscape) (0.06f + offset).coerceAtMost(0.18f) else (0.06f + offset).coerceAtMost(0.24f),
+      widthFraction = if (isLandscape) 0.64f else 0.78f,
+      heightFraction = if (isLandscape) 0.82f else 0.74f,
       zOrder = nextZ,
       desktopIndex = targetDesktopIndex,
     )
     return (current + win) to true
   }
+
+  fun minimizeAllWindows(
+    current: List<DesktopWindowState>,
+    desktopIndex: Int = -1,
+  ): List<DesktopWindowState> =
+    current.map { win ->
+      if (desktopIndex == -1 || win.desktopIndex == desktopIndex || win.desktopIndex == -1) {
+        win.copy(isMinimized = true)
+      } else {
+        win
+      }
+    }
+
+  fun restoreAllWindows(
+    current: List<DesktopWindowState>,
+    desktopIndex: Int = -1,
+  ): List<DesktopWindowState> =
+    current.map { win ->
+      if (desktopIndex == -1 || win.desktopIndex == desktopIndex || win.desktopIndex == -1) {
+        win.copy(isMinimized = false)
+      } else {
+        win
+      }
+    }
 
   fun focusWindow(current: List<DesktopWindowState>, windowId: String): List<DesktopWindowState> {
     val nextZ = nextZOrder(current)

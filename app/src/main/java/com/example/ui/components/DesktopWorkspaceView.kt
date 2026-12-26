@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -15,6 +16,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -46,21 +49,24 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.AddToHomeScreen
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.ViewSidebar
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddToHomeScreen
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CropSquare
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Minimize
 import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Public
@@ -70,7 +76,6 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.ViewSidebar
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.Button
@@ -98,9 +103,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -120,6 +127,8 @@ import com.example.data.DesktopToolType
 import com.example.data.DesktopWallpaperPreset
 import com.example.data.DesktopWindowKind
 import com.example.data.DesktopWindowState
+import com.example.data.ExtensionInstallStatus
+import com.example.data.InstalledExtensionState
 import com.example.data.InstalledWebApp
 import com.example.data.KomaSpace
 import com.example.data.TabState
@@ -156,7 +165,8 @@ fun DesktopWorkspaceView(
   onCloseWindow: (String) -> Unit,
   onSnapWindow: (String, DesktopSnapMode) -> Unit,
   onMoveOrResizeWindow: (String, Float, Float, Float, Float) -> Unit,
-  onExitDesktopMode: () -> Unit,
+  onExitDesktopMode: () -> Unit = {},
+  onToggleShowDesktop: () -> Unit = {},
   renderToolContent: @Composable (DesktopToolType) -> Unit,
   modifier: Modifier = Modifier,
   desktopCount: Int = 2,
@@ -167,12 +177,21 @@ fun DesktopWorkspaceView(
   onMoveWindowToDesktop: (String, Int) -> Unit = { _, _ -> },
   pinnedDesktopAppIds: Set<String> = emptySet(),
   pinnedTaskbarAppIds: Set<String> = emptySet(),
+  desktopShortcutPositions: Map<String, Pair<Float, Float>> = emptyMap(),
   onTogglePinDesktop: (String) -> Unit = {},
   onTogglePinTaskbar: (String) -> Unit = {},
+  onMoveDesktopShortcut: (String, Float, Float) -> Unit = { _, _, _ -> },
+  onResetDesktopShortcuts: () -> Unit = {},
+  onHideDexFilesTool: () -> Unit = {},
   onInstallDexShortcut: (String) -> Unit = {},
   onWallpaperChange: (DesktopWallpaperPreset) -> Unit = {},
   onCustomWallpaperSelected: (String?) -> Unit = {},
   onRepeatOnboarding: () -> Unit = {},
+  extensions: List<InstalledExtensionState> = emptyList(),
+  extensionIcons: Map<String, Bitmap> = emptyMap(),
+  onOpenExtensionPopup: (String) -> Unit = {},
+  onOpenExtensionAsPage: (String) -> Unit = {},
+  onOpenExtensionOptions: (String) -> Unit = {},
 ) {
   val context = LocalContext.current
   val wallpaperPicker = rememberLauncherForActivityResult(
@@ -189,40 +208,62 @@ fun DesktopWorkspaceView(
     }
   }
   var showLauncher by remember { mutableStateOf(false) }
+  var showSpacesMenu by remember { mutableStateOf(false) }
+  var showExtensionsTray by remember { mutableStateOf(false) }
   var currentTime by remember { mutableStateOf("") }
+  var isLandscapeLayout by remember { mutableStateOf(true) }
 
-  LaunchedEffect(Unit) {
-    val fmt = SimpleDateFormat("HH:mm", Locale.getDefault())
+  LaunchedEffect(isLandscapeLayout) {
+    val fmtLandscape = SimpleDateFormat("EEE d MMM · HH:mm", Locale.getDefault())
+    val fmtPortrait = SimpleDateFormat("HH:mm", Locale.getDefault())
     while (true) {
-      currentTime = fmt.format(Date())
+      val raw = (if (isLandscapeLayout) fmtLandscape else fmtPortrait).format(Date())
+      currentTime = raw.replaceFirstChar { it.uppercase() }
       delay(15_000L)
     }
   }
 
+  val activeSpaceIndex = remember(spaces, activeSpaceId, activeDesktopIndex) {
+    val idx = spaces.indexOfFirst { it.id == activeSpaceId }
+    if (idx >= 0) idx else activeDesktopIndex
+  }
+  val activeSpace = remember(spaces, activeSpaceId) {
+    spaces.find { it.id == activeSpaceId } ?: spaces.firstOrNull()
+  }
+
   BackHandler {
-    if (showLauncher) {
+    if (showExtensionsTray) {
+      showExtensionsTray = false
+    } else if (showLauncher) {
       showLauncher = false
     } else {
-      onExitDesktopMode()
+      // Prioritize in-tab navigation or window minimization in Dex mode
+      val topWin = windows.filter { !it.isMinimized && (it.desktopIndex == activeSpaceIndex || it.desktopIndex == -1) }
+        .maxByOrNull { it.zOrder }
+      if (topWin != null) {
+        val tab = tabs.find { it.id == topWin.tabId }
+        val session = if (tab != null) sessionForTab(tab.id) else null
+        if (session != null && tab != null && tab.canGoBack && !tab.isHomePage) {
+          session.goBack()
+        } else {
+          onMinimizeWindow(topWin.id)
+        }
+      }
     }
   }
 
   val tabMap = remember(tabs) { tabs.associateBy { it.id } }
   val appMap = remember(installedWebApps) { installedWebApps.associateBy { it.id } }
 
-  // Filter windows by active virtual desktop (or windows pinned to all with -1)
-  val currentDesktopWindows = remember(windows, activeDesktopIndex) {
-    windows.filter { it.desktopIndex == activeDesktopIndex || it.desktopIndex == -1 }
+  // Filter windows by active Space (or windows pinned to all with -1)
+  val currentDesktopWindows = remember(windows, activeSpaceIndex) {
+    windows.filter { it.desktopIndex == activeSpaceIndex || it.desktopIndex == -1 }
   }
   val visibleWindows = remember(currentDesktopWindows) {
     currentDesktopWindows.filter { !it.isMinimized }.sortedBy { it.zOrder }
   }
   val topWindowId = visibleWindows.lastOrNull()?.id
   val openCount = visibleWindows.size
-
-  val activeSpace = remember(spaces, activeSpaceId) {
-    spaces.find { it.id == activeSpaceId } ?: spaces.firstOrNull()
-  }
 
   Surface(
     color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -242,6 +283,8 @@ fun DesktopWorkspaceView(
             .fillMaxWidth(),
         ) {
           val density = LocalDensity.current
+          val isLandscape = maxWidth > maxHeight
+          LaunchedEffect(isLandscape) { isLandscapeLayout = isLandscape }
           val canvasWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
           val canvasHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
 
@@ -251,79 +294,145 @@ fun DesktopWorkspaceView(
             modifier = Modifier.fillMaxSize(),
           )
 
-          // Desktop shortcut grid (behind floating windows)
+          // Free-positioned draggable & unpinnable desktop shortcuts
           val pinnedDesktopApps = remember(installedWebApps, pinnedDesktopAppIds) {
             installedWebApps.filter { it.id in pinnedDesktopAppIds }
           }
-          FlowRow(
-            modifier = Modifier
-              .align(Alignment.TopStart)
-              .padding(16.dp)
-              .verticalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-          ) {
-            DesktopSystemShortcutTile(
-              label = "Navegador",
-              icon = Icons.Filled.Public,
-              onClick = onNewTabAndOpenWindow,
-            )
-            DesktopSystemShortcutTile(
-              label = "Dex Store",
-              icon = Icons.Filled.Storefront,
-              onClick = { onOpenToolWindow(DesktopToolType.STORE) },
-            )
-            if (settings.showDexFilesTool) {
-              DesktopSystemShortcutTile(
-                label = "Archivos",
-                icon = Icons.Filled.Folder,
-                onClick = { onOpenToolWindow(DesktopToolType.FILES) },
-              )
+          val systemShortcutEntries = remember(settings.showDexFilesTool) {
+            buildList {
+              add(Triple("sys_browser", "Navegador", Icons.Filled.Public))
+              add(Triple("sys_store", "Dex Store", Icons.Filled.Storefront))
+              if (settings.showDexFilesTool) {
+                add(Triple("sys_files", "Archivos", Icons.Filled.Folder))
+              }
+              add(Triple("sys_settings", "Ajustes", Icons.Filled.Settings))
             }
-            DesktopSystemShortcutTile(
-              label = "Ajustes",
-              icon = Icons.Filled.Settings,
-              onClick = { onOpenToolWindow(DesktopToolType.SETTINGS) },
-            )
-            pinnedDesktopApps.forEach { app ->
-              DesktopAppShortcutTile(
-                app = app,
-                iconBitmap = webAppIcons[app.id],
-                isPinnedTaskbar = app.id in pinnedTaskbarAppIds,
-                onOpen = { onOpenWebAppWindow(app) },
-                onTogglePinTaskbar = { onTogglePinTaskbar(app.id) },
-                onUnpinDesktop = { onTogglePinDesktop(app.id) },
-              )
+          }
+          val tileWidthPx = with(density) { 84.dp.toPx() }
+          val tileHeightPx = with(density) { 88.dp.toPx() }
+          val marginPx = with(density) { 16.dp.toPx() }
+          val gapPx = with(density) { 10.dp.toPx() }
+          val maxShortcutX = (canvasWidthPx - tileWidthPx).coerceAtLeast(1f)
+          val maxShortcutY = (canvasHeightPx - tileHeightPx).coerceAtLeast(1f)
+          val rowsPerColumn = (((canvasHeightPx - marginPx * 2f) + gapPx) / (tileHeightPx + gapPx))
+            .toInt()
+            .coerceAtLeast(1)
+
+          val defaultSlotForIndex: (Int) -> Pair<Float, Float> = { idx ->
+            val col = idx / rowsPerColumn
+            val row = idx % rowsPerColumn
+            val rawX = (marginPx + col * (tileWidthPx + gapPx)).coerceIn(0f, maxShortcutX)
+            val rawY = (marginPx + row * (tileHeightPx + gapPx)).coerceIn(0f, maxShortcutY)
+            (rawX / maxShortcutX) to (rawY / maxShortcutY)
+          }
+
+          systemShortcutEntries.forEachIndexed { idx, (keyId, label, icon) ->
+            key(keyId) {
+              val savedPos = desktopShortcutPositions[keyId] ?: defaultSlotForIndex(idx)
+              val canHide = keyId == "sys_files"
+              DraggableDesktopShortcutHost(
+                shortcutKey = keyId,
+                xFraction = savedPos.first,
+                yFraction = savedPos.second,
+                maxX = maxShortcutX,
+                maxY = maxShortcutY,
+                onTap = {
+                  when (keyId) {
+                    "sys_browser" -> onNewTabAndOpenWindow()
+                    "sys_store" -> onOpenToolWindow(DesktopToolType.STORE)
+                    "sys_files" -> onOpenToolWindow(DesktopToolType.FILES)
+                    "sys_settings" -> onOpenToolWindow(DesktopToolType.SETTINGS)
+                  }
+                },
+                onCommitPosition = { nx, ny -> onMoveDesktopShortcut(keyId, nx, ny) },
+                menuContent = { dismiss ->
+                  DropdownMenuItem(
+                    text = { Text("Abrir $label") },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    onClick = {
+                      dismiss()
+                      when (keyId) {
+                        "sys_browser" -> onNewTabAndOpenWindow()
+                        "sys_store" -> onOpenToolWindow(DesktopToolType.STORE)
+                        "sys_files" -> onOpenToolWindow(DesktopToolType.FILES)
+                        "sys_settings" -> onOpenToolWindow(DesktopToolType.SETTINGS)
+                      }
+                    },
+                  )
+                  if (canHide) {
+                    DropdownMenuItem(
+                      text = { Text("Quitar del escritorio") },
+                      leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                      onClick = {
+                        dismiss()
+                        onHideDexFilesTool()
+                      },
+                    )
+                  }
+                  DropdownMenuItem(
+                    text = { Text("Restablecer iconos") },
+                    leadingIcon = { Icon(Icons.Filled.RestartAlt, contentDescription = null) },
+                    onClick = {
+                      dismiss()
+                      onResetDesktopShortcuts()
+                    },
+                  )
+                },
+              ) { isDragging ->
+                DesktopSystemShortcutTile(
+                  label = label,
+                  icon = icon,
+                  isDragging = isDragging,
+                )
+              }
             }
           }
 
-          if (visibleWindows.isEmpty()) {
-            Surface(
-              shape = RoundedCornerShape(20.dp),
-              color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-              modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-              ) {
-                Text(
-                  text = "Escritorio ${activeDesktopIndex + 1}",
-                  style = MaterialTheme.typography.labelLarge,
-                  color = MaterialTheme.colorScheme.onSurface,
+          pinnedDesktopApps.forEachIndexed { idx, app ->
+            key("app_${app.id}") {
+              val slotIdx = systemShortcutEntries.size + idx
+              val savedPos = desktopShortcutPositions[app.id] ?: defaultSlotForIndex(slotIdx)
+              val isPinnedBar = app.id in pinnedTaskbarAppIds
+              DraggableDesktopShortcutHost(
+                shortcutKey = app.id,
+                xFraction = savedPos.first,
+                yFraction = savedPos.second,
+                maxX = maxShortcutX,
+                maxY = maxShortcutY,
+                onTap = { onOpenWebAppWindow(app) },
+                onCommitPosition = { nx, ny -> onMoveDesktopShortcut(app.id, nx, ny) },
+                menuContent = { dismiss ->
+                  DropdownMenuItem(
+                    text = { Text("Abrir en Dex") },
+                    leadingIcon = { Icon(Icons.Filled.Public, contentDescription = null) },
+                    onClick = {
+                      dismiss()
+                      onOpenWebAppWindow(app)
+                    },
+                  )
+                  DropdownMenuItem(
+                    text = { Text(if (isPinnedBar) "Quitar de la barra" else "Anclar a la barra") },
+                    leadingIcon = { Icon(Icons.Filled.PushPin, contentDescription = null) },
+                    onClick = {
+                      dismiss()
+                      onTogglePinTaskbar(app.id)
+                    },
+                  )
+                  DropdownMenuItem(
+                    text = { Text("Quitar del escritorio") },
+                    leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                    onClick = {
+                      dismiss()
+                      onTogglePinDesktop(app.id)
+                    },
+                  )
+                },
+              ) { isDragging ->
+                DesktopAppShortcutTile(
+                  app = app,
+                  iconBitmap = webAppIcons[app.id],
+                  isDragging = isDragging,
                 )
-                Button(onClick = onNewTabAndOpenWindow) {
-                  Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                  Spacer(Modifier.width(4.dp))
-                  Text("Ventana web")
-                }
-                TextButton(onClick = { showLauncher = true }) {
-                  Text("Inicio")
-                }
               }
             }
           }
@@ -331,7 +440,7 @@ fun DesktopWorkspaceView(
           visibleWindows.forEachIndexed { index, win ->
             key(win.id) {
             val isFocused = win.id == topWindowId
-            val (rx, ry, rw, rh) = remember(win.snapMode, win.xFraction, win.yFraction, win.widthFraction, win.heightFraction) {
+            val (rx, ry, rw, rh) = remember(win.snapMode, win.xFraction, win.yFraction, win.widthFraction, win.heightFraction, isLandscape) {
               when (win.snapMode) {
                 DesktopSnapMode.MAXIMIZED -> floatArrayOf(0f, 0f, 1f, 1f)
                 DesktopSnapMode.LEFT_HALF -> floatArrayOf(0f, 0f, 0.5f, 1f)
@@ -339,8 +448,8 @@ fun DesktopWorkspaceView(
                 DesktopSnapMode.FLOATING -> floatArrayOf(
                   win.xFraction.coerceIn(0f, 0.85f),
                   win.yFraction.coerceIn(0f, 0.85f),
-                  win.widthFraction.coerceIn(0.32f, 1f),
-                  win.heightFraction.coerceIn(0.28f, 1f),
+                  win.widthFraction.coerceIn(if (isLandscape) 0.35f else 0.32f, 1f),
+                  win.heightFraction.coerceIn(if (isLandscape) 0.38f else 0.28f, 1f),
                 )
               }
             }
@@ -445,7 +554,7 @@ fun DesktopWorkspaceView(
                       if (win.desktopIndex == -1) {
                         Icon(
                           Icons.Filled.PushPin,
-                          contentDescription = "Anclada en todos los escritorios",
+                          contentDescription = "Anclada en todos los espacios",
                           modifier = Modifier.size(13.dp),
                           tint = MaterialTheme.colorScheme.primary,
                         )
@@ -459,12 +568,12 @@ fun DesktopWorkspaceView(
                       )
                     }
 
-                    // Move to virtual desktop button & menu
+                    // Move to Space button & menu
                     var showMoveMenu by remember { mutableStateOf(false) }
                     Box {
                       DesktopTitleButton(
-                        icon = if (win.desktopIndex == -1) Icons.Filled.PushPin else Icons.Filled.DesktopWindows,
-                        contentDescription = "Cambiar escritorio de ventana",
+                        icon = if (win.desktopIndex == -1) Icons.Filled.PushPin else Icons.Filled.Workspaces,
+                        contentDescription = "Mover ventana a otro espacio",
                         tint = if (win.desktopIndex == -1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         onClick = { showMoveMenu = true },
                       )
@@ -472,16 +581,16 @@ fun DesktopWorkspaceView(
                         expanded = showMoveMenu,
                         onDismissRequest = { showMoveMenu = false },
                       ) {
-                        for (d in 0 until desktopCount) {
-                          if (win.desktopIndex != d) {
+                        spaces.forEachIndexed { idx, sp ->
+                          if (win.desktopIndex != idx) {
                             DropdownMenuItem(
-                              text = { Text("Mover a Escritorio ${d + 1}") },
+                              text = { Text("Mover a ${sp.name}") },
                               leadingIcon = {
-                                Icon(Icons.Filled.DesktopWindows, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Filled.Workspaces, contentDescription = null, modifier = Modifier.size(18.dp))
                               },
                               onClick = {
                                 showMoveMenu = false
-                                onMoveWindowToDesktop(win.id, d)
+                                onMoveWindowToDesktop(win.id, idx)
                               },
                             )
                           }
@@ -489,18 +598,18 @@ fun DesktopWorkspaceView(
                         HorizontalDivider()
                         if (win.desktopIndex == -1) {
                           DropdownMenuItem(
-                            text = { Text("Desanclar (solo este escritorio)") },
+                            text = { Text("Desanclar (solo este espacio)") },
                             leadingIcon = {
                               Icon(Icons.Filled.PushPin, contentDescription = null, modifier = Modifier.size(18.dp))
                             },
                             onClick = {
                               showMoveMenu = false
-                              onMoveWindowToDesktop(win.id, activeDesktopIndex)
+                              onMoveWindowToDesktop(win.id, activeSpaceIndex)
                             },
                           )
                         } else {
                           DropdownMenuItem(
-                            text = { Text("Anclar en todos los escritorios") },
+                            text = { Text("Anclar en todos los espacios") },
                             leadingIcon = {
                               Icon(Icons.Filled.PushPin, contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -513,13 +622,27 @@ fun DesktopWorkspaceView(
                       }
                     }
 
+                    // Quick Split Screen Controls (Left half & Right half)
                     DesktopTitleButton(
-                      icon = Icons.Filled.ViewSidebar,
-                      contentDescription = "Acoplar izquierda",
+                      icon = Icons.AutoMirrored.Filled.ViewSidebar,
+                      contentDescription = "Dividir pantalla a la izquierda",
+                      tint = if (win.snapMode == DesktopSnapMode.LEFT_HALF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                      iconModifier = Modifier.graphicsLayer { scaleX = -1f },
                       onClick = {
                         onSnapWindow(
                           win.id,
-                          if (win.snapMode == DesktopSnapMode.LEFT_HALF) DesktopSnapMode.RIGHT_HALF else DesktopSnapMode.LEFT_HALF,
+                          if (win.snapMode == DesktopSnapMode.LEFT_HALF) DesktopSnapMode.FLOATING else DesktopSnapMode.LEFT_HALF,
+                        )
+                      },
+                    )
+                    DesktopTitleButton(
+                      icon = Icons.AutoMirrored.Filled.ViewSidebar,
+                      contentDescription = "Dividir pantalla a la derecha",
+                      tint = if (win.snapMode == DesktopSnapMode.RIGHT_HALF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                      onClick = {
+                        onSnapWindow(
+                          win.id,
+                          if (win.snapMode == DesktopSnapMode.RIGHT_HALF) DesktopSnapMode.FLOATING else DesktopSnapMode.RIGHT_HALF,
                         )
                       },
                     )
@@ -592,41 +715,11 @@ fun DesktopWorkspaceView(
                           }
                         } else {
                           val appSession = remember(app.id) { ensureWebAppSession(app) }
-                          val currentUrl = webAppUrls[app.id] ?: app.url
-                          Column(modifier = Modifier.fillMaxSize()) {
-                            Row(
-                              modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                              verticalAlignment = Alignment.CenterVertically,
-                              horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                              DesktopTitleButton(
-                                icon = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Atrás",
-                                onClick = { appSession.goBack() },
-                              )
-                              DesktopTitleButton(
-                                icon = Icons.Filled.Refresh,
-                                contentDescription = "Recargar app",
-                                onClick = { appSession.reload() },
-                              )
-                              Text(
-                                text = UrlUtils.displayHost(currentUrl).ifBlank { currentUrl },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                              )
-                            }
-                            BrowserHostView(
-                              session = appSession,
-                              useTextureView = true,
-                              modifier = Modifier.weight(1f).fillMaxWidth(),
-                            )
-                          }
+                          BrowserHostView(
+                            session = appSession,
+                            useTextureView = true,
+                            modifier = Modifier.fillMaxSize(),
+                          )
                         }
                       }
                       DesktopWindowKind.TOOL -> {
@@ -683,14 +776,14 @@ fun DesktopWorkspaceView(
           }
         }
 
-        // Bottom Material You Taskbar / Dock
+        // Bottom Material You Taskbar / Dock (Expanded for tablets)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
         Surface(
           color = MaterialTheme.colorScheme.surfaceContainerLow,
           tonalElevation = 4.dp,
           modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(if (isLandscapeLayout) 60.dp else 56.dp),
         ) {
           Row(
             modifier = Modifier
@@ -706,7 +799,10 @@ fun DesktopWorkspaceView(
               modifier = Modifier
                 .minimumInteractiveComponentSize()
                 .clip(RoundedCornerShape(14.dp))
-                .clickable { showLauncher = !showLauncher }
+                .clickable {
+                  showExtensionsTray = false
+                  showLauncher = !showLauncher
+                }
                 .testTag("desktop_start_button"),
             ) {
               Row(
@@ -728,114 +824,121 @@ fun DesktopWorkspaceView(
               }
             }
 
-            // Virtual Desktops Switcher (E1, E2, E3 + add)
-            Surface(
-              shape = RoundedCornerShape(12.dp),
-              color = MaterialTheme.colorScheme.surfaceContainerHighest,
-              modifier = Modifier.clip(RoundedCornerShape(12.dp)),
-            ) {
-              Row(
-                modifier = Modifier.padding(2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-              ) {
-                for (d in 0 until desktopCount) {
-                  val isSelected = d == activeDesktopIndex
-                  var showRemoveMenu by remember { mutableStateOf(false) }
-                  Box {
-                    Surface(
-                      shape = RoundedCornerShape(10.dp),
-                      color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                      modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable {
-                          if (isSelected && desktopCount > 1) {
-                            showRemoveMenu = true
-                          } else {
-                            onSelectDesktop(d)
-                          }
-                        },
-                    ) {
-                      Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                      ) {
-                        Icon(
-                          imageVector = Icons.Filled.DesktopWindows,
-                          contentDescription = null,
-                          modifier = Modifier.size(13.dp),
-                          tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        val count = windows.count { it.desktopIndex == d }
-                        Text(
-                          text = if (count > 0) "E${d + 1} ($count)" else "E${d + 1}",
-                          style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
-                          color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                      }
-                    }
-
-                    if (showRemoveMenu && desktopCount > 1) {
-                      DropdownMenu(
-                        expanded = showRemoveMenu,
-                        onDismissRequest = { showRemoveMenu = false },
-                      ) {
-                        DropdownMenuItem(
-                          text = { Text("Eliminar Escritorio ${d + 1}") },
-                          leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                          onClick = {
-                            showRemoveMenu = false
-                            onRemoveDesktop(d)
-                          },
-                        )
-                      }
-                    }
-                  }
-                }
-
-                if (desktopCount < DesktopWindowState.MAX_VIRTUAL_DESKTOPS) {
-                  Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = Color.Transparent,
-                    modifier = Modifier
-                      .minimumInteractiveComponentSize()
-                      .clip(RoundedCornerShape(10.dp))
-                      .clickable { onAddDesktop() },
-                  ) {
-                    Box(
-                      modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
-                      contentAlignment = Alignment.Center,
-                    ) {
-                      Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = "Añadir escritorio virtual",
-                        modifier = Modifier.size(15.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                      )
-                    }
-                  }
-                }
-              }
-            }
-
-            if (activeSpace != null && spaces.size > 1) {
+            // Compact Spaces button opening a dropdown menu
+            Box {
+              val activeCount = windows.count { it.desktopIndex == activeSpaceIndex }
               Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color = if (showSpacesMenu) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier
                   .minimumInteractiveComponentSize()
                   .clip(RoundedCornerShape(12.dp))
-                  .clickable { showLauncher = true },
+                  .clickable { showSpacesMenu = true },
               ) {
                 Row(
-                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                  modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                  Icon(Icons.Filled.Workspaces, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                  Text(activeSpace.name, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                  Icon(
+                    imageVector = Icons.Filled.Workspaces,
+                    contentDescription = "Espacios",
+                    modifier = Modifier.size(15.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                  )
+                  Text(
+                    text = buildString {
+                      append(activeSpace?.name ?: "Espacio")
+                      if (activeCount > 0) append(" ($activeCount)")
+                    },
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 96.dp),
+                  )
+                  Icon(
+                    imageVector = Icons.Filled.KeyboardArrowUp,
+                    contentDescription = null,
+                    modifier = Modifier.size(15.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+              }
+
+              DropdownMenu(
+                expanded = showSpacesMenu,
+                onDismissRequest = { showSpacesMenu = false },
+              ) {
+                Text(
+                  text = "Espacios (${spaces.size}/${com.example.data.WorkspaceStore.MAX_SPACES})",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = MaterialTheme.colorScheme.primary,
+                  modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                )
+                spaces.forEachIndexed { idx, sp ->
+                  val isSelected = idx == activeSpaceIndex
+                  val canDelete = sp.id != KomaSpace.DEFAULT_SPACE_ID && spaces.size > 1
+                  val count = windows.count { it.desktopIndex == idx }
+                  DropdownMenuItem(
+                    text = {
+                      Text(
+                        text = if (count > 0) "${sp.name} ($count)" else sp.name,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                      )
+                    },
+                    leadingIcon = {
+                      Icon(
+                        imageVector = if (isSelected) Icons.Filled.Check else Icons.Filled.Workspaces,
+                        contentDescription = null,
+                        tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                      )
+                    },
+                    trailingIcon = if (canDelete) {
+                      {
+                        Box(
+                          contentAlignment = Alignment.Center,
+                          modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(CircleShape)
+                            .clickable {
+                              showSpacesMenu = false
+                              onRemoveDesktop(idx)
+                            },
+                        ) {
+                          Icon(
+                            imageVector = Icons.Filled.DeleteOutline,
+                            contentDescription = "Eliminar ${sp.name}",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(18.dp),
+                          )
+                        }
+                      }
+                    } else null,
+                    onClick = {
+                      showSpacesMenu = false
+                      onSelectSpace(sp.id)
+                    },
+                  )
+                }
+                if (spaces.size < com.example.data.WorkspaceStore.MAX_SPACES) {
+                  HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                  DropdownMenuItem(
+                    text = { Text("Nuevo espacio") },
+                    leadingIcon = {
+                      Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                      )
+                    },
+                    onClick = {
+                      showSpacesMenu = false
+                      onAddDesktop()
+                    },
+                  )
                 }
               }
             }
@@ -850,33 +953,73 @@ fun DesktopWorkspaceView(
                 verticalAlignment = Alignment.CenterVertically,
               ) {
                 pinnedBarApps.forEach { app ->
-                  val bmp = webAppIcons[app.id]
-                  Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                      .minimumInteractiveComponentSize()
-                      .size(34.dp)
-                      .clip(RoundedCornerShape(10.dp))
-                      .clickable { onOpenWebAppWindow(app) },
-                  ) {
-                    if (bmp != null && !bmp.isRecycled) {
-                      Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = "Abrir ${app.title}",
-                        modifier = Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)),
-                      )
-                    } else {
+                  key("bar_${app.id}") {
+                    val bmp = webAppIcons[app.id]
+                    val isPinnedDesktop = app.id in pinnedDesktopAppIds
+                    var showBarMenu by remember { mutableStateOf(false) }
+                    Box(contentAlignment = Alignment.Center) {
                       Box(
-                        modifier = Modifier
-                          .size(26.dp)
-                          .clip(RoundedCornerShape(8.dp))
-                          .background(Color(app.colorHex)),
                         contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                          .minimumInteractiveComponentSize()
+                          .size(34.dp)
+                          .clip(RoundedCornerShape(10.dp))
+                          .pointerInput(app.id) {
+                            detectTapGestures(
+                              onTap = { onOpenWebAppWindow(app) },
+                              onLongPress = { showBarMenu = true },
+                            )
+                          },
                       ) {
-                        Text(
-                          text = app.title.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
-                          color = Color.White,
-                          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        if (bmp != null && !bmp.isRecycled) {
+                          Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = "Abrir ${app.title} (mantener para opciones)",
+                            modifier = Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)),
+                          )
+                        } else {
+                          Box(
+                            modifier = Modifier
+                              .size(26.dp)
+                              .clip(RoundedCornerShape(8.dp))
+                              .background(Color(app.colorHex)),
+                            contentAlignment = Alignment.Center,
+                          ) {
+                            Text(
+                              text = app.title.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
+                              color = Color.White,
+                              style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            )
+                          }
+                        }
+                      }
+                      DropdownMenu(
+                        expanded = showBarMenu,
+                        onDismissRequest = { showBarMenu = false },
+                      ) {
+                        DropdownMenuItem(
+                          text = { Text("Abrir ${app.title}") },
+                          leadingIcon = { Icon(Icons.Filled.Public, contentDescription = null) },
+                          onClick = {
+                            showBarMenu = false
+                            onOpenWebAppWindow(app)
+                          },
+                        )
+                        DropdownMenuItem(
+                          text = { Text(if (isPinnedDesktop) "Quitar del escritorio" else "Anclar al escritorio") },
+                          leadingIcon = { Icon(Icons.Filled.DesktopWindows, contentDescription = null) },
+                          onClick = {
+                            showBarMenu = false
+                            onTogglePinDesktop(app.id)
+                          },
+                        )
+                        DropdownMenuItem(
+                          text = { Text("Quitar de la barra") },
+                          leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                          onClick = {
+                            showBarMenu = false
+                            onTogglePinTaskbar(app.id)
+                          },
                         )
                       }
                     }
@@ -923,7 +1066,7 @@ fun DesktopWorkspaceView(
                     if (w.desktopIndex == -1) {
                       Icon(
                         Icons.Filled.PushPin,
-                        contentDescription = "Anclada en todos los escritorios",
+                        contentDescription = "Anclada en todos los espacios",
                         modifier = Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.primary,
                       )
@@ -960,35 +1103,201 @@ fun DesktopWorkspaceView(
               }
             }
 
+            // Windows 11-style tray overflow chevron for Firefox extensions
+            val readyTrayExtensions = remember(extensions) {
+              extensions.filter { it.installStatus == ExtensionInstallStatus.READY && it.enabled }
+            }
+            val chevronRotation by animateFloatAsState(
+              targetValue = if (showExtensionsTray) 180f else 0f,
+              label = "ext_tray_chevron",
+            )
+            Surface(
+              shape = RoundedCornerShape(10.dp),
+              color = if (showExtensionsTray) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
+              modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clip(RoundedCornerShape(10.dp))
+                .clickable {
+                  showLauncher = false
+                  showExtensionsTray = !showExtensionsTray
+                }
+                .testTag("taskbar_extensions_tray_toggle"),
+            ) {
+              Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+              ) {
+                Icon(
+                  imageVector = Icons.Filled.KeyboardArrowUp,
+                  contentDescription = if (showExtensionsTray) "Ocultar extensiones" else "Mostrar extensiones",
+                  tint = if (showExtensionsTray || readyTrayExtensions.isNotEmpty()) {
+                    MaterialTheme.colorScheme.onSurface
+                  } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                  },
+                  modifier = Modifier
+                    .size(20.dp)
+                    .graphicsLayer { rotationZ = chevronRotation },
+                )
+              }
+            }
+
             if (currentTime.isNotBlank()) {
               Text(
                 text = currentTime,
                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(horizontal = 6.dp),
               )
             }
 
+            // Show Desktop button (replaces old exit button, standard on desktop OS)
             DesktopTitleButton(
-              icon = Icons.AutoMirrored.Filled.ExitToApp,
-              contentDescription = "Salir de modo escritorio",
+              icon = Icons.Filled.DesktopWindows,
+              contentDescription = "Mostrar escritorio",
               tint = MaterialTheme.colorScheme.primary,
-              onClick = onExitDesktopMode,
+              onClick = onToggleShowDesktop,
             )
           }
         }
       }
 
-      // Full-screen transparent dismissal scrim for Start Menu (zIndex 998f)
-      if (showLauncher) {
+      // Full-screen transparent dismissal scrim for Start Menu / Extensions Tray (zIndex 998f)
+      if (showLauncher || showExtensionsTray) {
         Box(
           modifier = Modifier
             .fillMaxSize()
             .zIndex(998f)
             .pointerInput(Unit) {
-              detectTapGestures { showLauncher = false }
+              detectTapGestures {
+                showLauncher = false
+                showExtensionsTray = false
+              }
             },
         )
+      }
+
+      // PC-style Extensions Tray Overflow Popup (zIndex 999f)
+      val readyTrayPopupExtensions = remember(extensions) {
+        extensions.filter { it.installStatus == ExtensionInstallStatus.READY && it.enabled }
+      }
+      AnimatedVisibility(
+        visible = showExtensionsTray,
+        enter = fadeIn() + slideInVertically { it / 4 },
+        exit = fadeOut() + slideOutVertically { it / 4 },
+        modifier = Modifier
+          .align(Alignment.BottomEnd)
+          .zIndex(999f)
+          .padding(end = if (isLandscapeLayout) 118.dp else 64.dp, bottom = 64.dp),
+      ) {
+        Surface(
+          shape = RoundedCornerShape(16.dp),
+          color = MaterialTheme.colorScheme.surfaceContainerHigh,
+          tonalElevation = 10.dp,
+          shadowElevation = 12.dp,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+          modifier = Modifier
+            .widthIn(min = 112.dp, max = 264.dp)
+            .testTag("taskbar_extensions_tray_popup"),
+        ) {
+          FlowRow(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            maxItemsInEachRow = 4,
+          ) {
+            readyTrayPopupExtensions.forEach { ext ->
+              key("tray_ext_${ext.id}") {
+                var showExtMenu by remember { mutableStateOf(false) }
+                Box(contentAlignment = Alignment.Center) {
+                  Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                      .minimumInteractiveComponentSize()
+                      .size(44.dp)
+                      .clip(RoundedCornerShape(12.dp))
+                      .pointerInput(ext.id) {
+                        detectTapGestures(
+                          onTap = {
+                            showExtensionsTray = false
+                            onOpenExtensionPopup(ext.id)
+                          },
+                          onLongPress = { showExtMenu = true },
+                        )
+                      }
+                      .testTag("tray_extension_${ext.id}"),
+                  ) {
+                    ExtensionIconBadge(
+                      ext = ext,
+                      bitmap = extensionIcons[ext.id],
+                      modifier = Modifier.size(34.dp),
+                    )
+                  }
+                  DropdownMenu(
+                    expanded = showExtMenu,
+                    onDismissRequest = { showExtMenu = false },
+                  ) {
+                    DropdownMenuItem(
+                      text = { Text("Abrir ${ext.name}") },
+                      onClick = {
+                        showExtMenu = false
+                        showExtensionsTray = false
+                        onOpenExtensionPopup(ext.id)
+                      },
+                    )
+                    DropdownMenuItem(
+                      text = { Text("Abrir como página") },
+                      onClick = {
+                        showExtMenu = false
+                        showExtensionsTray = false
+                        onOpenExtensionAsPage(ext.id)
+                      },
+                    )
+                    if (!ext.optionsPageUrl.isNullOrBlank()) {
+                      DropdownMenuItem(
+                        text = { Text("Opciones") },
+                        onClick = {
+                          showExtMenu = false
+                          showExtensionsTray = false
+                          onOpenExtensionOptions(ext.id)
+                        },
+                      )
+                    }
+                  }
+                }
+              }
+            }
+
+            // Manage / Install extensions button
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable {
+                  showExtensionsTray = false
+                  onOpenToolWindow(DesktopToolType.EXTENSIONS)
+                }
+                .testTag("tray_manage_extensions_button"),
+            ) {
+              Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                modifier = Modifier.size(34.dp),
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(
+                    imageVector = Icons.Filled.Extension,
+                    contentDescription = "Gestionar extensiones",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(19.dp),
+                  )
+                }
+              }
+            }
+          }
+        }
       }
 
       // Start / App Launcher Popup Overlay (zIndex 999f - floats ABOVE EVERYTHING)
@@ -1008,8 +1317,8 @@ fun DesktopWorkspaceView(
           shadowElevation = 12.dp,
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
           modifier = Modifier
-            .widthIn(max = 420.dp)
-            .heightIn(max = 520.dp),
+            .widthIn(max = if (isLandscapeLayout) 660.dp else 420.dp)
+            .heightIn(max = if (isLandscapeLayout) 440.dp else 520.dp),
         ) {
           Column(
             modifier = Modifier
@@ -1028,7 +1337,7 @@ fun DesktopWorkspaceView(
                   style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
                 Text(
-                  text = "Escritorio ${activeDesktopIndex + 1} de $desktopCount • $openCount ventanas activas",
+                  text = "${activeSpace?.name ?: "Espacio"} • $openCount ventanas activas",
                   style = MaterialTheme.typography.labelSmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1040,55 +1349,36 @@ fun DesktopWorkspaceView(
               )
             }
 
-            // Virtual Desktops row inside Start Menu
-            Text("Escritorios Virtuales", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            // Unified Spaces row inside Start Menu
+            Text("Espacios", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Row(
               modifier = Modifier.horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(6.dp),
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              for (d in 0 until desktopCount) {
+              spaces.forEachIndexed { idx, sp ->
                 FilterChip(
-                  selected = d == activeDesktopIndex,
+                  selected = sp.id == activeSpaceId,
                   onClick = {
-                    onSelectDesktop(d)
+                    onSelectSpace(sp.id)
                     showLauncher = false
                   },
                   label = {
-                    val count = windows.count { it.desktopIndex == d }
-                    Text(if (count > 0) "Escritorio ${d + 1} ($count)" else "Escritorio ${d + 1}", style = MaterialTheme.typography.labelSmall)
+                    val count = windows.count { it.desktopIndex == idx }
+                    Text(if (count > 0) "${sp.name} ($count)" else sp.name, style = MaterialTheme.typography.labelSmall)
                   },
                   leadingIcon = {
-                    Icon(Icons.Filled.DesktopWindows, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Filled.Workspaces, contentDescription = null, modifier = Modifier.size(14.dp))
                   },
                 )
               }
-              if (desktopCount < DesktopWindowState.MAX_VIRTUAL_DESKTOPS) {
+              if (spaces.size < com.example.data.WorkspaceStore.MAX_SPACES) {
                 TextButton(
-                  onClick = {
-                    onAddDesktop()
-                  },
+                  onClick = { onAddDesktop() },
                 ) {
                   Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                   Spacer(Modifier.width(4.dp))
-                  Text("Añadir escritorio")
-                }
-              }
-            }
-
-            // Spaces row
-            if (spaces.size > 1) {
-              Text("Espacio de navegación", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-              Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-              ) {
-                spaces.forEach { sp ->
-                  FilterChip(
-                    selected = sp.id == activeSpaceId,
-                    onClick = { onSelectSpace(sp.id) },
-                    label = { Text(sp.name, style = MaterialTheme.typography.labelSmall) },
-                  )
+                  Text("Añadir espacio")
                 }
               }
             }
@@ -1239,16 +1529,47 @@ fun DesktopWorkspaceView(
                 },
               )
             }
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              OutlinedButton(
+                onClick = {
+                  showLauncher = false
+                  onResetDesktopShortcuts()
+                },
+                modifier = Modifier
+                  .weight(1f)
+                  .testTag("start_reset_icons_button"),
+              ) {
+                Icon(Icons.Filled.Apps, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Restablecer iconos", maxLines = 1, overflow = TextOverflow.Ellipsis)
+              }
+              OutlinedButton(
+                onClick = {
+                  showLauncher = false
+                  onRepeatOnboarding()
+                },
+                modifier = Modifier.weight(1f),
+              ) {
+                Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Guía de inicio", maxLines = 1, overflow = TextOverflow.Ellipsis)
+              }
+            }
             OutlinedButton(
               onClick = {
                 showLauncher = false
-                onRepeatOnboarding()
+                onExitDesktopMode()
               },
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier
+                .fillMaxWidth()
+                .testTag("start_switch_normal_mode_button"),
             ) {
-              Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+              Icon(Icons.Filled.Public, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Repetir guía de inicio")
+              Text("Cambiar a navegador móvil normal")
             }
 
             val nonPrivateTabs = tabs.filter { !it.isPrivate }.take(8)
@@ -1387,7 +1708,7 @@ private fun DesktopTabWindowBody(
       )
       if (!tab.isHomePage && tab.url.startsWith("http")) {
         DesktopTitleButton(
-          icon = Icons.Filled.AddToHomeScreen,
+          icon = Icons.AutoMirrored.Filled.AddToHomeScreen,
           contentDescription = "Instalar en Dex",
           tint = MaterialTheme.colorScheme.primary,
           onClick = onInstallShortcut,
@@ -1454,6 +1775,7 @@ private fun DesktopTitleButton(
   onClick: () -> Unit,
   enabled: Boolean = true,
   tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+  iconModifier: Modifier = Modifier,
 ) {
   Box(
     contentAlignment = Alignment.Center,
@@ -1467,8 +1789,121 @@ private fun DesktopTitleButton(
       imageVector = icon,
       contentDescription = contentDescription,
       tint = if (enabled) tint else tint.copy(alpha = 0.35f),
-      modifier = Modifier.size(17.dp),
+      modifier = iconModifier.size(17.dp),
     )
+  }
+}
+
+@Composable
+private fun DraggableDesktopShortcutHost(
+  shortcutKey: String,
+  xFraction: Float,
+  yFraction: Float,
+  maxX: Float,
+  maxY: Float,
+  onTap: () -> Unit,
+  onCommitPosition: (Float, Float) -> Unit,
+  menuContent: @Composable (dismiss: () -> Unit) -> Unit,
+  content: @Composable (isDragging: Boolean) -> Unit,
+) {
+  var isDragging by remember { mutableStateOf(false) }
+  var dragDeltaX by remember { mutableFloatStateOf(0f) }
+  var dragDeltaY by remember { mutableFloatStateOf(0f) }
+  var showMenu by remember { mutableStateOf(false) }
+
+  val baseX = (xFraction * maxX).coerceIn(0f, maxX)
+  val baseY = (yFraction * maxY).coerceIn(0f, maxY)
+
+  val latestBaseX by rememberUpdatedState(baseX)
+  val latestBaseY by rememberUpdatedState(baseY)
+  val latestMaxX by rememberUpdatedState(maxX)
+  val latestMaxY by rememberUpdatedState(maxY)
+  val latestOnTap by rememberUpdatedState(onTap)
+  val latestOnCommit by rememberUpdatedState(onCommitPosition)
+
+  Box(
+    modifier = Modifier
+      .offset { IntOffset(baseX.roundToInt(), baseY.roundToInt()) }
+      .zIndex(if (isDragging) 12f else 0f)
+      .pointerInput(shortcutKey) {
+        awaitEachGesture {
+          val down = awaitFirstDown(requireUnconsumed = false)
+          val startPos = down.position
+          val slop = viewConfiguration.touchSlop
+          val longPressTimeout = viewConfiguration.longPressTimeoutMillis
+          var dragging = false
+
+          val outcome = withTimeoutOrNull(longPressTimeout) {
+            while (true) {
+              val event = awaitPointerEvent()
+              val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull "CANCEL"
+              if (!change.pressed) {
+                return@withTimeoutOrNull "UP"
+              }
+              val displacement = change.position - startPos
+              if (displacement.getDistance() > slop) {
+                dragging = true
+                change.consume()
+                isDragging = true
+                dragDeltaX = (latestBaseX + displacement.x).coerceIn(0f, latestMaxX) - latestBaseX
+                dragDeltaY = (latestBaseY + displacement.y).coerceIn(0f, latestMaxY) - latestBaseY
+                return@withTimeoutOrNull "DRAG"
+              }
+            }
+            @Suppress("UNREACHABLE_CODE")
+            "CANCEL"
+          }
+
+          when (outcome) {
+            null -> {
+              showMenu = true
+              while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) break
+                change.consume()
+              }
+            }
+            "UP" -> if (!dragging) latestOnTap()
+            "DRAG" -> {
+              while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) break
+                val displacement = change.position - startPos
+                change.consume()
+                dragDeltaX = (latestBaseX + displacement.x).coerceIn(0f, latestMaxX) - latestBaseX
+                dragDeltaY = (latestBaseY + displacement.y).coerceIn(0f, latestMaxY) - latestBaseY
+              }
+              val finalX = ((latestBaseX + dragDeltaX) / latestMaxX).coerceIn(0f, 1f)
+              val finalY = ((latestBaseY + dragDeltaY) / latestMaxY).coerceIn(0f, 1f)
+              isDragging = false
+              dragDeltaX = 0f
+              dragDeltaY = 0f
+              latestOnCommit(finalX, finalY)
+            }
+          }
+        }
+      },
+  ) {
+    Box(
+      modifier = Modifier.graphicsLayer {
+        translationX = dragDeltaX
+        translationY = dragDeltaY
+        val s = if (isDragging) 1.06f else 1f
+        scaleX = s
+        scaleY = s
+      },
+    ) {
+      content(isDragging)
+    }
+
+    DropdownMenu(
+      expanded = showMenu,
+      onDismissRequest = { showMenu = false },
+    ) {
+      menuContent { showMenu = false }
+    }
   }
 }
 
@@ -1476,21 +1911,24 @@ private fun DesktopTitleButton(
 private fun DesktopSystemShortcutTile(
   label: String,
   icon: ImageVector,
-  onClick: () -> Unit,
+  isDragging: Boolean = false,
 ) {
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     modifier = Modifier
-      .width(76.dp)
+      .width(84.dp)
       .clip(RoundedCornerShape(14.dp))
-      .clickable(onClick = onClick)
+      .background(
+        if (isDragging) MaterialTheme.colorScheme.surface.copy(alpha = 0.25f) else Color.Transparent,
+      )
       .padding(vertical = 8.dp, horizontal = 4.dp),
   ) {
     Surface(
       shape = RoundedCornerShape(14.dp),
-      color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
-      tonalElevation = 2.dp,
-      modifier = Modifier.size(46.dp),
+      color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+      tonalElevation = if (isDragging) 6.dp else 2.dp,
+      border = if (isDragging) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+      modifier = Modifier.size(48.dp),
     ) {
       Box(contentAlignment = Alignment.Center) {
         Icon(
@@ -1504,7 +1942,7 @@ private fun DesktopSystemShortcutTile(
     Spacer(Modifier.height(4.dp))
     Surface(
       shape = RoundedCornerShape(6.dp),
-      color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+      color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
     ) {
       Text(
         text = label,
@@ -1523,94 +1961,61 @@ private fun DesktopSystemShortcutTile(
 private fun DesktopAppShortcutTile(
   app: InstalledWebApp,
   iconBitmap: Bitmap?,
-  isPinnedTaskbar: Boolean,
-  onOpen: () -> Unit,
-  onTogglePinTaskbar: () -> Unit,
-  onUnpinDesktop: () -> Unit,
+  isDragging: Boolean = false,
 ) {
-  var showMenu by remember { mutableStateOf(false) }
-  Box {
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-      modifier = Modifier
-        .width(76.dp)
-        .clip(RoundedCornerShape(14.dp))
-        .pointerInput(app.id) {
-          detectTapGestures(
-            onTap = { onOpen() },
-            onLongPress = { showMenu = true },
-          )
-        }
-        .padding(vertical = 8.dp, horizontal = 4.dp),
-    ) {
-      if (iconBitmap != null && !iconBitmap.isRecycled) {
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = Modifier
+      .width(84.dp)
+      .clip(RoundedCornerShape(14.dp))
+      .background(
+        if (isDragging) MaterialTheme.colorScheme.surface.copy(alpha = 0.25f) else Color.Transparent,
+      )
+      .padding(vertical = 8.dp, horizontal = 4.dp),
+  ) {
+    if (iconBitmap != null && !iconBitmap.isRecycled) {
+      Surface(
+        shape = RoundedCornerShape(14.dp),
+        border = if (isDragging) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+        tonalElevation = if (isDragging) 6.dp else 1.dp,
+        modifier = Modifier.size(48.dp),
+      ) {
         Image(
           bitmap = iconBitmap.asImageBitmap(),
           contentDescription = app.title,
-          modifier = Modifier
-            .size(46.dp)
-            .clip(RoundedCornerShape(14.dp)),
+          modifier = Modifier.fillMaxSize(),
         )
-      } else {
-        Surface(
-          shape = RoundedCornerShape(14.dp),
-          color = Color(app.colorHex),
-          tonalElevation = 2.dp,
-          modifier = Modifier.size(46.dp),
-        ) {
-          Box(contentAlignment = Alignment.Center) {
-            Text(
-              text = app.title.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
-              style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-              color = Color.White,
-            )
-          }
+      }
+    } else {
+      Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = Color(app.colorHex),
+        tonalElevation = if (isDragging) 6.dp else 2.dp,
+        border = if (isDragging) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+        modifier = Modifier.size(48.dp),
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          Text(
+            text = app.title.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = Color.White,
+          )
         }
       }
-      Spacer(Modifier.height(4.dp))
-      Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-      ) {
-        Text(
-          text = app.title,
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurface,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-        )
-      }
     }
-
-    DropdownMenu(
-      expanded = showMenu,
-      onDismissRequest = { showMenu = false },
+    Spacer(Modifier.height(4.dp))
+    Surface(
+      shape = RoundedCornerShape(6.dp),
+      color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
     ) {
-      DropdownMenuItem(
-        text = { Text("Abrir en Dex") },
-        leadingIcon = { Icon(Icons.Filled.Public, contentDescription = null) },
-        onClick = {
-          showMenu = false
-          onOpen()
-        },
-      )
-      DropdownMenuItem(
-        text = { Text(if (isPinnedTaskbar) "Quitar de la barra" else "Anclar a la barra") },
-        leadingIcon = { Icon(Icons.Filled.PushPin, contentDescription = null) },
-        onClick = {
-          showMenu = false
-          onTogglePinTaskbar()
-        },
-      )
-      DropdownMenuItem(
-        text = { Text("Quitar del escritorio") },
-        leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-        onClick = {
-          showMenu = false
-          onUnpinDesktop()
-        },
+      Text(
+        text = app.title,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
       )
     }
   }
