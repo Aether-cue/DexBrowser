@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -28,9 +32,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.WebAsset
 import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.FilledTonalButton
@@ -55,12 +61,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.data.AnimationSpeed
 import com.example.data.AutoplayPolicy
 import com.example.data.BrowserSettings
 import com.example.data.CornerStyle
 import com.example.data.CustomMaterialYouPalette
+import com.example.data.DesktopWallpaperPreset
 import com.example.data.ExternalAppBehavior
 import com.example.data.KomaSpace
 import com.example.data.MaterialYouSeed
@@ -268,7 +276,7 @@ fun AdvancedCustomizationSettingsCard(
       OutlinedTextField(
         value = greetingInput,
         onValueChange = { greetingInput = it },
-        label = { Text("Título en Nueva pestaña (vacío = Koma)") },
+        label = { Text("Título en Nueva pestaña (vacío = DexBrowser)") },
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.weight(1f),
@@ -370,7 +378,7 @@ fun ExternalAppsAndRulesSettingsCard(
     )
     ExtraToggleRow(
       title = "Limpiar caché al salir",
-      subtitle = "Libera archivos temporales al cerrar o salir de Koma",
+      subtitle = "Libera archivos temporales al cerrar o salir de DexBrowser",
       checked = settings.autoClearCacheOnExit,
       onCheckedChange = onAutoClearCacheOnExitChange,
     )
@@ -435,21 +443,80 @@ fun ExternalAppsAndRulesSettingsCard(
   }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DesktopAndDownloadsSettingsCard(
   settings: BrowserSettings,
   onDesktopModeEnabledChange: (Boolean) -> Unit,
+  onWallpaperChange: (DesktopWallpaperPreset) -> Unit = {},
+  onCustomWallpaperSelected: (String?) -> Unit = {},
+  onShowDexFilesToolChange: (Boolean) -> Unit = {},
+  onRepeatOnboarding: () -> Unit = {},
   onWifiWarningChange: (Boolean) -> Unit,
   onMaxConcurrentDownloadsChange: (Int) -> Unit,
   onForceEnableZoomChange: (Boolean) -> Unit,
 ) {
-  ExtraSectionCard(title = "Modo escritorio, descargas y accesibilidad", icon = Icons.Filled.WebAsset) {
+  val context = LocalContext.current
+  val wallpaperPicker = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.PickVisualMedia(),
+  ) { uri ->
+    if (uri != null) {
+      runCatching {
+        context.contentResolver.takePersistableUriPermission(
+          uri,
+          Intent.FLAG_GRANT_READ_URI_PERMISSION,
+        )
+      }
+      onCustomWallpaperSelected(uri.toString())
+    }
+  }
+
+  ExtraSectionCard(title = "Modo escritorio Dex, descargas y accesibilidad", icon = Icons.Filled.WebAsset) {
     ExtraToggleRow(
-      title = "Modo escritorio por ventanas",
-      subtitle = "Trabaja con hasta 3 ventanas flotantes, acopladas o minimizadas con barra de tareas",
+      title = "Modo escritorio Dex por ventanas",
+      subtitle = "Múltiples ventanas flotantes, hasta 3 escritorios virtuales, accesos directos y barra de tareas",
       checked = settings.desktopModeEnabled,
       onCheckedChange = onDesktopModeEnabledChange,
     )
+    ExtraToggleRow(
+      title = "Mostrar gestor Archivos en Dex (opcional)",
+      subtitle = "Herramienta ligera con Descargas y carpetas SAF sin pedir permisos invasivos",
+      checked = settings.showDexFilesTool,
+      onCheckedChange = onShowDexFilesToolChange,
+    )
+    Spacer(Modifier.height(6.dp))
+    Text("Fondo de escritorio Dex", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(6.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      DesktopWallpaperPreset.entries
+        .filter { it != DesktopWallpaperPreset.CUSTOM_PHOTO }
+        .forEach { preset ->
+          FilterChip(
+            selected = settings.desktopWallpaper == preset,
+            onClick = { onWallpaperChange(preset) },
+            label = { Text(preset.label) },
+          )
+        }
+      FilterChip(
+        selected = settings.desktopWallpaper == DesktopWallpaperPreset.CUSTOM_PHOTO,
+        onClick = {
+          wallpaperPicker.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+          )
+        },
+        label = { Text("Foto propia") },
+        leadingIcon = { Icon(Icons.Filled.Wallpaper, contentDescription = null, modifier = Modifier.size(16.dp)) },
+      )
+    }
+    Spacer(Modifier.height(6.dp))
+    OutlinedButton(
+      onClick = onRepeatOnboarding,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+      Spacer(Modifier.width(6.dp))
+      Text("Repetir guía de inicio")
+    }
     ExtraDivider()
     ExtraToggleRow(
       title = "Avisar al descargar sin Wi-Fi",

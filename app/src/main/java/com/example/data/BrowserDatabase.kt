@@ -11,6 +11,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
@@ -313,9 +314,11 @@ class BrowserLocalRepository(private val database: KomaDatabase) {
           isMuted = it.isMuted,
         )
       }
-    database.savedTabDao().clearAll()
-    if (entities.isNotEmpty()) {
-      database.savedTabDao().insertAll(entities)
+    database.withTransaction {
+      database.savedTabDao().clearAll()
+      if (entities.isNotEmpty()) {
+        database.savedTabDao().insertAll(entities)
+      }
     }
   }
 
@@ -336,21 +339,23 @@ class BrowserLocalRepository(private val database: KomaDatabase) {
     downloads: List<DownloadEntity>,
     savedTabs: List<SavedTabEntity>,
   ) {
-    if (bookmarks.isNotEmpty()) {
-      database.bookmarkDao().clearAll()
-      database.bookmarkDao().insertAll(bookmarks.map { it.copy(id = 0) })
-    }
-    if (history.isNotEmpty()) {
-      database.historyDao().clearAll()
-      database.historyDao().insertAll(history.map { it.copy(id = 0) })
-    }
-    if (downloads.isNotEmpty()) {
-      database.downloadDao().clearAll()
-      database.downloadDao().insertAll(downloads.map { it.copy(id = 0) })
-    }
-    if (savedTabs.isNotEmpty()) {
-      database.savedTabDao().clearAll()
-      database.savedTabDao().insertAll(savedTabs)
+    database.withTransaction {
+      if (bookmarks.isNotEmpty()) {
+        database.bookmarkDao().clearAll()
+        database.bookmarkDao().insertAll(bookmarks.map { it.copy(id = 0) })
+      }
+      if (history.isNotEmpty()) {
+        database.historyDao().clearAll()
+        database.historyDao().insertAll(history.map { it.copy(id = 0) })
+      }
+      if (downloads.isNotEmpty()) {
+        database.downloadDao().clearAll()
+        database.downloadDao().insertAll(downloads.map { it.copy(id = 0) })
+      }
+      if (savedTabs.isNotEmpty()) {
+        database.savedTabDao().clearAll()
+        database.savedTabDao().insertAll(savedTabs)
+      }
     }
   }
 }

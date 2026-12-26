@@ -28,16 +28,17 @@ object UrlUtils {
         (trimmed.contains('.') && !trimmed.startsWith('.') && !trimmed.endsWith('.'))
       )
 
+    val ipv4Host = Regex("""^\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:/.*)?$""").matches(trimmed)
     if (looksLikeHost) {
-      val scheme = if (trimmed.startsWith("localhost", ignoreCase = true) ||
-        trimmed.startsWith("127.") ||
-        trimmed.startsWith("192.168.") ||
-        trimmed.startsWith("10.")
-      ) {
-        "http://"
-      } else {
-        "https://"
-      }
+      val isLocalOrPrivateIp = trimmed.equals("localhost", ignoreCase = true) ||
+        trimmed.startsWith("localhost:", ignoreCase = true) ||
+        trimmed.startsWith("localhost/", ignoreCase = true) ||
+        (ipv4Host && (
+          trimmed.startsWith("127.") ||
+            trimmed.startsWith("192.168.") ||
+            trimmed.startsWith("10.")
+          ))
+      val scheme = if (isLocalOrPrivateIp) "http://" else "https://"
       return "$scheme$trimmed"
     }
 

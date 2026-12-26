@@ -1048,9 +1048,9 @@ fun AmoInstallBanner(
         )
         Text(
           text = if (isAlreadyInstalled) {
-            "Esta extensión ya está activa en Koma"
+            "Esta extensión ya está activa en DexBrowser"
           } else {
-            "Compatible con Koma (Firefox)"
+            "Compatible con DexBrowser (Firefox)"
           },
           style = MaterialTheme.typography.bodySmall,
           color = if (isAlreadyInstalled) {

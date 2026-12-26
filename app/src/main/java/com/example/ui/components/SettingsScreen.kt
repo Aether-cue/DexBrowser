@@ -115,6 +115,7 @@ import com.example.data.BitwardenRegion
 import com.example.data.BrowserSettings
 import com.example.data.ClearDataOptions
 import com.example.data.CornerStyle
+import com.example.data.DesktopWallpaperPreset
 import com.example.data.ExternalAppBehavior
 import com.example.data.InstalledWebApp
 import com.example.data.KomaSpace
@@ -195,6 +196,10 @@ fun SettingsScreen(
   onBlockPopupsChange: (Boolean) -> Unit,
   onDefaultDesktopChange: (Boolean) -> Unit,
   onDesktopModeEnabledChange: (Boolean) -> Unit = {},
+  onWallpaperChange: (DesktopWallpaperPreset) -> Unit = {},
+  onCustomWallpaperSelected: (String?) -> Unit = {},
+  onShowDexFilesToolChange: (Boolean) -> Unit = {},
+  onRepeatOnboarding: () -> Unit = {},
   onRestoreTabsChange: (Boolean) -> Unit,
   onConfirmDownloadsChange: (Boolean) -> Unit,
   onWifiWarningChange: (Boolean) -> Unit = {},
@@ -641,16 +646,16 @@ fun SettingsScreen(
         }
       }
 
-      // 2. Installed Web Apps (non-PWA standalone apps)
-      val showSecWebApps = matches(SettingsCategory.APPS, "apps", "app", "pwa", "instalar", "web app", "acceso directo", "icono", "independiente")
+      // 2. Dex Desktop Shortcuts (replaces standalone PWA launcher for now)
+      val showSecWebApps = matches(SettingsCategory.APPS, "apps", "app", "dex", "store", "instalar", "web app", "acceso directo", "icono", "escritorio")
       if (showSecWebApps) {
         item(key = "sec_webapps") {
           SettingsSectionCard(
-            title = "Apps web instaladas (${installedWebApps.size})",
+            title = "Accesos directos de Dex (${installedWebApps.size})",
             icon = Icons.Filled.AddToHomeScreen,
           ) {
             Text(
-              text = "Instala cualquier página —incluso sin PWA— como app independiente en tu pantalla de inicio y Recientes.",
+              text = "Las apps web se abren directamente en ventanas de DexBrowser y pueden fijarse al escritorio o a la barra de tareas. Las PWA independientes están ocultas temporalmente.",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -673,7 +678,7 @@ fun SettingsScreen(
                     modifier = Modifier.size(22.dp),
                   )
                   Text(
-                    text = "Aún no tienes apps web guardadas. Abre un sitio y elige «Instalar como app» en el menú.",
+                    text = "Aún no tienes accesos directos. Abre Dex Store o pulsa «Instalar en Dex» desde cualquier ventana web.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -764,7 +769,7 @@ fun SettingsScreen(
             ) {
               Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Instalar sitio web como app")
+              Text("Añadir acceso directo a Dex")
             }
           }
         }
@@ -958,12 +963,16 @@ fun SettingsScreen(
         }
       }
 
-      val showSecDesktopDownloads = matches(SettingsCategory.DESKTOP, "escritorio", "ventanas", "descargas", "wifi", "simultaneas", "simultáneas", "zoom", "forzar")
+      val showSecDesktopDownloads = matches(SettingsCategory.DESKTOP, "escritorio", "dex", "fondo", "wallpaper", "archivos", "guia", "guía", "onboarding", "ventanas", "descargas", "wifi", "simultaneas", "simultáneas", "zoom", "forzar")
       if (showSecDesktopDownloads) {
         item(key = "sec_desktop_downloads") {
           DesktopAndDownloadsSettingsCard(
             settings = settings,
             onDesktopModeEnabledChange = onDesktopModeEnabledChange,
+            onWallpaperChange = onWallpaperChange,
+            onCustomWallpaperSelected = onCustomWallpaperSelected,
+            onShowDexFilesToolChange = onShowDexFilesToolChange,
+            onRepeatOnboarding = onRepeatOnboarding,
             onWifiWarningChange = onWifiWarningChange,
             onMaxConcurrentDownloadsChange = onMaxConcurrentDownloadsChange,
             onForceEnableZoomChange = onForceEnableZoomChange,
@@ -1259,8 +1268,8 @@ fun SettingsScreen(
         }
       }
 
-      // 8. About Koma
-      val showSecAbout = matches(SettingsCategory.BACKUP, "acerca", "version", "versión", "koma", "geckoview", "info")
+      // 8. About DexBrowser
+      val showSecAbout = matches(SettingsCategory.BACKUP, "acerca", "version", "versión", "dexbrowser", "koma", "geckoview", "info")
       if (showSecAbout) {
         item(key = "sec_about") {
           SettingsSectionCard(
@@ -1268,7 +1277,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Info,
           ) {
             Text(
-              text = "DexBrowser 2.0 · Motor Mozilla GeckoView 144",
+              text = "DexBrowser 3.0 · Motor Mozilla GeckoView 144",
               style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(8.dp))

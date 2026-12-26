@@ -354,7 +354,7 @@ fun ExtensionsScreen(
       shape = RoundedCornerShape(28.dp),
       containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
       title = { Text("Desinstalar ${target.name}", style = MaterialTheme.typography.titleLarge) },
-      text = { Text("Se eliminará esta extensión y sus datos locales en Koma.") },
+      text = { Text("Se eliminará esta extensión y sus datos locales en DexBrowser.") },
       confirmButton = {
         Button(
           onClick = {

@@ -35,6 +35,9 @@ fun BrowserHostView(
     update = { geckoView ->
       onViewAttached(geckoView)
       if (session != null && geckoView.session !== session) {
+        if (geckoView.session != null) {
+          geckoView.releaseSession()
+        }
         geckoView.setSession(session)
         if (useTextureView) {
           geckoView.post {

@@ -366,7 +366,9 @@ class WebAppActivity : ComponentActivity() {
 
       var createdSession: GeckoSession? = null
       runCatching {
-        runCatching { geckoEngine.applySettings(settings) }
+        if (settingsLoaded) {
+          runCatching { geckoEngine.applySettings(settings) }
+        }
         val rt = geckoEngine.runtime
         val sessionSettings = GeckoSessionSettings.Builder()
           .usePrivateMode(false)
@@ -785,18 +787,8 @@ class WebAppActivity : ComponentActivity() {
   }
 
   private fun launchExternalUri(context: Context, uri: String) {
-    runCatching {
-      val parsed = Uri.parse(uri)
-      val intent = if (uri.startsWith("intent://", ignoreCase = true)) {
-        Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
-      } else {
-        Intent(Intent.ACTION_VIEW, parsed)
-      }.apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      }
-      context.startActivity(intent)
-    }.onFailure {
-      Log.w(TAG, "Cannot handle external URI: $uri")
+    if (!com.example.engine.ExternalAppGuard.launchExternalUri(context, uri)) {
+      Log.w(TAG, "Blocked or unhandled external URI: $uri")
     }
   }
 }

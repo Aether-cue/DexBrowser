@@ -258,9 +258,9 @@ fun InAppFilePickerSheet(
           )
           Text(
             text = if (request.isMultiple) {
-              "Explorador interno de Koma · Selección múltiple"
+              "Explorador interno de DexBrowser · Selección múltiple"
             } else {
-              "Explorador interno de Koma"
+              "Explorador interno de DexBrowser"
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -380,7 +380,7 @@ fun InAppFilePickerSheet(
             Spacer(Modifier.height(10.dp))
             Text(
               text = if (currentFolder == null && linkedRoots.isEmpty()) {
-                "No hay descargas recientes en Koma"
+                "No hay descargas recientes en DexBrowser"
               } else {
                 "No se encontraron archivos aquí"
               },
@@ -388,7 +388,7 @@ fun InAppFilePickerSheet(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-              text = "Vincula una carpeta para navegar tus archivos dentro de Koma, o abre Galería.",
+              text = "Vincula una carpeta para navegar tus archivos dentro de DexBrowser, o abre Galería.",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

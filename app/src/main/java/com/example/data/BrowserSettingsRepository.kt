@@ -70,6 +70,10 @@ class BrowserSettingsRepository(private val context: Context) {
     val SHOW_NEW_TAB_WEB_APPS = booleanPreferencesKey("show_new_tab_web_apps")
     val SHOW_NEW_TAB_SHORTCUTS = booleanPreferencesKey("show_new_tab_shortcuts")
     val DESKTOP_MODE_ENABLED = booleanPreferencesKey("desktop_mode_enabled")
+    val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+    val DESKTOP_WALLPAPER = stringPreferencesKey("desktop_wallpaper")
+    val CUSTOM_WALLPAPER_URI = stringPreferencesKey("custom_wallpaper_uri")
+    val SHOW_DEX_FILES_TOOL = booleanPreferencesKey("show_dex_files_tool")
     val ACTIVE_SPACE_ID = stringPreferencesKey("active_space_id")
   }
 
@@ -150,7 +154,13 @@ class BrowserSettingsRepository(private val context: Context) {
       showNewTabFavorites = prefs[Keys.SHOW_NEW_TAB_FAVORITES] ?: true,
       showNewTabWebApps = prefs[Keys.SHOW_NEW_TAB_WEB_APPS] ?: true,
       showNewTabShortcuts = prefs[Keys.SHOW_NEW_TAB_SHORTCUTS] ?: true,
-      desktopModeEnabled = prefs[Keys.DESKTOP_MODE_ENABLED] ?: false,
+      desktopModeEnabled = prefs[Keys.DESKTOP_MODE_ENABLED] ?: true,
+      onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+      desktopWallpaper = prefs[Keys.DESKTOP_WALLPAPER]?.let { name ->
+        DesktopWallpaperPreset.entries.find { it.name == name }
+      } ?: DesktopWallpaperPreset.DYNAMIC_MESH,
+      customWallpaperUri = prefs[Keys.CUSTOM_WALLPAPER_URI]?.takeIf { it.isNotBlank() },
+      showDexFilesTool = prefs[Keys.SHOW_DEX_FILES_TOOL] ?: true,
       activeSpaceId = prefs[Keys.ACTIVE_SPACE_ID]?.ifBlank { KomaSpace.DEFAULT_SPACE_ID }
         ?: KomaSpace.DEFAULT_SPACE_ID,
     )
@@ -392,6 +402,29 @@ class BrowserSettingsRepository(private val context: Context) {
     context.komaDataStore.edit { it[Keys.DESKTOP_MODE_ENABLED] = enabled }
   }
 
+  suspend fun updateOnboardingCompleted(completed: Boolean) {
+    context.komaDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+  }
+
+  suspend fun updateDesktopWallpaper(preset: DesktopWallpaperPreset) {
+    context.komaDataStore.edit { it[Keys.DESKTOP_WALLPAPER] = preset.name }
+  }
+
+  suspend fun updateCustomWallpaperUri(uri: String?) {
+    context.komaDataStore.edit { prefs ->
+      if (uri.isNullOrBlank()) {
+        prefs.remove(Keys.CUSTOM_WALLPAPER_URI)
+      } else {
+        prefs[Keys.CUSTOM_WALLPAPER_URI] = uri
+        prefs[Keys.DESKTOP_WALLPAPER] = DesktopWallpaperPreset.CUSTOM_PHOTO.name
+      }
+    }
+  }
+
+  suspend fun updateShowDexFilesTool(show: Boolean) {
+    context.komaDataStore.edit { it[Keys.SHOW_DEX_FILES_TOOL] = show }
+  }
+
   suspend fun updateActiveSpaceId(spaceId: String) {
     context.komaDataStore.edit { it[Keys.ACTIVE_SPACE_ID] = spaceId }
   }
@@ -454,6 +487,14 @@ class BrowserSettingsRepository(private val context: Context) {
       prefs[Keys.SHOW_NEW_TAB_WEB_APPS] = settings.showNewTabWebApps
       prefs[Keys.SHOW_NEW_TAB_SHORTCUTS] = settings.showNewTabShortcuts
       prefs[Keys.DESKTOP_MODE_ENABLED] = settings.desktopModeEnabled
+      prefs[Keys.ONBOARDING_COMPLETED] = settings.onboardingCompleted
+      prefs[Keys.DESKTOP_WALLPAPER] = settings.desktopWallpaper.name
+      if (settings.customWallpaperUri.isNullOrBlank()) {
+        prefs.remove(Keys.CUSTOM_WALLPAPER_URI)
+      } else {
+        prefs[Keys.CUSTOM_WALLPAPER_URI] = settings.customWallpaperUri
+      }
+      prefs[Keys.SHOW_DEX_FILES_TOOL] = settings.showDexFilesTool
       prefs[Keys.ACTIVE_SPACE_ID] = settings.activeSpaceId
     }
   }

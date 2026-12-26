@@ -102,6 +102,16 @@ class GeckoEngineManager(private val appContext: Context) {
     this.popupPromptDelegateProvider = popupPromptDelegateProvider
   }
 
+  fun clearCallbacks() {
+    this.activeTabProvider = null
+    this.allSessionsProvider = null
+    this.openUrlCallback = null
+    this.createExtensionTabCallback = null
+    this.closeExtensionTabCallback = null
+    this.activateExtensionTabCallback = null
+    this.popupPromptDelegateProvider = null
+  }
+
   private fun getOrCreateRuntime(): GeckoRuntime {
     _runtime?.let { return it }
     return synchronized(this) {
@@ -158,11 +168,13 @@ class GeckoEngineManager(private val appContext: Context) {
       TrackingLevel.STANDARD -> ContentBlocking.EtpLevel.DEFAULT
     }
     rtSettings.contentBlocking.enhancedTrackingProtectionLevel = etpLevel
-    rtSettings.contentBlocking.cookieBehavior = when {
+    val cookiePolicy = when {
       settings.blockThirdPartyCookies -> ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS
       settings.trackingLevel == TrackingLevel.STRICT -> ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY
       else -> ContentBlocking.CookieBehavior.ACCEPT_NON_TRACKERS
     }
+    rtSettings.contentBlocking.cookieBehavior = cookiePolicy
+    rtSettings.contentBlocking.cookieBehaviorPrivateMode = cookiePolicy
     rtSettings.contentBlocking.setSafeBrowsing(
       if (settings.safeBrowsing) ContentBlocking.SafeBrowsing.DEFAULT
       else ContentBlocking.SafeBrowsing.NONE,
@@ -277,7 +289,7 @@ class GeckoEngineManager(private val appContext: Context) {
         val result = GeckoResult<WebExtension.PermissionPromptResponse>()
         val permissionSummary = buildList {
           permissions.filter { it.isNotBlank() }.forEach { add(it) }
-          origins.filter { it.isNotBlank() }.take(4).forEach { add("Acceso: $it") }
+          origins.filter { it.isNotBlank() }.forEach { add("Acceso: $it") }
           dataCollectionPermissions.filter { it.isNotBlank() }.forEach { add("Datos: $it") }
         }
         _pendingPrompt.value = PendingExtensionPrompt(
@@ -299,7 +311,27 @@ class GeckoEngineManager(private val appContext: Context) {
         newPermissions: Array<out String>,
         newOrigins: Array<out String>,
         newDataCollectionPermissions: Array<out String>,
-      ): GeckoResult<AllowOrDeny>? = GeckoResult.fromValue(AllowOrDeny.ALLOW)
+      ): GeckoResult<AllowOrDeny>? {
+        val permissionSummary = buildList {
+          newPermissions.filter { it.isNotBlank() }.forEach { add("Nuevo permiso: $it") }
+          newOrigins.filter { it.isNotBlank() }.forEach { add("Nuevo acceso: $it") }
+          newDataCollectionPermissions.filter { it.isNotBlank() }.forEach { add("Nuevos datos: $it") }
+        }
+        if (permissionSummary.isEmpty()) {
+          return GeckoResult.fromValue(AllowOrDeny.ALLOW)
+        }
+        val result = GeckoResult<AllowOrDeny>()
+        _pendingPrompt.value = PendingExtensionPrompt(
+          name = "${extension.metaData.name ?: extension.id} (Actualización)",
+          version = extension.metaData.version ?: "",
+          permissions = permissionSummary,
+          onDecision = { allow ->
+            _pendingPrompt.value = null
+            result.complete(if (allow) AllowOrDeny.ALLOW else AllowOrDeny.DENY)
+          },
+        )
+        return result
+      }
 
       override fun onOptionalPrompt(
         extension: WebExtension,
@@ -310,7 +342,7 @@ class GeckoEngineManager(private val appContext: Context) {
         val result = GeckoResult<AllowOrDeny>()
         val permissionSummary = buildList {
           permissions.filter { it.isNotBlank() }.forEach { add(it) }
-          origins.filter { it.isNotBlank() }.take(4).forEach { add("Acceso: $it") }
+          origins.filter { it.isNotBlank() }.forEach { add("Acceso: $it") }
           dataCollectionPermissions.filter { it.isNotBlank() }.forEach { add("Datos: $it") }
         }
         _pendingPrompt.value = PendingExtensionPrompt(

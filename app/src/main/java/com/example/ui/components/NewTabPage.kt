@@ -224,7 +224,7 @@ fun NewTabPage(
           )
           Spacer(Modifier.height(6.dp))
           Text(
-            text = "Koma no guarda historial, cookies ni búsquedas al cerrar estas pestañas.",
+            text = "DexBrowser no guarda historial, cookies ni búsquedas al cerrar estas pestañas.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -233,7 +233,7 @@ fun NewTabPage(
           KomaEmblem(modifier = Modifier.size(56.dp))
           Spacer(Modifier.height(10.dp))
           Text(
-            text = customGreeting.trim().ifBlank { "Koma" },
+            text = customGreeting.trim().ifBlank { "DexBrowser" },
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,

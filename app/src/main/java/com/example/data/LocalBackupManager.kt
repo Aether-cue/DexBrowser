@@ -693,8 +693,9 @@ class LocalBackupManager(private val context: Context) {
     root.optJSONObject("siteRules")?.let { rulesObj ->
       val iter = rulesObj.keys()
       while (iter.hasNext()) {
-        val host = iter.next().lowercase().trim()
-        val o = rulesObj.optJSONObject(host) ?: continue
+        val rawKey = iter.next()
+        val host = rawKey.lowercase().trim()
+        val o = rulesObj.optJSONObject(rawKey) ?: continue
         if (host.isNotBlank()) {
           siteRules[host] = SiteRule(
             host = host,

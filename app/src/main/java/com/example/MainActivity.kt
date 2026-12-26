@@ -96,6 +96,9 @@ import com.example.ui.components.BrowserMenuSheet
 import com.example.ui.components.ChoicePromptDialog
 import com.example.ui.components.CompactTopChrome
 import com.example.ui.components.DesktopWorkspaceView
+import com.example.ui.components.DexFilesView
+import com.example.ui.components.DexOnboardingScreen
+import com.example.ui.components.DexStoreView
 import com.example.ui.components.DownloadConfirmDialog
 import com.example.ui.components.DownloadsScreen
 import com.example.ui.components.ExtensionFloatingMenuDialog
@@ -166,15 +169,12 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onStop() {
-    if (!isChangingConfigurations) {
-      viewModel.runExitMaintenance()
-    }
     super.onStop()
   }
 
   override fun onDestroy() {
     if (isFinishing) {
-      viewModel.closePrivateTabsIfConfigured()
+      viewModel.runExitMaintenance()
     }
     super.onDestroy()
   }
@@ -242,6 +242,8 @@ private fun KomaAppRoot(
   val desktopWindows by viewModel.desktopWindows.collectAsStateWithLifecycle()
   val desktopCount by viewModel.desktopCount.collectAsStateWithLifecycle()
   val activeDesktopIndex by viewModel.activeDesktopIndex.collectAsStateWithLifecycle()
+  val pinnedDesktopAppIds by viewModel.pinnedDesktopAppIds.collectAsStateWithLifecycle()
+  val pinnedTaskbarAppIds by viewModel.pinnedTaskbarAppIds.collectAsStateWithLifecycle()
   val pendingDownloadConfirm by viewModel.pendingDownloadConfirm.collectAsStateWithLifecycle()
   val pendingWebPermission by viewModel.pendingWebPermission.collectAsStateWithLifecycle()
   val pendingExternalApp by viewModel.pendingExternalApp.collectAsStateWithLifecycle()
@@ -534,6 +536,10 @@ private fun KomaAppRoot(
         onBlockPopupsChange = { viewModel.updateBlockPopups(it) },
         onDefaultDesktopChange = { viewModel.updateDefaultDesktopMode(it) },
         onDesktopModeEnabledChange = { pulseHaptic(); viewModel.setDesktopMode(it) },
+        onWallpaperChange = { viewModel.updateDesktopWallpaper(it) },
+        onCustomWallpaperSelected = { viewModel.updateCustomWallpaperUri(it) },
+        onShowDexFilesToolChange = { viewModel.updateShowDexFilesTool(it) },
+        onRepeatOnboarding = { viewModel.resetOnboarding() },
         onRestoreTabsChange = { viewModel.updateRestoreTabs(it) },
         onConfirmDownloadsChange = { viewModel.updateConfirmDownloads(it) },
         onWifiWarningChange = { viewModel.updateWifiOnlyDownloadWarning(it) },
@@ -556,9 +562,13 @@ private fun KomaAppRoot(
         },
         onOpenBitwardenVault = { viewModel.openBitwardenVault() },
         onInstallWebApp = { viewModel.openInstallWebAppDialogForCurrentTab() },
-        onLaunchWebApp = { viewModel.launchInstalledWebApp(it) },
+        onLaunchWebApp = {
+          pulseHaptic()
+          if (!settings.desktopModeEnabled) viewModel.setDesktopMode(true)
+          viewModel.openWebAppInDesktop(it)
+        },
         onEditWebApp = { viewModel.openInstallWebAppDialogForEdit(it) },
-        onRepinWebApp = { viewModel.repinInstalledWebApp(it) },
+        onRepinWebApp = { viewModel.togglePinAppToDesktop(it.id) },
         onDeleteWebApp = { viewModel.removeInstalledWebApp(it) },
         backupStatus = backupStatus,
         onExportBackup = { backupExportLauncher.launch("koma_backup.json") },
@@ -667,6 +677,14 @@ private fun KomaAppRoot(
               onViewDetached = { viewModel.detachGeckoView(it) },
               modifier = Modifier.fillMaxSize(),
             )
+          } else if (!settings.onboardingCompleted) {
+            DexOnboardingScreen(
+              currentSettings = settings,
+              onComplete = { useDex, dyn, wp, engine, blockExt ->
+                pulseHaptic()
+                viewModel.completeOnboarding(useDex, dyn, wp, engine, blockExt)
+              },
+            )
           } else if (settings.desktopModeEnabled) {
             DesktopWorkspaceView(
               windows = desktopWindows,
@@ -702,8 +720,32 @@ private fun KomaAppRoot(
               onAddDesktop = { pulseHaptic(); viewModel.addVirtualDesktop() },
               onRemoveDesktop = { idx -> pulseHaptic(); viewModel.removeVirtualDesktop(idx) },
               onMoveWindowToDesktop = { winId, destIdx -> pulseHaptic(); viewModel.moveWindowToDesktop(winId, destIdx) },
+              pinnedDesktopAppIds = pinnedDesktopAppIds,
+              pinnedTaskbarAppIds = pinnedTaskbarAppIds,
+              onTogglePinDesktop = { pulseHaptic(); viewModel.togglePinAppToDesktop(it) },
+              onTogglePinTaskbar = { pulseHaptic(); viewModel.togglePinAppToTaskbar(it) },
+              onInstallDexShortcut = { pulseHaptic(); viewModel.installDexShortcutFromTab(it) },
+              onWallpaperChange = { viewModel.updateDesktopWallpaper(it) },
+              onCustomWallpaperSelected = { viewModel.updateCustomWallpaperUri(it) },
+              onRepeatOnboarding = { pulseHaptic(); viewModel.resetOnboarding() },
               renderToolContent = { tool ->
                 when (tool) {
+                  DesktopToolType.STORE -> DexStoreView(
+                    installedWebApps = installedWebApps,
+                    pinnedTaskbarAppIds = pinnedTaskbarAppIds,
+                    onInstallItem = { item, openNow, pinBar ->
+                      pulseHaptic()
+                      viewModel.installDexStoreItem(item, openNow, pinBar)
+                    },
+                    onTogglePinTaskbar = {
+                      pulseHaptic()
+                      viewModel.togglePinAppToTaskbar(it)
+                    },
+                  )
+                  DesktopToolType.FILES -> DexFilesView(
+                    downloads = downloads,
+                    onOpenDownloadsTab = { viewModel.openToolInDesktop(DesktopToolType.DOWNLOADS) },
+                  )
                   DesktopToolType.BOOKMARKS -> renderBookmarks(true)
                   DesktopToolType.HISTORY -> renderHistory(true)
                   DesktopToolType.DOWNLOADS -> renderDownloads(true)

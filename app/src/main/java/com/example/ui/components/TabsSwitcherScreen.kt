@@ -1005,7 +1005,7 @@ internal fun TabThumbnailVisual(
         if (!compact) {
           Spacer(Modifier.height(14.dp))
           Text(
-            text = if (tab.isPrivate) "Navegación privada" else "Inicio de Koma",
+            text = if (tab.isPrivate) "Navegación privada" else "Inicio de DexBrowser",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

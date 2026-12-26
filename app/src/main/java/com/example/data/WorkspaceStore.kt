@@ -86,6 +86,12 @@ class WorkspaceStore(context: Context) {
   private val _activeDesktopIndex = MutableStateFlow(0)
   val activeDesktopIndex: StateFlow<Int> = _activeDesktopIndex.asStateFlow()
 
+  private val _pinnedDesktopAppIds = MutableStateFlow<Set<String>>(emptySet())
+  val pinnedDesktopAppIds: StateFlow<Set<String>> = _pinnedDesktopAppIds.asStateFlow()
+
+  private val _pinnedTaskbarAppIds = MutableStateFlow<Set<String>>(emptySet())
+  val pinnedTaskbarAppIds: StateFlow<Set<String>> = _pinnedTaskbarAppIds.asStateFlow()
+
   init {
     loadFromDisk()
   }
@@ -207,8 +213,9 @@ class WorkspaceStore(context: Context) {
       root.optJSONObject("siteRules")?.let { rulesObj ->
         val iter = rulesObj.keys()
         while (iter.hasNext()) {
-          val host = iter.next().lowercase().trim()
-          val o = rulesObj.optJSONObject(host) ?: continue
+          val rawKey = iter.next()
+          val host = rawKey.lowercase().trim()
+          val o = rulesObj.optJSONObject(rawKey) ?: continue
           if (host.isNotBlank()) {
             val rule = SiteRule(
               host = host,
@@ -272,8 +279,25 @@ class WorkspaceStore(context: Context) {
       val loadedDesktopCount = root.optInt("desktopCount", 2).coerceIn(1, DesktopWindowState.MAX_VIRTUAL_DESKTOPS)
       val loadedActiveDesktopIndex = root.optInt("activeDesktopIndex", 0).coerceIn(0, loadedDesktopCount - 1)
 
+      val loadedPinnedDesktop = buildSet {
+        val arr = root.optJSONArray("pinnedDesktopAppIds") ?: JSONArray()
+        for (i in 0 until arr.length()) {
+          val id = arr.optString(i)
+          if (id.isNotBlank()) add(id)
+        }
+      }
+      val loadedPinnedTaskbar = buildSet {
+        val arr = root.optJSONArray("pinnedTaskbarAppIds") ?: JSONArray()
+        for (i in 0 until arr.length()) {
+          val id = arr.optString(i)
+          if (id.isNotBlank()) add(id)
+        }
+      }
+
       _desktopCount.value = loadedDesktopCount
       _activeDesktopIndex.value = loadedActiveDesktopIndex
+      _pinnedDesktopAppIds.value = loadedPinnedDesktop
+      _pinnedTaskbarAppIds.value = loadedPinnedTaskbar
       _tabGroups.value = groups
       _tabGroupAssignments.value = assignments
       _spaces.value = loadedSpaces
@@ -409,8 +433,11 @@ class WorkspaceStore(context: Context) {
         }
       }
 
+      val pinnedDesktopArr = JSONArray().apply { _pinnedDesktopAppIds.value.forEach { put(it) } }
+      val pinnedTaskbarArr = JSONArray().apply { _pinnedTaskbarAppIds.value.forEach { put(it) } }
+
       val root = JSONObject()
-        .put("version", 3)
+        .put("version", 4)
         .put("tabGroups", groupsArr)
         .put("tabGroupAssignments", assignmentsObj)
         .put("spaces", spacesArr)
@@ -422,6 +449,8 @@ class WorkspaceStore(context: Context) {
         .put("desktopWindows", desktopArr)
         .put("desktopCount", _desktopCount.value)
         .put("activeDesktopIndex", _activeDesktopIndex.value)
+        .put("pinnedDesktopAppIds", pinnedDesktopArr)
+        .put("pinnedTaskbarAppIds", pinnedTaskbarArr)
 
       val tmp = File(file.parentFile, "$WORKSPACE_FILE_NAME.tmp")
       tmp.writeText(root.toString(2), Charsets.UTF_8)
@@ -555,6 +584,30 @@ class WorkspaceStore(context: Context) {
       desktopIndex = targetDesktopIndex,
     )
     saveToDisk()
+  }
+
+  fun pinAppToDesktop(appId: String) {
+    if (appId.isBlank()) return
+    _pinnedDesktopAppIds.value = _pinnedDesktopAppIds.value + appId
+    saveToDisk()
+  }
+
+  fun togglePinAppToDesktop(appId: String): Boolean {
+    if (appId.isBlank()) return false
+    val current = _pinnedDesktopAppIds.value
+    val nowPinned = appId !in current
+    _pinnedDesktopAppIds.value = if (nowPinned) current + appId else current - appId
+    saveToDisk()
+    return nowPinned
+  }
+
+  fun togglePinAppToTaskbar(appId: String): Boolean {
+    if (appId.isBlank()) return false
+    val current = _pinnedTaskbarAppIds.value
+    val nowPinned = appId !in current
+    _pinnedTaskbarAppIds.value = if (nowPinned) current + appId else current - appId
+    saveToDisk()
+    return nowPinned
   }
 
   fun createGroup(name: String, colorIndex: Int): TabGroup {

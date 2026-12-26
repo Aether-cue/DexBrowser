@@ -1,7 +1,11 @@
 package com.example.ui.components
 
+import android.content.Intent
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,6 +22,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +50,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddToHomeScreen
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Close
@@ -51,6 +58,7 @@ import androidx.compose.material.icons.filled.CropSquare
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Minimize
@@ -58,9 +66,12 @@ import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.ViewSidebar
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -69,6 +80,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -77,6 +89,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,10 +103,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -102,6 +117,7 @@ import com.example.data.ActiveDownloadProgress
 import com.example.data.BrowserSettings
 import com.example.data.DesktopSnapMode
 import com.example.data.DesktopToolType
+import com.example.data.DesktopWallpaperPreset
 import com.example.data.DesktopWindowKind
 import com.example.data.DesktopWindowState
 import com.example.data.InstalledWebApp
@@ -115,6 +131,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DesktopWorkspaceView(
   windows: List<DesktopWindowState>,
@@ -148,7 +165,29 @@ fun DesktopWorkspaceView(
   onAddDesktop: () -> Unit = {},
   onRemoveDesktop: (Int) -> Unit = {},
   onMoveWindowToDesktop: (String, Int) -> Unit = { _, _ -> },
+  pinnedDesktopAppIds: Set<String> = emptySet(),
+  pinnedTaskbarAppIds: Set<String> = emptySet(),
+  onTogglePinDesktop: (String) -> Unit = {},
+  onTogglePinTaskbar: (String) -> Unit = {},
+  onInstallDexShortcut: (String) -> Unit = {},
+  onWallpaperChange: (DesktopWallpaperPreset) -> Unit = {},
+  onCustomWallpaperSelected: (String?) -> Unit = {},
+  onRepeatOnboarding: () -> Unit = {},
 ) {
+  val context = LocalContext.current
+  val wallpaperPicker = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.PickVisualMedia(),
+  ) { uri ->
+    if (uri != null) {
+      runCatching {
+        context.contentResolver.takePersistableUriPermission(
+          uri,
+          Intent.FLAG_GRANT_READ_URI_PERMISSION,
+        )
+      }
+      onCustomWallpaperSelected(uri.toString())
+    }
+  }
   var showLauncher by remember { mutableStateOf(false) }
   var currentTime by remember { mutableStateOf("") }
 
@@ -196,55 +235,101 @@ fun DesktopWorkspaceView(
           .statusBarsPadding()
           .navigationBarsPadding(),
       ) {
-        // Desktop Canvas
+        // Desktop Canvas with Wallpaper + Pinned Shortcut Grid
         BoxWithConstraints(
           modifier = Modifier
             .weight(1f)
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+            .fillMaxWidth(),
         ) {
           val density = LocalDensity.current
           val canvasWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
           val canvasHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
 
+          DexWallpaperBackground(
+            preset = settings.desktopWallpaper,
+            customWallpaperUri = settings.customWallpaperUri,
+            modifier = Modifier.fillMaxSize(),
+          )
+
+          // Desktop shortcut grid (behind floating windows)
+          val pinnedDesktopApps = remember(installedWebApps, pinnedDesktopAppIds) {
+            installedWebApps.filter { it.id in pinnedDesktopAppIds }
+          }
+          FlowRow(
+            modifier = Modifier
+              .align(Alignment.TopStart)
+              .padding(16.dp)
+              .verticalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            DesktopSystemShortcutTile(
+              label = "Navegador",
+              icon = Icons.Filled.Public,
+              onClick = onNewTabAndOpenWindow,
+            )
+            DesktopSystemShortcutTile(
+              label = "Dex Store",
+              icon = Icons.Filled.Storefront,
+              onClick = { onOpenToolWindow(DesktopToolType.STORE) },
+            )
+            if (settings.showDexFilesTool) {
+              DesktopSystemShortcutTile(
+                label = "Archivos",
+                icon = Icons.Filled.Folder,
+                onClick = { onOpenToolWindow(DesktopToolType.FILES) },
+              )
+            }
+            DesktopSystemShortcutTile(
+              label = "Ajustes",
+              icon = Icons.Filled.Settings,
+              onClick = { onOpenToolWindow(DesktopToolType.SETTINGS) },
+            )
+            pinnedDesktopApps.forEach { app ->
+              DesktopAppShortcutTile(
+                app = app,
+                iconBitmap = webAppIcons[app.id],
+                isPinnedTaskbar = app.id in pinnedTaskbarAppIds,
+                onOpen = { onOpenWebAppWindow(app) },
+                onTogglePinTaskbar = { onTogglePinTaskbar(app.id) },
+                onUnpinDesktop = { onTogglePinDesktop(app.id) },
+              )
+            }
+          }
+
           if (visibleWindows.isEmpty()) {
-            Column(
+            Surface(
+              shape = RoundedCornerShape(20.dp),
+              color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
               modifier = Modifier
-                .align(Alignment.Center)
-                .padding(24.dp),
-              horizontalAlignment = Alignment.CenterHorizontally,
-              verticalArrangement = Arrangement.spacedBy(12.dp),
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 24.dp, vertical = 20.dp),
             ) {
-              Icon(
-                imageVector = Icons.Filled.DesktopWindows,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(48.dp),
-              )
-              Text(
-                text = "Escritorio ${activeDesktopIndex + 1} de DexBrowser",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-              Text(
-                text = "Espacio de trabajo independiente. Abre ventanas desde Inicio o la barra inferior.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-              Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+              Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+              ) {
+                Text(
+                  text = "Escritorio ${activeDesktopIndex + 1}",
+                  style = MaterialTheme.typography.labelLarge,
+                  color = MaterialTheme.colorScheme.onSurface,
+                )
                 Button(onClick = onNewTabAndOpenWindow) {
-                  Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                  Spacer(Modifier.width(6.dp))
-                  Text("Nueva ventana web")
+                  Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(Modifier.width(4.dp))
+                  Text("Ventana web")
                 }
                 TextButton(onClick = { showLauncher = true }) {
-                  Text("Abrir Inicio")
+                  Text("Inicio")
                 }
               }
             }
           }
 
           visibleWindows.forEachIndexed { index, win ->
+            key(win.id) {
             val isFocused = win.id == topWindowId
             val (rx, ry, rw, rh) = remember(win.snapMode, win.xFraction, win.yFraction, win.widthFraction, win.heightFraction) {
               when (win.snapMode) {
@@ -491,6 +576,7 @@ fun DesktopWorkspaceView(
                             session = session,
                             onFocus = { onFocusWindow(win.id) },
                             onNavigate = { query -> onNavigateTab(tab.id, query) },
+                            onInstallShortcut = { onInstallDexShortcut(tab.id) },
                           )
                         }
                       }
@@ -592,6 +678,7 @@ fun DesktopWorkspaceView(
                   }
                 }
               }
+            }
             }
           }
         }
@@ -749,6 +836,51 @@ fun DesktopWorkspaceView(
                 ) {
                   Icon(Icons.Filled.Workspaces, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                   Text(activeSpace.name, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                }
+              }
+            }
+
+            // Pinned apps in taskbar
+            val pinnedBarApps = remember(installedWebApps, pinnedTaskbarAppIds) {
+              installedWebApps.filter { it.id in pinnedTaskbarAppIds }
+            }
+            if (pinnedBarApps.isNotEmpty()) {
+              Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                pinnedBarApps.forEach { app ->
+                  val bmp = webAppIcons[app.id]
+                  Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                      .minimumInteractiveComponentSize()
+                      .size(34.dp)
+                      .clip(RoundedCornerShape(10.dp))
+                      .clickable { onOpenWebAppWindow(app) },
+                  ) {
+                    if (bmp != null && !bmp.isRecycled) {
+                      Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = "Abrir ${app.title}",
+                        modifier = Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)),
+                      )
+                    } else {
+                      Box(
+                        modifier = Modifier
+                          .size(26.dp)
+                          .clip(RoundedCornerShape(8.dp))
+                          .background(Color(app.colorHex)),
+                        contentAlignment = Alignment.Center,
+                      ) {
+                        Text(
+                          text = app.title.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
+                          color = Color.White,
+                          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        )
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -978,7 +1110,9 @@ fun DesktopWorkspaceView(
               modifier = Modifier.horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              DesktopToolType.entries.forEach { tool ->
+              DesktopToolType.entries
+                .filter { it != DesktopToolType.FILES || settings.showDexFilesTool }
+                .forEach { tool ->
                 Surface(
                   shape = RoundedCornerShape(12.dp),
                   color = MaterialTheme.colorScheme.surfaceContainer,
@@ -995,6 +1129,8 @@ fun DesktopWorkspaceView(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                   ) {
                     val icon = when (tool) {
+                      DesktopToolType.STORE -> Icons.Filled.Storefront
+                      DesktopToolType.FILES -> Icons.Filled.Folder
                       DesktopToolType.BOOKMARKS -> Icons.Filled.Bookmarks
                       DesktopToolType.HISTORY -> Icons.Filled.History
                       DesktopToolType.DOWNLOADS -> Icons.Filled.Download
@@ -1009,10 +1145,12 @@ fun DesktopWorkspaceView(
             }
 
             if (installedWebApps.isNotEmpty()) {
-              Text("Aplicaciones web instaladas", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+              Text("Accesos directos de Dex", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
               Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 installedWebApps.forEach { app ->
                   val bmp = webAppIcons[app.id]
+                  val isPinnedDesktop = app.id in pinnedDesktopAppIds
+                  val isPinnedBar = app.id in pinnedTaskbarAppIds
                   Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -1025,9 +1163,9 @@ fun DesktopWorkspaceView(
                       },
                   ) {
                     Row(
-                      modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                      modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
                       verticalAlignment = Alignment.CenterVertically,
-                      horizontalArrangement = Arrangement.spacedBy(10.dp),
+                      horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                       if (bmp != null && !bmp.isRecycled) {
                         Image(
@@ -1047,11 +1185,70 @@ fun DesktopWorkspaceView(
                           )
                         }
                       }
-                      Text(app.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                      Text(
+                        app.title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                      )
+                      DesktopTitleButton(
+                        icon = Icons.Filled.DesktopWindows,
+                        contentDescription = if (isPinnedDesktop) "Quitar del escritorio" else "Anclar al escritorio",
+                        tint = if (isPinnedDesktop) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                        onClick = { onTogglePinDesktop(app.id) },
+                      )
+                      DesktopTitleButton(
+                        icon = Icons.Filled.PushPin,
+                        contentDescription = if (isPinnedBar) "Quitar de la barra" else "Anclar a la barra",
+                        tint = if (isPinnedBar) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                        onClick = { onTogglePinTaskbar(app.id) },
+                      )
                     }
                   }
                 }
               }
+            }
+
+            // Wallpaper switcher & repeatable onboarding inside Start Menu
+            Text("Fondo de pantalla", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Row(
+              modifier = Modifier.horizontalScroll(rememberScrollState()),
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              DesktopWallpaperPreset.entries
+                .filter { it != DesktopWallpaperPreset.CUSTOM_PHOTO }
+                .forEach { preset ->
+                  FilterChip(
+                    selected = settings.desktopWallpaper == preset,
+                    onClick = { onWallpaperChange(preset) },
+                    label = { Text(preset.label, style = MaterialTheme.typography.labelSmall) },
+                  )
+                }
+              FilterChip(
+                selected = settings.desktopWallpaper == DesktopWallpaperPreset.CUSTOM_PHOTO,
+                onClick = {
+                  wallpaperPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                  )
+                },
+                label = { Text("Foto propia", style = MaterialTheme.typography.labelSmall) },
+                leadingIcon = {
+                  Icon(Icons.Filled.Wallpaper, contentDescription = null, modifier = Modifier.size(14.dp))
+                },
+              )
+            }
+            OutlinedButton(
+              onClick = {
+                showLauncher = false
+                onRepeatOnboarding()
+              },
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(6.dp))
+              Text("Repetir guía de inicio")
             }
 
             val nonPrivateTabs = tabs.filter { !it.isPrivate }.take(8)
@@ -1101,6 +1298,7 @@ private fun DesktopTabWindowBody(
   session: GeckoSession?,
   onFocus: () -> Unit,
   onNavigate: (String) -> Unit,
+  onInstallShortcut: () -> Unit,
 ) {
   var addressInput by remember(tab.id, tab.url) { mutableStateOf(if (tab.isHomePage) "" else tab.url) }
 
@@ -1187,6 +1385,14 @@ private fun DesktopTabWindowBody(
         tint = MaterialTheme.colorScheme.primary,
         onClick = { if (addressInput.isNotBlank()) onNavigate(addressInput) },
       )
+      if (!tab.isHomePage && tab.url.startsWith("http")) {
+        DesktopTitleButton(
+          icon = Icons.Filled.AddToHomeScreen,
+          contentDescription = "Instalar en Dex",
+          tint = MaterialTheme.colorScheme.primary,
+          onClick = onInstallShortcut,
+        )
+      }
     }
 
     if (tab.isHomePage || session == null) {
@@ -1263,5 +1469,149 @@ private fun DesktopTitleButton(
       tint = if (enabled) tint else tint.copy(alpha = 0.35f),
       modifier = Modifier.size(17.dp),
     )
+  }
+}
+
+@Composable
+private fun DesktopSystemShortcutTile(
+  label: String,
+  icon: ImageVector,
+  onClick: () -> Unit,
+) {
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = Modifier
+      .width(76.dp)
+      .clip(RoundedCornerShape(14.dp))
+      .clickable(onClick = onClick)
+      .padding(vertical = 8.dp, horizontal = 4.dp),
+  ) {
+    Surface(
+      shape = RoundedCornerShape(14.dp),
+      color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
+      tonalElevation = 2.dp,
+      modifier = Modifier.size(46.dp),
+    ) {
+      Box(contentAlignment = Alignment.Center) {
+        Icon(
+          imageVector = icon,
+          contentDescription = label,
+          tint = MaterialTheme.colorScheme.onPrimaryContainer,
+          modifier = Modifier.size(24.dp),
+        )
+      }
+    }
+    Spacer(Modifier.height(4.dp))
+    Surface(
+      shape = RoundedCornerShape(6.dp),
+      color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun DesktopAppShortcutTile(
+  app: InstalledWebApp,
+  iconBitmap: Bitmap?,
+  isPinnedTaskbar: Boolean,
+  onOpen: () -> Unit,
+  onTogglePinTaskbar: () -> Unit,
+  onUnpinDesktop: () -> Unit,
+) {
+  var showMenu by remember { mutableStateOf(false) }
+  Box {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      modifier = Modifier
+        .width(76.dp)
+        .clip(RoundedCornerShape(14.dp))
+        .pointerInput(app.id) {
+          detectTapGestures(
+            onTap = { onOpen() },
+            onLongPress = { showMenu = true },
+          )
+        }
+        .padding(vertical = 8.dp, horizontal = 4.dp),
+    ) {
+      if (iconBitmap != null && !iconBitmap.isRecycled) {
+        Image(
+          bitmap = iconBitmap.asImageBitmap(),
+          contentDescription = app.title,
+          modifier = Modifier
+            .size(46.dp)
+            .clip(RoundedCornerShape(14.dp)),
+        )
+      } else {
+        Surface(
+          shape = RoundedCornerShape(14.dp),
+          color = Color(app.colorHex),
+          tonalElevation = 2.dp,
+          modifier = Modifier.size(46.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Text(
+              text = app.title.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
+              style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+              color = Color.White,
+            )
+          }
+        }
+      }
+      Spacer(Modifier.height(4.dp))
+      Surface(
+        shape = RoundedCornerShape(6.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+      ) {
+        Text(
+          text = app.title,
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+        )
+      }
+    }
+
+    DropdownMenu(
+      expanded = showMenu,
+      onDismissRequest = { showMenu = false },
+    ) {
+      DropdownMenuItem(
+        text = { Text("Abrir en Dex") },
+        leadingIcon = { Icon(Icons.Filled.Public, contentDescription = null) },
+        onClick = {
+          showMenu = false
+          onOpen()
+        },
+      )
+      DropdownMenuItem(
+        text = { Text(if (isPinnedTaskbar) "Quitar de la barra" else "Anclar a la barra") },
+        leadingIcon = { Icon(Icons.Filled.PushPin, contentDescription = null) },
+        onClick = {
+          showMenu = false
+          onTogglePinTaskbar()
+        },
+      )
+      DropdownMenuItem(
+        text = { Text("Quitar del escritorio") },
+        leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        onClick = {
+          showMenu = false
+          onUnpinDesktop()
+        },
+      )
+    }
   }
 }

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DexBrowser — Navegador con modo escritorio para Android</title>
+  <meta name="description" content="Navegador Android basado en Mozilla GeckoView con modo escritorio multitarea, hasta 3 escritorios virtuales, extensiones .xpi y diseño Material You." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #e8ecf8;
+      --text: #161a24;
+      --muted: #4b5468;
+      --primary: #3b5bdb;
+      --primary-on: #ffffff;
+      --border: #d5dceb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1219;
+        --surface: #181c26;
+        --surface-alt: #212736;
+        --text: #eef1f7;
+        --muted: #a6b0c4;
+        --primary: #8ea6ff;
+        --primary-on: #0f162d;
+        --border: #2a3245;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    header {
+      margin-bottom: 40px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      line-height: 1.12;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    p.lead {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin: 0 0 24px;
+      max-width: 60ch;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    a.btn {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    a.btn.primary {
+      background: var(--primary);
+      color: var(--primary-on);
+      border-color: var(--primary);
+    }
+    section {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 14px;
+    }
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+    }
+    li strong { color: var(--text); }
+    .note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 48px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="tag">Android · GeckoView 144 · Material You</span>
+      <h1>DexBrowser</h1>
+      <p class="lead">
+        Un navegador para Android que funciona como un escritorio real: ventanas flotantes y acopladas, hasta tres escritorios virtuales, extensiones de Firefox y temas dinámicos Material You.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/releases">Descargar APK (Actions / Releases)</a>
+        <a class="btn" href="#funciones">Ver funciones</a>
+      </div>
+    </header>
+
+    <section id="funciones">
+      <h2>Qué incluye</h2>
+      <ul>
+        <li><strong>Modo Dex por defecto:</strong> ventanas arrastrables, redimensionables, minimizables, acoplables a mitad de pantalla o maximizadas, con hasta 3 escritorios virtuales.</li>
+        <li><strong>Accesos directos estilo app:</strong> instala cualquier página en el escritorio Dex y fíjala en la barra de tareas, además de una <em>Dex Store</em> con apps web recomendadas (Photopea, Excalidraw, GitHub y más).</li>
+        <li><strong>Fondos de pantalla y Material You:</strong> paletas dinámicas del sistema, temas curados, modo AMOLED y selección de imagen propia sin permisos invasivos.</li>
+        <li><strong>Motor GeckoView y privacidad:</strong> protección estricta contra rastreo, soporte para extensiones <code>.xpi</code> (como uBlock Origin y Bitwarden) y bloqueo de redirecciones externas en modo escritorio.</li>
+        <li><strong>Administrador de archivos opcional:</strong> acceso seguro a descargas y carpetas elegidas por el usuario mediante Storage Access Framework.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Compilación automática</h2>
+      <p>
+        El repositorio incluye flujos de GitHub Actions que ejecutan los tests unitarios y compilan el APK de depuración en cada cambio (<code>.github/workflows/android-build.yml</code>).
+      </p>
+      <div class="note">
+        Esta página se publica automáticamente desde la carpeta <code>docs/</code> mediante GitHub Pages. Sustituye el enlace de descarga por la URL exacta de tu repositorio en GitHub.
+      </div>
+    </section>
+
+    <footer>
+      DexBrowser · Proyecto en desarrollo activo.
+    </footer>
+  </main>
+</body>
+</html>

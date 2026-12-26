@@ -64,7 +64,7 @@ enum class TrackingLevel(val label: String, val description: String) {
 
 enum class ExternalAppBehavior(val label: String, val description: String) {
   ASK("Preguntar siempre", "Confirmar antes de abrir enlaces externos en otra app"),
-  STAY_IN_KOMA("Mantener en Koma", "Evitar redirecciones a aplicaciones externas"),
+  STAY_IN_KOMA("Mantener en DexBrowser", "Evitar redirecciones a aplicaciones externas"),
   ALLOW_APPS("Abrir directo", "Permitir enlaces en su aplicación correspondiente"),
 }
 
@@ -242,7 +242,11 @@ data class BrowserSettings(
   val showNewTabFavorites: Boolean = true,
   val showNewTabWebApps: Boolean = true,
   val showNewTabShortcuts: Boolean = true,
-  val desktopModeEnabled: Boolean = false,
+  val desktopModeEnabled: Boolean = true,
+  val onboardingCompleted: Boolean = false,
+  val desktopWallpaper: DesktopWallpaperPreset = DesktopWallpaperPreset.DYNAMIC_MESH,
+  val customWallpaperUri: String? = null,
+  val showDexFilesTool: Boolean = true,
   val activeSpaceId: String = KomaSpace.DEFAULT_SPACE_ID,
 ) {
   fun resolveSearchTemplate(): String {
@@ -455,11 +459,118 @@ enum class DesktopWindowKind {
 }
 
 enum class DesktopToolType(val label: String) {
+  STORE("Dex Store"),
+  FILES("Archivos"),
   BOOKMARKS("Marcadores"),
   HISTORY("Historial"),
   DOWNLOADS("Descargas"),
   EXTENSIONS("Extensiones"),
   SETTINGS("Ajustes"),
+}
+
+enum class DesktopWallpaperPreset(val label: String, val subtitle: String) {
+  DYNAMIC_MESH("Aurora dinámica", "Se adapta a tu paleta Material You"),
+  OCEAN_DUSK("Bruma oceánica", "Azules y cian profundos"),
+  FOREST_SLATE("Pizarra bosque", "Verdes serenos y grafito"),
+  WARM_CLAY("Arcilla cálida", "Tonos terracota suaves"),
+  MIDNIGHT_OLED("Noche OLED", "Negro puro con acento sutil"),
+  CUSTOM_PHOTO("Foto propia", "Imagen elegida desde tu galería"),
+}
+
+data class DexStoreItem(
+  val id: String,
+  val title: String,
+  val description: String,
+  val url: String,
+  val category: String,
+  val colorHex: Long,
+)
+
+object DexStoreCatalog {
+  val categories: List<String> = listOf("Todas", "Productividad", "Diseño", "Desarrollo", "Utilidades")
+
+  val items: List<DexStoreItem> = listOf(
+    DexStoreItem(
+      id = "store_antigravity",
+      title = "Antigravity",
+      description = "Entorno web de productividad y creación asistida.",
+      url = "https://antigravity.google",
+      category = "Productividad",
+      colorHex = 0xFF3B5BDB,
+    ),
+    DexStoreItem(
+      id = "store_photopea",
+      title = "Photopea",
+      description = "Editor de imágenes avanzado compatible con PSD en el navegador.",
+      url = "https://www.photopea.com",
+      category = "Diseño",
+      colorHex = 0xFF0E7490,
+    ),
+    DexStoreItem(
+      id = "store_excalidraw",
+      title = "Excalidraw",
+      description = "Pizarra colaborativa para bocetos y diagramas rápidos.",
+      url = "https://excalidraw.com",
+      category = "Diseño",
+      colorHex = 0xFF6D28D9,
+    ),
+    DexStoreItem(
+      id = "store_github",
+      title = "GitHub",
+      description = "Repositorios, código, acciones y lanzamientos.",
+      url = "https://github.com",
+      category = "Desarrollo",
+      colorHex = 0xFF334155,
+    ),
+    DexStoreItem(
+      id = "store_mdn",
+      title = "MDN Web Docs",
+      description = "Documentación de referencia de HTML, CSS y JavaScript.",
+      url = "https://developer.mozilla.org/es/",
+      category = "Desarrollo",
+      colorHex = 0xFF1D4ED8,
+    ),
+    DexStoreItem(
+      id = "store_wikipedia",
+      title = "Wikipedia",
+      description = "Enciclopedia libre en español sin anuncios.",
+      url = "https://es.wikipedia.org",
+      category = "Productividad",
+      colorHex = 0xFF475569,
+    ),
+    DexStoreItem(
+      id = "store_squoosh",
+      title = "Squoosh",
+      description = "Comprime y convierte imágenes en local desde la web.",
+      url = "https://squoosh.app",
+      category = "Utilidades",
+      colorHex = 0xFFC5821A,
+    ),
+    DexStoreItem(
+      id = "store_regex101",
+      title = "Regex101",
+      description = "Prueba y depura expresiones regulares con explicación.",
+      url = "https://regex101.com",
+      category = "Desarrollo",
+      colorHex = 0xFF0F766E,
+    ),
+    DexStoreItem(
+      id = "store_desmos",
+      title = "Desmos",
+      description = "Calculadora gráfica interactiva para matemáticas.",
+      url = "https://www.desmos.com/calculator?lang=es",
+      category = "Utilidades",
+      colorHex = 0xFF2E7D6B,
+    ),
+    DexStoreItem(
+      id = "store_stackedit",
+      title = "StackEdit",
+      description = "Editor Markdown completo con vista previa en vivo.",
+      url = "https://stackedit.io/app",
+      category = "Productividad",
+      colorHex = 0xFFC75252,
+    ),
+  )
 }
 
 enum class DesktopSnapMode {

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
+import android.util.LruCache
 import android.webkit.URLUtil
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -27,8 +28,10 @@ import com.example.data.CornerStyle
 import com.example.data.CustomMaterialYouPalette
 import com.example.data.DesktopSnapMode
 import com.example.data.DesktopToolType
+import com.example.data.DesktopWallpaperPreset
 import com.example.data.DesktopWindowCoordinator
 import com.example.data.DesktopWindowState
+import com.example.data.DexStoreItem
 import com.example.data.DownloadEntity
 import com.example.data.ExtensionCatalog
 import com.example.data.ExtensionCatalogItem
@@ -170,6 +173,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   val desktopWindows: StateFlow<List<DesktopWindowState>> = workspaceStore.desktopWindows
   val desktopCount: StateFlow<Int> = workspaceStore.desktopCount
   val activeDesktopIndex: StateFlow<Int> = workspaceStore.activeDesktopIndex
+  val pinnedDesktopAppIds: StateFlow<Set<String>> = workspaceStore.pinnedDesktopAppIds
+  val pinnedTaskbarAppIds: StateFlow<Set<String>> = workspaceStore.pinnedTaskbarAppIds
   val activeDownloadProgress: StateFlow<Map<Long, ActiveDownloadProgress>> = downloadController.activeProgress
 
   private val _webAppIcons = MutableStateFlow<Map<String, Bitmap>>(emptyMap())
@@ -276,7 +281,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   private val _pendingContextMenu = MutableStateFlow<PendingContextMenu?>(null)
   val pendingContextMenu: StateFlow<PendingContextMenu?> = _pendingContextMenu.asStateFlow()
 
-  private val faviconCache = ConcurrentHashMap<String, Bitmap>()
+  private val faviconCache = LruCache<String, Bitmap>(64)
   private val failedFaviconUrls = ConcurrentHashMap.newKeySet<String>()
   private var attachedGeckoView: WeakReference<GeckoView>? = null
   private val mainHandler = Handler(Looper.getMainLooper())
@@ -1772,7 +1777,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
 
     if (!clean.startsWith("http://") && !clean.startsWith("https://")) return
-    faviconCache[clean]?.let { cached ->
+    faviconCache.get(clean)?.let { cached ->
       _tabFavicons.update { it + (tabId to cached) }
       return
     }
@@ -1812,7 +1817,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       }.getOrNull()
 
       if (bitmap != null) {
-        faviconCache[clean] = bitmap
+        faviconCache.put(clean, bitmap)
         _tabFavicons.update { it + (tabId to bitmap) }
       } else {
         failedFaviconUrls.add(clean)
@@ -2602,6 +2607,106 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     notifyMessage("Ventana movida a $destName")
   }
 
+  fun completeOnboarding(
+    useDexMode: Boolean,
+    dynamicColor: Boolean,
+    wallpaper: DesktopWallpaperPreset,
+    searchEngineId: String,
+    blockExternalInDex: Boolean,
+  ) {
+    viewModelScope.launch {
+      settingsRepo.updateDesktopModeEnabled(useDexMode)
+      settingsRepo.updateDynamicColor(dynamicColor)
+      settingsRepo.updateDesktopWallpaper(wallpaper)
+      settingsRepo.updateSearchEngine(searchEngineId)
+      settingsRepo.updateBlockExternalAppsInDesktopMode(blockExternalInDex)
+      settingsRepo.updateOnboardingCompleted(true)
+    }
+    if (useDexMode && desktopWindows.value.isEmpty()) {
+      currentTab()?.let { tab ->
+        val (updated, _) = DesktopWindowCoordinator.openOrFocusTabWindow(
+          current = emptyList(),
+          tab = tab,
+          targetDesktopIndex = activeDesktopIndex.value,
+        )
+        workspaceStore.updateDesktopWindows(updated)
+      }
+    }
+  }
+
+  fun resetOnboarding() {
+    viewModelScope.launch { settingsRepo.updateOnboardingCompleted(false) }
+  }
+
+  fun updateDesktopWallpaper(preset: DesktopWallpaperPreset) {
+    viewModelScope.launch { settingsRepo.updateDesktopWallpaper(preset) }
+  }
+
+  fun updateCustomWallpaperUri(uri: String?) {
+    viewModelScope.launch { settingsRepo.updateCustomWallpaperUri(uri) }
+  }
+
+  fun updateShowDexFilesTool(show: Boolean) {
+    viewModelScope.launch { settingsRepo.updateShowDexFilesTool(show) }
+  }
+
+  fun togglePinAppToDesktop(appId: String) {
+    val pinned = workspaceStore.togglePinAppToDesktop(appId)
+    notifyMessage(if (pinned) "Anclada al escritorio Dex" else "Quitada del escritorio Dex")
+  }
+
+  fun togglePinAppToTaskbar(appId: String) {
+    val pinned = workspaceStore.togglePinAppToTaskbar(appId)
+    notifyMessage(if (pinned) "Anclada a la barra de tareas" else "Quitada de la barra de tareas")
+  }
+
+  fun installDexShortcutFromTab(tabId: String) {
+    val tab = _tabs.value.find { it.id == tabId } ?: return
+    val url = tab.url.trim()
+    if (tab.isHomePage || (!url.startsWith("http://") && !url.startsWith("https://"))) {
+      notifyMessage("Abre una página web válida para instalarla en Dex")
+      return
+    }
+    val existing = workspaceStore.findWebAppByUrl(url)
+    val app = existing ?: InstalledWebApp(
+      id = "dex_${java.util.UUID.randomUUID().toString().take(8)}",
+      title = tab.title.ifBlank { UrlUtils.displayHost(url).ifBlank { "App Web" } }.take(32),
+      url = url,
+      colorHex = com.example.data.WebAppColor.entries[
+        kotlin.math.abs(url.hashCode()) % com.example.data.WebAppColor.entries.size
+      ].hex,
+    )
+    if (existing == null) {
+      workspaceStore.upsertWebApp(app)
+      scheduleAutoBackup(delayMs = 800L)
+    }
+    workspaceStore.pinAppToDesktop(app.id)
+    notifyMessage("«${app.title}» instalada en el escritorio Dex")
+  }
+
+  fun installDexStoreItem(item: DexStoreItem, openNow: Boolean = false, pinTaskbar: Boolean = false) {
+    val existing = workspaceStore.findWebAppByUrl(item.url)
+    val app = existing ?: InstalledWebApp(
+      id = item.id,
+      title = item.title,
+      url = item.url,
+      colorHex = item.colorHex,
+    )
+    if (existing == null) {
+      workspaceStore.upsertWebApp(app)
+      scheduleAutoBackup(delayMs = 800L)
+    }
+    workspaceStore.pinAppToDesktop(app.id)
+    if (pinTaskbar && app.id !in pinnedTaskbarAppIds.value) {
+      workspaceStore.togglePinAppToTaskbar(app.id)
+    }
+    if (openNow) {
+      openWebAppInDesktop(app)
+    } else {
+      notifyMessage("«${app.title}» añadida al escritorio Dex")
+    }
+  }
+
   fun openTabInDesktop(tabId: String) {
     val tab = _tabs.value.find { it.id == tabId } ?: return
     if (!tab.isHomePage && sessions[tab.id] == null) {
@@ -3080,6 +3185,13 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     super.onCleared()
     autoBackupJob?.cancel()
     mainHandler.removeCallbacksAndMessages(null)
+    geckoEngine.clearCallbacks()
+    geckoEngine.inspectorBridge.onFaviconDetected = null
+    geckoEngine.inspectorBridge.onBrandColorDetected = null
+    geckoEngine.inspectorBridge.onMediaStateDetected = null
+    geckoEngine.inspectorBridge.onTranslateNodesCollected = null
+    faviconCache.evictAll()
+    failedFaviconUrls.clear()
     attachedGeckoView = null
     sessions.values.forEach { runCatching { it.close() } }
     sessions.clear()

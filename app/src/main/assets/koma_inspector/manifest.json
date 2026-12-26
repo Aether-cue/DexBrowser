@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
-  "name": "Koma Inspector",
+  "name": "DexBrowser Inspector",
   "version": "1.4.0",
-  "description": "Inspección y edición en vivo de DOM, CSS, atributos, HTML, consola, red, almacenamiento, zoom y Material You para Koma.",
+  "description": "Inspección y edición en vivo de DOM, CSS, atributos, HTML, consola, red, almacenamiento, zoom y Material You para DexBrowser.",
   "browser_specific_settings": {
     "gecko": {
       "id": "inspector@koma.local"

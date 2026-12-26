@@ -105,7 +105,7 @@ object ExternalAppGuard {
 
       ExternalAppRuleMode.GLOBAL -> when (settings.externalAppBehavior) {
         ExternalAppBehavior.STAY_IN_KOMA -> {
-          val msg = if (playStore) "Play Store mantenido dentro de Koma" else "Se evitó abrir una app externa"
+          val msg = if (playStore) "Play Store mantenido dentro de DexBrowser" else "Se evitó abrir una app externa"
           InterceptDecision.BlockSilently(msg)
         }
         ExternalAppBehavior.ALLOW_APPS -> {
@@ -131,9 +131,17 @@ object ExternalAppGuard {
       val intent = if (uriString.startsWith("intent://", ignoreCase = true)) {
         try {
           Intent.parseUri(uriString, Intent.URI_INTENT_SCHEME).apply {
+            action = Intent.ACTION_VIEW
             addCategory(Intent.CATEGORY_BROWSABLE)
             component = null
             selector = null
+            clipData = null
+            flags = flags and (
+              Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+              ).inv()
           }
         } catch (_: URISyntaxException) {
           return false
@@ -148,14 +156,6 @@ object ExternalAppGuard {
       if (resolved != null && resolved.activityInfo?.packageName != context.packageName) {
         context.startActivity(intent)
         true
-      } else if (uriString.startsWith("intent://", ignoreCase = true)) {
-        val fallback = intent.getStringExtra("browser_fallback_url")
-        if (!fallback.isNullOrBlank()) {
-          false
-        } else {
-          context.startActivity(intent)
-          true
-        }
       } else {
         false
       }

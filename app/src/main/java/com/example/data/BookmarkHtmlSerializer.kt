@@ -10,8 +10,8 @@ object BookmarkHtmlSerializer {
     sb.appendLine("     It will be read and overwritten.")
     sb.appendLine("     DO NOT EDIT! -->")
     sb.appendLine("<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">")
-    sb.appendLine("<TITLE>Marcadores de Koma</TITLE>")
-    sb.appendLine("<H1>Marcadores de Koma</H1>")
+    sb.appendLine("<TITLE>Marcadores de DexBrowser</TITLE>")
+    sb.appendLine("<H1>Marcadores de DexBrowser</H1>")
     sb.appendLine("<DL><p>")
 
     grouped.forEach { (folderName, items) ->
@@ -37,7 +37,7 @@ object BookmarkHtmlSerializer {
     folderStack.addLast("Importados")
 
     val tokenRegex = Regex(
-      pattern = """<(/?dl|h3|a)\b([^>]*)>(.*?)</\1>|<(/?dl)\b[^>]*>""",
+      pattern = """<(h3|a)\b([^>]*)>(.*?)</\1>|<(/?dl)\b[^>]*>""",
       options = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
     )
 
@@ -126,10 +126,10 @@ object BookmarkHtmlSerializer {
 
   private fun unescapeHtml(text: String): String =
     text
-      .replace("&amp;", "&")
       .replace("&lt;", "<")
       .replace("&gt;", ">")
       .replace("&quot;", "\"")
       .replace("&#39;", "'")
       .replace("&apos;", "'")
+      .replace("&amp;", "&")
 }
