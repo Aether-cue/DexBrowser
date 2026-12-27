@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.AnimationSpeed
 import com.example.data.AutoplayPolicy
@@ -448,6 +449,7 @@ fun ExternalAppsAndRulesSettingsCard(
 fun DesktopAndDownloadsSettingsCard(
   settings: BrowserSettings,
   onDesktopModeEnabledChange: (Boolean) -> Unit,
+  onBlockExternalInDesktopChange: (Boolean) -> Unit = {},
   onWallpaperChange: (DesktopWallpaperPreset) -> Unit = {},
   onCustomWallpaperSelected: (String?) -> Unit = {},
   onShowDexFilesToolChange: (Boolean) -> Unit = {},
@@ -478,7 +480,25 @@ fun DesktopAndDownloadsSettingsCard(
       checked = settings.desktopModeEnabled,
       onCheckedChange = onDesktopModeEnabledChange,
     )
-    Spacer(Modifier.height(4.dp))
+    ExtraToggleRow(
+      title = "No abrir apps externas ni Play Store en Dex",
+      subtitle = "Mantiene enlaces externos, intent:// y Play Store dentro de DexBrowser mientras trabajas en modo escritorio.",
+      checked = settings.blockExternalAppsInDesktopMode,
+      onCheckedChange = onBlockExternalInDesktopChange,
+    )
+    ExtraDivider()
+    Text(
+      text = "Ícono de la app según el modo",
+      style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+    )
+    Text(
+      text = "Al salir o cerrar DexBrowser, el ícono del lanzador cambia automáticamente a Monitor Dex (si dejaste Modo Dex activo) o a Planeta Orbital (si estás en Modo Normal).",
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(10.dp))
+    ModeIconOverviewRow(desktopModeEnabled = settings.desktopModeEnabled)
+    ExtraDivider()
     ExtraToggleRow(
       title = "Mostrar gestor Archivos en Dex",
       subtitle = "Explorador completo de almacenamiento interno, Descargas y carpetas con operaciones de archivo",

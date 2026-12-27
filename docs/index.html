@@ -3,328 +3,560 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DexBrowser — Navegador con modo escritorio y móvil para Android</title>
-  <meta name="description" content="Navegador Android basado en Mozilla GeckoView 144 con modo escritorio Dex multitarea, modo móvil Material You, Dex Store con apps web y extensiones de Firefox, y gestor de archivos completo." />
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f6f7fb;
-      --surface: #ffffff;
-      --surface-alt: #eaeeff;
-      --text: #151924;
-      --muted: #4c556b;
-      --primary: #304fc9;
-      --primary-on: #ffffff;
-      --border: #d7deee;
-      --code-bg: #eef1f8;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0e1118;
-        --surface: #161b26;
-        --surface-alt: #1e2638;
-        --text: #eef1f7;
-        --muted: #a4aec3;
-        --primary: #93abff;
-        --primary-on: #101933;
-        --border: #273046;
-        --code-bg: #1c2230;
-      }
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: color-mix(in srgb, var(--bg) 90%, transparent);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand {
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--text);
-      text-decoration: none;
-      letter-spacing: -0.01em;
-    }
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 14px;
-    }
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-    }
-    .nav-links a:hover { color: var(--text); }
-    main {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 48px 20px 72px;
-    }
-    header {
-      margin-bottom: 44px;
-    }
-    .tag {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      color: var(--primary);
-      margin-bottom: 16px;
-    }
-    h1 {
-      font-size: clamp(2.1rem, 5vw, 3rem);
-      line-height: 1.1;
-      margin: 0 0 14px;
-      letter-spacing: -0.025em;
-    }
-    p.lead {
-      font-size: 1.08rem;
-      color: var(--muted);
-      margin: 0 0 26px;
-      max-width: 62ch;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    a.btn {
-      display: inline-block;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      color: var(--text);
-      background: var(--surface);
-    }
-    a.btn.primary {
-      background: var(--primary);
-      color: var(--primary-on);
-      border-color: var(--primary);
-    }
-    section {
-      margin-top: 48px;
-      padding-top: 32px;
-      border-top: 1px solid var(--border);
-    }
-    h2 {
-      font-size: 1.35rem;
-      margin: 0 0 18px;
-      letter-spacing: -0.015em;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
-    }
-    .item {
-      padding: 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-    .item h3 {
-      margin: 0 0 6px;
-      font-size: 1rem;
-    }
-    .item p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    ol.steps {
-      margin: 0;
-      padding-left: 20px;
-      display: grid;
-      gap: 10px;
-    }
-    .note {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: var(--surface-alt);
-      font-size: 14px;
-      color: var(--muted);
-    }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9em;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: var(--code-bg);
-    }
-    pre {
-      margin: 14px 0 0;
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      overflow-x: auto;
-      font-size: 13px;
-    }
-    pre code {
-      padding: 0;
-      background: transparent;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      width: 34%;
-    }
-    footer {
-      margin-top: 56px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    footer a { color: var(--muted); }
-  </style>
+  <title>DexBrowser — Navegador Android con modo escritorio y móvil</title>
+  <meta name="description" content="Navegador Android con Mozilla GeckoView 144: modo escritorio Dex con ventanas flotantes, modo móvil normal con selector de archivos y carpetas, Dex Store con extensiones .xpi y 3 íconos configurables por modo." />
+  <link rel="icon" type="image/png" href="assets/icon-orbit.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav>
-    <div class="nav-inner">
-      <a class="brand" href="#">DexBrowser</a>
-      <div class="nav-links">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <img src="assets/icon-orbit.png" alt="Logo de DexBrowser" />
+        <span>DexBrowser</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Secciones de la página">
+        <a href="#iconos">Íconos</a>
         <a href="#funciones">Funciones</a>
         <a href="#instalar">Instalación</a>
         <a href="#privacidad">Privacidad</a>
-        <a href="#compilar">Compilar</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <a id="navRepoLink" class="btn compact" href="#instalar">Repositorio</a>
       </div>
     </div>
-  </nav>
+  </header>
 
   <main>
-    <header>
-      <span class="tag">Android · GeckoView 144 · Material You</span>
-      <h1>DexBrowser</h1>
-      <p class="lead">
-        Navegador para Android con dos modos reales: un escritorio multitarea tipo tablet/PC con ventanas flotantes y espacios unificados, y un navegador móvil clásico con selector cómodo para subir archivos.
-      </p>
-      <div class="actions">
-        <a class="btn primary" href="https://github.com/releases">Descargar APK (Releases)</a>
-        <a class="btn" href="#instalar">Cómo instalar</a>
-      </div>
-    </header>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="kicker">Android 7.0+ · GeckoView 144 · Distribución vía GitHub</span>
+          <h1>Un navegador Android pensado para escritorio Dex y uso móvil normal.</h1>
+          <p class="hero-lead">
+            DexBrowser combina un entorno de ventanas flotantes estilo PC con un modo móvil tradicional, soporte directo de extensiones <span class="inline-code">.xpi</span>, gestor de archivos completo con ZIP y selector propio para subir archivos o carpetas enteras.
+          </p>
+          <div class="hero-actions">
+            <a id="heroDownloadBtn" class="btn primary" href="#instalar">
+              Descargar APK
+            </a>
+            <a id="heroActionsBtn" class="btn" href="#compilar">
+              Ver compilar / Actions
+            </a>
+          </div>
+          <div class="spec-line">
+            <span><i class="spec-dot" aria-hidden="true"></i> Motor Mozilla GeckoView 144</span>
+            <span><i class="spec-dot" aria-hidden="true"></i> Jetpack Compose + Material You</span>
+            <span><i class="spec-dot" aria-hidden="true"></i> Sin telemetría ni anuncios</span>
+          </div>
+        </div>
 
-    <section id="funciones">
-      <h2>Funciones principales</h2>
-      <div class="grid">
-        <div class="item">
-          <h3>Modo escritorio Dex</h3>
-          <p>Ventanas arrastrables, redimensionables, minimizables y acoplables a mitad de pantalla. Iconos movibles y desanclables en el escritorio y en la barra de tareas.</p>
-        </div>
-        <div class="item">
-          <h3>Modo móvil normal</h3>
-          <p>Cambia en cualquier momento entre Dex y el navegador clásico desde Ajustes o el menú Inicio, con grupos de pestañas, barra personalizable y modo privado.</p>
-        </div>
-        <div class="item">
-          <h3>Espacios unificados</h3>
-          <p>Arranca limpio con un solo espacio (<strong>Personal</strong>). Cambia, crea o elimina espacios desde el menú compacto de la barra inferior.</p>
-        </div>
-        <div class="item">
-          <h3>Dex Store con apps y extensiones</h3>
-          <p>Instala apps web con sus iconos reales y navega en vivo el catálogo de <strong>Mozilla Add-ons</strong> con capturas, valoraciones, permisos e instalación directa de <code>.xpi</code>.</p>
-        </div>
-        <div class="item">
-          <h3>Bandeja de extensiones estilo PC</h3>
-          <p>Accede a tus extensiones activas desde el desplegable <code>^</code> en la esquina derecha de la barra de tareas, igual que en un escritorio Windows.</p>
-        </div>
-        <div class="item">
-          <h3>Gestor y selector de archivos</h3>
-          <p>Explora almacenamiento interno, Descargas, Imágenes y Documentos con vista lista o cuadrícula, búsqueda, orden, miniaturas, copiar, mover, renombrar, crear carpetas y compartir.</p>
+        <div class="preview-shell" aria-label="Vista interactiva de los modos de DexBrowser">
+          <div class="preview-header">
+            <div class="mode-switch" role="tablist" aria-label="Modos de navegación">
+              <button class="mode-tab" role="tab" aria-selected="true" data-mode="dex" type="button">Modo Escritorio Dex</button>
+              <button class="mode-tab" role="tab" aria-selected="false" data-mode="normal" type="button">Modo Móvil Normal</button>
+            </div>
+            <span id="previewCaption" class="preview-caption">Ventanas y barra de tareas</span>
+          </div>
+
+          <div class="preview-stage">
+            <div id="panelDex" class="stage-panel" role="tabpanel">
+              <div class="dex-workspace">
+                <div class="dex-win">
+                  <div class="dex-win-bar">
+                    <span>Dex Store · Add-ons</span>
+                    <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="dex-win-body">
+                    <div class="mini-url">addons.mozilla.org · catálogo en vivo</div>
+                    <div class="mini-list">
+                      <div class="mini-row">
+                        <span>uBlock Origin</span>
+                        <span class="mini-tag">.xpi activo</span>
+                      </div>
+                      <div class="mini-row">
+                        <span>Bitwarden</span>
+                        <span class="mini-tag">Instalar</span>
+                      </div>
+                      <div class="mini-row">
+                        <span>Dark Reader</span>
+                        <span class="mini-tag">Instalar</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dex-win">
+                  <div class="dex-win-bar">
+                    <span>Archivos</span>
+                    <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="dex-win-body">
+                    <div class="mini-list">
+                      <div class="mini-row">
+                        <span>Descargas</span>
+                        <span class="mini-tag">Cuadrícula</span>
+                      </div>
+                      <div class="mini-row">
+                        <span>proyecto.zip</span>
+                        <span class="mini-tag">Extraer</span>
+                      </div>
+                      <div class="mini-row">
+                        <span>+ Nuevo</span>
+                        <span class="mini-tag">Multi</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dex-taskbar">
+                <div class="taskbar-group">
+                  <span class="task-pill active">Inicio</span>
+                  <span class="task-pill">Espacio: Personal</span>
+                </div>
+                <div class="taskbar-group">
+                  <span class="task-pill">^ Extensiones</span>
+                  <span class="task-pill">Acoplar</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="panelNormal" class="stage-panel" role="tabpanel" hidden>
+              <div class="mobile-frame">
+                <div class="mobile-bar">
+                  <span>Modo Normal · Menú rápido</span>
+                  <span class="mini-tag">Archivos / Store</span>
+                </div>
+                <div class="mobile-sheet">
+                  <div class="sheet-title">
+                    <span>Selector al subir archivos o carpetas</span>
+                    <span class="mini-tag">Usar esta carpeta</span>
+                  </div>
+                  <div class="folder-grid">
+                    <div class="folder-cell">
+                      <strong>Descargas</strong>
+                      <span>Lista · Cuadrícula · Orden</span>
+                    </div>
+                    <div class="folder-cell">
+                      <strong>Documentos</strong>
+                      <span>Carpetas y vista previa</span>
+                    </div>
+                    <div class="folder-cell">
+                      <strong>Imágenes</strong>
+                      <span>Miniaturas locales</span>
+                    </div>
+                    <div class="folder-cell">
+                      <strong>Selector Android</strong>
+                      <span>Alternativa sin permiso</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mobile-footer">
+                  <span>Pestañas y grupos</span>
+                  <span>Cambiar a Modo Dex →</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="instalar">
-      <h2>Instalación desde GitHub</h2>
-      <ol class="steps">
-        <li>Abre la pestaña <strong>Actions</strong> o <strong>Releases</strong> del repositorio y descarga el archivo <code>DexBrowser-debug-apk</code>.</li>
-        <li>Descomprime el ZIP si lo descargaste desde Actions y toca el archivo <code>.apk</code>.</li>
-        <li>Permite instalar aplicaciones desconocidas en tu navegador o gestor de archivos de Android.</li>
-        <li>Al abrir <strong>DexBrowser</strong>, elige tu fondo y motor de búsqueda. Puedes alternar entre modo Dex y modo normal cuando quieras.</li>
-      </ol>
-      <div class="note">
-        Esta edición se distribuye directamente desde GitHub para uso personal y pruebas.
+    <section id="iconos" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Identidad adaptable</p>
+          <h2>Un ícono propio para cada modo</h2>
+          <p>
+            El ícono de DexBrowser en tu pantalla de inicio se actualiza automáticamente al salir o cerrar la app según cómo hayas dejado configurado el modo la última vez.
+          </p>
+        </div>
+
+        <div class="icon-studio">
+          <div class="logo-options two-icons" id="logoOptions">
+            <button class="logo-card selected" type="button" data-exit-mode="dex">
+              <img src="assets/icon-orbit.png" alt="Logo Monitor Dex" />
+              <h3>Monitor Dex</h3>
+              <p>Se muestra cuando sales con el <strong>Modo Dex</strong> activado.</p>
+              <div class="logo-badges">
+                <span class="badge active" data-mode-badge="dex">Modo Dex (Activo)</span>
+              </div>
+            </button>
+
+            <button class="logo-card" type="button" data-exit-mode="normal">
+              <img src="assets/icon-compass.png" alt="Logo Planeta Orbital" />
+              <h3>Planeta Orbital</h3>
+              <p>Se muestra cuando sales usando el <strong>Modo Normal</strong>.</p>
+              <div class="logo-badges">
+                <span class="badge" data-mode-badge="normal">Modo Normal</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="launcher-sim">
+            <div>
+              <p class="section-eyebrow" style="margin-bottom: 10px;">Cambio automático al salir</p>
+              <div class="slot-tabs">
+                <button id="slotDexBtn" class="slot-btn" type="button" aria-pressed="true">Salir en Modo Dex</button>
+                <button id="slotNormalBtn" class="slot-btn" type="button" aria-pressed="false">Salir en Modo Normal</button>
+              </div>
+            </div>
+
+            <div class="launcher-dock">
+              <img id="simLauncherImg" src="assets/icon-orbit.png" alt="Monitor Dex" />
+              <div class="launcher-meta">
+                <strong id="simLauncherTitle">Monitor Dex</strong>
+                <span id="simLauncherSubtitle">Visible en Android si saliste con Modo Dex activo</span>
+              </div>
+            </div>
+
+            <div class="state-toggle">
+              <span id="simStateText">Estado al salir: Modo Dex activado</span>
+              <button id="toggleExitModeBtn" class="btn compact" type="button">Cambiar estado</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="privacidad">
-      <h2>Privacidad y permisos</h2>
-      <table>
-        <tr>
-          <th>Motor web</th>
-          <td>Mozilla GeckoView 144 con protección estricta contra rastreo, anti-fingerprinting y Safe Browsing.</td>
-        </tr>
-        <tr>
-          <th>Acceso a todos los archivos</th>
-          <td>Opcional al abrir <strong>Archivos</strong> o subir archivos desde el navegador. Si no lo concedes, puedes seguir usando el selector seguro de Android o la galería.</td>
-        </tr>
-        <tr>
-          <th>Notificaciones</th>
-          <td>Se usan únicamente para mostrar el progreso de descargas.</td>
-        </tr>
-        <tr>
-          <th>Telemetría y anuncios</th>
-          <td>Sin rastreadores propios, sin publicidad y sin envío de datos a terceros.</td>
-        </tr>
-      </table>
-    </section>
+    <section id="funciones" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Capacidades reales</p>
+          <h2>Hecho para trabajar en ventanas o navegar rápido con una mano</h2>
+          <p>
+            Todo lo incluido en la app responde a flujos concretos de navegación, manejo de archivos locales y personalización sin relleno.
+          </p>
+        </div>
 
-    <section id="compilar">
-      <h2>Compilar localmente</h2>
-      <p>Requisitos: JDK 17 y Android SDK configurado con <code>ANDROID_SDK_ROOT</code>.</p>
-      <pre><code>./gradlew :app:testDebugUnitTest
-./gradlew :app:assembleDebug</code></pre>
-      <div class="note">
-        El flujo automático está en <code>.github/workflows/android-build.yml</code> y esta página se despliega desde <code>docs/</code> con <code>.github/workflows/pages.yml</code>.
+        <div class="feature-columns">
+          <article class="feature-row">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+                <path d="M8 20h8M12 18v2"></path>
+              </svg>
+            </span>
+            <div>
+              <h3>Modo escritorio Dex</h3>
+              <p>Ventanas arrastrables, redimensionables, minimizables y acoplables a mitad de pantalla. Los accesos del escritorio y la barra de tareas se pueden mover o desanclar.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+                <path d="M12 18h.01"></path>
+              </svg>
+            </span>
+            <div>
+              <h3>Modo móvil normal integrado</h3>
+              <p>Alterna entre Dex y el navegador clásico cuando quieras desde Ajustes o Menú Inicio, con grupos de pestañas, barra inferior/superior, modo privado y menú directo a Archivos y Dex Store.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+                <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
+              </svg>
+            </span>
+            <div>
+              <h3>Dex Store y extensiones de Firefox</h3>
+              <p>Instala aplicaciones web con sus iconos reales y explora en vivo el catálogo de Mozilla Add-ons con capturas, reseñas, permisos e instalación directa de <span class="inline-code">.xpi</span>.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </span>
+            <div>
+              <h3>Gestor Archivos completo y subida de carpetas</h3>
+              <p>Vista lista o cuadrícula con miniaturas, selección múltiple, comprimir y extraer ZIP, vista previa de texto/imágenes, crear archivos o carpetas y selector mejorado cuando una web pide archivos o carpetas.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 8v8M8 12h8"></path>
+              </svg>
+            </span>
+            <div>
+              <h3>Espacios unificados y bandeja de extensiones</h3>
+              <p>Inicia limpio con un único espacio (<strong>Personal</strong>) que puedes duplicar o gestionar desde la barra inferior, junto con la bandeja desplegable <span class="inline-code">^</span> de extensiones activas.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </span>
+            <div>
+              <h3>Privacidad y control de redirecciones</h3>
+              <p>GeckoView 144 con Protección Estricta contra rastreo, anti-fingerprinting, bloqueo de apertura automática de apps externas o Play Store y copias locales en JSON y HTML.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <footer>
-      <span>DexBrowser · Android (Kotlin, Jetpack Compose, GeckoView)</span>
-      <a href="#funciones">Volver arriba</a>
-    </footer>
+    <section id="instalar" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Instalación y código fuente</p>
+          <h2>Descarga el APK desde GitHub o compílalo en tu equipo</h2>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3>Instalar APK desde GitHub</h3>
+            <ol class="step-list">
+              <li>
+                <span class="step-num">1</span>
+                <span>Entra en <strong id="actionsTextLink">Actions</strong> o <strong>Releases</strong> del repositorio en GitHub y descarga el artefacto <span class="inline-code">DexBrowser-debug-apk</span>.</span>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <span>Si lo bajaste desde Actions, descomprime el archivo ZIP y toca el <span class="inline-code">.apk</span> resultante en tu Android.</span>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <span>Autoriza instalar aplicaciones desconocidas para tu navegador o gestor de archivos si Android lo solicita.</span>
+              </li>
+              <li>
+                <span class="step-num">4</span>
+                <span>Al iniciar <strong>DexBrowser</strong>, elige tu motor de búsqueda y fondo. Si quieres usar el gestor local completo, concede el permiso de archivos cuando la app te lo pida.</span>
+              </li>
+            </ol>
+            <p class="note-line">Esta distribución se publica directamente desde GitHub para uso personal y pruebas.</p>
+          </div>
+
+          <div id="compilar" class="panel">
+            <h3>Compilar localmente</h3>
+            <p style="margin: 0 0 10px; font-size: 14px; color: var(--text-muted);">
+              Requiere JDK 17 y Android SDK configurado con <span class="inline-code">ANDROID_SDK_ROOT</span>.
+            </p>
+            <div class="code-box">
+              <button id="copyBuildCmd" class="copy-btn" type="button">Copiar</button>
+              <pre id="buildCmdText" style="margin: 0;">./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug</pre>
+            </div>
+            <p class="note-line">
+              La compilación continua corre en <span class="inline-code">.github/workflows/android-build.yml</span> y esta web se publica desde <span class="inline-code">docs/</span> con <span class="inline-code">pages.yml</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacidad" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Transparencia</p>
+          <h2>Permisos y datos</h2>
+        </div>
+
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th scope="row">Motor de navegación</th>
+              <td>Mozilla GeckoView 144 con Protección Estricta contra rastreo, anti-fingerprinting y Safe Browsing.</td>
+            </tr>
+            <tr>
+              <th scope="row">Todos los archivos</th>
+              <td><span class="pill-inline">Opcional</span> Solo se solicita al abrir <strong>Archivos</strong> o al elegir carpetas/archivos desde el selector interno. Si lo rechazas, puedes seguir usando el selector seguro del sistema Android.</td>
+            </tr>
+            <tr>
+              <th scope="row">Notificaciones</th>
+              <td><span class="pill-inline">Solo descargas</span> Únicamente para mostrar el progreso de descargas activas en segundo plano.</td>
+            </tr>
+            <tr>
+              <th scope="row">Datos y telemetría</th>
+              <td><span class="pill-inline">100% local</span> Historial, marcadores, espacios y ajustes viven en el dispositivo sin publicidad ni envío de métricas a terceros.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>DexBrowser · Kotlin, Jetpack Compose y Mozilla GeckoView 144</span>
+      <div class="footer-links">
+        <a id="footerRepoLink" href="#instalar">GitHub</a>
+        <a href="#iconos">Íconos</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#">Subir</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // 1. Resolución automática de enlaces del repositorio cuando corre en *.github.io/<repo>
+      var host = window.location.hostname || "";
+      var pathParts = (window.location.pathname || "/").split("/").filter(Boolean);
+      if (host.endsWith(".github.io") && pathParts.length > 0) {
+        var owner = host.split(".")[0];
+        var repo = pathParts[0];
+        var repoUrl = "https://github.com/" + owner + "/" + repo;
+        var navRepo = document.getElementById("navRepoLink");
+        var footerRepo = document.getElementById("footerRepoLink");
+        var downloadBtn = document.getElementById("heroDownloadBtn");
+        var actionsBtn = document.getElementById("heroActionsBtn");
+        if (navRepo) {
+          navRepo.href = repoUrl;
+          navRepo.textContent = "Ver en GitHub";
+        }
+        if (footerRepo) footerRepo.href = repoUrl;
+        if (downloadBtn) {
+          downloadBtn.href = repoUrl + "/actions/workflows/android-build.yml";
+          downloadBtn.textContent = "Descargar APK (Actions)";
+        }
+        if (actionsBtn) {
+          actionsBtn.href = repoUrl + "/releases";
+          actionsBtn.textContent = "Ver Releases";
+        }
+      }
+
+      // 2. Tema claro / oscuro manual con respeto al sistema
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("themeToggle");
+      var savedTheme = localStorage.getItem("dexbrowser_page_theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        root.setAttribute("data-theme", savedTheme);
+      }
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var current = root.getAttribute("data-theme") || (prefersDark ? "dark" : "light");
+          var next = current === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("dexbrowser_page_theme", next);
+        });
+      }
+
+      // 3. Vista interactiva Modo Escritorio Dex vs Modo Móvil Normal
+      var modeTabs = document.querySelectorAll(".mode-tab");
+      var panelDex = document.getElementById("panelDex");
+      var panelNormal = document.getElementById("panelNormal");
+      var caption = document.getElementById("previewCaption");
+      modeTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var mode = tab.getAttribute("data-mode");
+          modeTabs.forEach(function (t) {
+            t.setAttribute("aria-selected", t === tab ? "true" : "false");
+          });
+          if (mode === "dex") {
+            panelDex.hidden = false;
+            panelNormal.hidden = true;
+            caption.textContent = "Ventanas y barra de tareas";
+          } else {
+            panelDex.hidden = true;
+            panelNormal.hidden = false;
+            caption.textContent = "Navegador clásico y selector de carpetas";
+          }
+        });
+      });
+
+      // 4. Simulador de cambio automático Monitor Dex / Planeta Orbital según modo al salir
+      var exitWithDex = true;
+      var slotDexBtn = document.getElementById("slotDexBtn");
+      var slotNormalBtn = document.getElementById("slotNormalBtn");
+      var toggleExitBtn = document.getElementById("toggleExitModeBtn");
+      var logoCards = document.querySelectorAll(".logo-card");
+      var simImg = document.getElementById("simLauncherImg");
+      var simTitle = document.getElementById("simLauncherTitle");
+      var simSubtitle = document.getElementById("simLauncherSubtitle");
+      var simStateText = document.getElementById("simStateText");
+      var dexBadge = document.querySelector('[data-mode-badge="dex"]');
+      var normalBadge = document.querySelector('[data-mode-badge="normal"]');
+
+      function renderIcons() {
+        slotDexBtn.setAttribute("aria-pressed", exitWithDex ? "true" : "false");
+        slotNormalBtn.setAttribute("aria-pressed", !exitWithDex ? "true" : "false");
+
+        logoCards.forEach(function (card) {
+          var mode = card.getAttribute("data-exit-mode");
+          card.classList.toggle("selected", (exitWithDex && mode === "dex") || (!exitWithDex && mode === "normal"));
+        });
+
+        if (dexBadge) {
+          dexBadge.classList.toggle("active", exitWithDex);
+          dexBadge.textContent = exitWithDex ? "Modo Dex (Activo)" : "Modo Dex";
+        }
+        if (normalBadge) {
+          normalBadge.classList.toggle("active", !exitWithDex);
+          normalBadge.textContent = !exitWithDex ? "Modo Normal (Activo)" : "Modo Normal";
+        }
+
+        simImg.src = exitWithDex ? "assets/icon-orbit.png" : "assets/icon-compass.png";
+        simImg.alt = exitWithDex ? "Monitor Dex" : "Planeta Orbital";
+        simTitle.textContent = exitWithDex ? "Monitor Dex" : "Planeta Orbital";
+        simSubtitle.textContent = exitWithDex
+          ? "Visible en Android si saliste con Modo Dex activo"
+          : "Visible en Android si saliste con Modo Normal activo";
+        simStateText.textContent = exitWithDex
+          ? "Estado al salir: Modo Dex activado"
+          : "Estado al salir: Modo Normal (Dex desactivado)";
+      }
+
+      slotDexBtn.addEventListener("click", function () {
+        exitWithDex = true;
+        renderIcons();
+      });
+      slotNormalBtn.addEventListener("click", function () {
+        exitWithDex = false;
+        renderIcons();
+      });
+      toggleExitBtn.addEventListener("click", function () {
+        exitWithDex = !exitWithDex;
+        renderIcons();
+      });
+      logoCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          exitWithDex = card.getAttribute("data-exit-mode") === "dex";
+          renderIcons();
+        });
+      });
+      renderIcons();
+
+      // 5. Copiar comandos Gradle
+      var copyBtn = document.getElementById("copyBuildCmd");
+      var cmdText = document.getElementById("buildCmdText");
+      if (copyBtn && cmdText) {
+        copyBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmdText.textContent.trim()).then(function () {
+              copyBtn.textContent = "Copiado";
+              setTimeout(function () {
+                copyBtn.textContent = "Copiar";
+              }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

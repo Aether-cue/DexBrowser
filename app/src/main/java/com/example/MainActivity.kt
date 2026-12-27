@@ -40,9 +40,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -83,6 +87,7 @@ import com.example.data.TabState
 import com.example.data.ThemeMode
 import com.example.data.ToolbarMode
 import com.example.data.TranslateLanguageOption
+import com.example.engine.AppIconManager
 import com.example.engine.UrlUtils
 import com.example.ui.BrowserViewModel
 import com.example.ui.components.AmoInstallBanner
@@ -167,10 +172,16 @@ class MainActivity : ComponentActivity() {
 
   override fun onStop() {
     super.onStop()
+    if (viewModel.settingsLoaded.value) {
+      AppIconManager.syncLauncherIcon(this, viewModel.settings.value)
+    }
   }
 
   override fun onDestroy() {
     if (isFinishing) {
+      if (viewModel.settingsLoaded.value) {
+        AppIconManager.syncLauncherIcon(this, viewModel.settings.value)
+      }
       viewModel.runExitMaintenance()
     }
     super.onDestroy()
@@ -753,7 +764,9 @@ private fun KomaAppRoot(
                     onUninstallExtension = { viewModel.uninstallExtension(it) },
                     onOpenAmoPage = { url ->
                       viewModel.createNewTab(url = url, focus = true)
-                      viewModel.currentTab()?.let { viewModel.openTabInDesktop(it.id) }
+                      if (settings.desktopModeEnabled) {
+                        viewModel.currentTab()?.let { viewModel.openTabInDesktop(it.id) }
+                      }
                     },
                   )
                   DesktopToolType.FILES -> DexFilesView(
@@ -836,6 +849,96 @@ private fun KomaAppRoot(
               ActiveScreen.Bookmarks -> renderBookmarks(false)
               ActiveScreen.History -> renderHistory(false)
               ActiveScreen.Downloads -> renderDownloads(false)
+              ActiveScreen.Files -> {
+                BackHandler { viewModel.setActiveScreen(ActiveScreen.Browser) }
+                Column(
+                  modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+                ) {
+                  Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    IconButton(onClick = { viewModel.setActiveScreen(ActiveScreen.Browser) }) {
+                      Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al navegador")
+                    }
+                    Text(
+                      text = "Gestor de archivos",
+                      style = MaterialTheme.typography.titleMedium,
+                    )
+                  }
+                  HorizontalDivider()
+                  DexFilesView(
+                    downloads = downloads,
+                    onOpenDownloadsTab = { viewModel.setActiveScreen(ActiveScreen.Downloads) },
+                    modifier = Modifier.weight(1f),
+                  )
+                }
+              }
+              ActiveScreen.Store -> {
+                BackHandler { viewModel.setActiveScreen(ActiveScreen.Browser) }
+                Column(
+                  modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+                ) {
+                  Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    IconButton(onClick = { viewModel.setActiveScreen(ActiveScreen.Browser) }) {
+                      Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al navegador")
+                    }
+                    Text(
+                      text = "Dex Store",
+                      style = MaterialTheme.typography.titleMedium,
+                    )
+                  }
+                  HorizontalDivider()
+                  DexStoreView(
+                    installedWebApps = installedWebApps,
+                    pinnedTaskbarAppIds = pinnedTaskbarAppIds,
+                    webAppIcons = webAppIcons,
+                    pinnedDesktopAppIds = pinnedDesktopAppIds,
+                    onInstallItem = { item, openNow, pinBar ->
+                      pulseHaptic()
+                      viewModel.installDexStoreItem(item, openNow, pinBar)
+                      if (openNow) viewModel.setActiveScreen(ActiveScreen.Browser)
+                    },
+                    onTogglePinTaskbar = {
+                      pulseHaptic()
+                      viewModel.togglePinAppToTaskbar(it)
+                    },
+                    onTogglePinDesktop = {
+                      pulseHaptic()
+                      viewModel.togglePinAppToDesktop(it)
+                    },
+                    onUninstallWebApp = {
+                      pulseHaptic()
+                      viewModel.removeInstalledWebApp(it)
+                    },
+                    onFetchLogo = { viewModel.fetchStoreLogo(it) },
+                    onNotify = { viewModel.notifyMessage(it) },
+                    installedExtensions = extensions,
+                    extensionIcons = extensionIcons,
+                    onInstallExtensionFromUrl = { viewModel.installExtensionFromUrl(it) },
+                    onImportLocalXpi = {
+                      xpiPickerLauncher.launch(arrayOf("application/x-xpinstall", "application/octet-stream", "*/*"))
+                    },
+                    onToggleExtensionEnabled = { ext, enabled -> viewModel.toggleExtensionEnabled(ext, enabled) },
+                    onToggleExtensionPrivate = { ext, allowed -> viewModel.toggleExtensionPrivate(ext, allowed) },
+                    onOpenExtensionPopup = { viewModel.openExtensionPopup(it) },
+                    onOpenExtensionAsPage = { viewModel.openExtensionAsPage(it) },
+                    onOpenExtensionOptions = { viewModel.openExtensionOptions(it) },
+                    onUninstallExtension = { viewModel.uninstallExtension(it) },
+                    onOpenAmoPage = { url -> viewModel.createNewTab(url = url, focus = true) },
+                    modifier = Modifier.weight(1f),
+                  )
+                }
+              }
               ActiveScreen.Extensions -> renderExtensions(false)
               ActiveScreen.Settings -> renderSettings(false)
             }
@@ -927,6 +1030,8 @@ private fun KomaAppRoot(
           onOpenBookmarks = { viewModel.setActiveScreen(ActiveScreen.Bookmarks) },
           onOpenHistory = { viewModel.setActiveScreen(ActiveScreen.History) },
           onOpenDownloads = { viewModel.setActiveScreen(ActiveScreen.Downloads) },
+          onOpenFiles = { viewModel.setActiveScreen(ActiveScreen.Files) },
+          onOpenStore = { viewModel.setActiveScreen(ActiveScreen.Store) },
           onOpenFindInPage = { viewModel.openFindInPage() },
           onOpenInspector = { viewModel.openInspector() },
           onZoomOut = { viewModel.adjustPageZoom(-10) },

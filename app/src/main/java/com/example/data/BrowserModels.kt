@@ -111,6 +111,26 @@ enum class TranslateLanguageOption(val code: String, val label: String) {
   ITALIAN("it", "Italiano"),
 }
 
+enum class AppIconStyle(
+  val id: String,
+  val label: String,
+  val subtitle: String,
+  val aliasClassName: String,
+) {
+  ORBIT(
+    id = "orbit",
+    label = "Monitor Dex",
+    subtitle = "Monitor blanco sobre degradado violeta",
+    aliasClassName = "com.example.LauncherOrbit",
+  ),
+  COMPASS(
+    id = "compass",
+    label = "Planeta Orbital",
+    subtitle = "Globo con anillo orbital lavanda",
+    aliasClassName = "com.example.LauncherCompass",
+  ),
+}
+
 data class CustomMaterialYouPalette(
   val id: String,
   val name: String,
@@ -272,6 +292,8 @@ sealed interface ActiveScreen {
   data object Bookmarks : ActiveScreen
   data object History : ActiveScreen
   data object Downloads : ActiveScreen
+  data object Files : ActiveScreen
+  data object Store : ActiveScreen
   data object Settings : ActiveScreen
 }
 

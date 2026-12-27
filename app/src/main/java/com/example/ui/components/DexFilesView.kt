@@ -1,6 +1,8 @@
 package com.example.ui.components
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -15,9 +17,11 @@ import android.webkit.MimeTypeMap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +34,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,13 +42,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentPaste
@@ -54,14 +64,21 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.NoteAdd
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -69,8 +86,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -83,7 +100,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -97,19 +113,29 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.DownloadEntity
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -132,8 +158,8 @@ private enum class FileSortMode(val label: String) {
 
 private enum class FileClipboardMode { COPY, MOVE }
 
-private data class FileClipboardItem(
-  val source: File,
+private data class FileClipboardBatch(
+  val sources: List<File>,
   val mode: FileClipboardMode,
 )
 
@@ -192,6 +218,17 @@ private fun isImageFileName(name: String): Boolean {
   return ext in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp")
 }
 
+private fun isTextPreviewable(name: String): Boolean {
+  val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+  return ext in setOf(
+    "txt", "md", "json", "xml", "csv", "log", "html", "htm", "css", "js", "ts",
+    "kt", "java", "py", "yml", "yaml", "ini", "conf", "sh", "gradle", "properties",
+  )
+}
+
+private fun isZipFileName(name: String): Boolean =
+  name.substringAfterLast('.', "").lowercase(Locale.ROOT) == "zip"
+
 private fun mimeForFile(file: File): String {
   val ext = file.extension.lowercase(Locale.ROOT)
   return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
@@ -204,12 +241,13 @@ private fun iconForFileName(name: String, isDir: Boolean): ImageVector {
     "jpg", "jpeg", "png", "webp", "gif", "bmp", "svg" -> Icons.Filled.Image
     "mp4", "mkv", "webm", "avi", "mov" -> Icons.Filled.VideoFile
     "mp3", "wav", "ogg", "m4a", "flac" -> Icons.Filled.AudioFile
+    "zip", "rar", "7z", "tar", "gz" -> Icons.Filled.FolderZip
     "pdf", "txt", "md", "doc", "docx", "json", "xml", "csv", "log" -> Icons.Filled.Description
     else -> Icons.AutoMirrored.Filled.InsertDriveFile
   }
 }
 
-private fun loadLocalImageThumb(file: File, maxDim: Int = 180): Bitmap? = runCatching {
+private fun loadLocalImageThumb(file: File, maxDim: Int = 200): Bitmap? = runCatching {
   val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
   BitmapFactory.decodeFile(file.absolutePath, bounds)
   if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
@@ -221,26 +259,45 @@ private fun loadLocalImageThumb(file: File, maxDim: Int = 180): Bitmap? = runCat
   BitmapFactory.decodeFile(file.absolutePath, opts)
 }.getOrNull()
 
-private fun openLocalFile(context: Context, file: File) {
-  runCatching {
+private fun openLocalFileExternal(context: Context, file: File): Boolean {
+  return runCatching {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     val intent = Intent(Intent.ACTION_VIEW).apply {
       setDataAndType(uri, mimeForFile(file))
       addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(intent)
-  }
+    context.startActivity(Intent.createChooser(intent, "Abrir ${file.name}"))
+    true
+  }.getOrDefault(false)
 }
 
-private fun shareLocalFile(context: Context, file: File) {
+private fun shareLocalFiles(context: Context, files: List<File>) {
+  val targetFiles = files.filter { !it.isDirectory && it.exists() }
+  if (targetFiles.isEmpty()) return
   runCatching {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    val intent = Intent(Intent.ACTION_SEND).apply {
-      type = mimeForFile(file)
-      putExtra(Intent.EXTRA_STREAM, uri)
-      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    val uris = ArrayList(
+      targetFiles.map { f ->
+        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)
+      },
+    )
+    val intent = if (uris.size == 1) {
+      Intent(Intent.ACTION_SEND).apply {
+        type = mimeForFile(targetFiles.first())
+        putExtra(Intent.EXTRA_STREAM, uris.first())
+      }
+    } else {
+      Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "*/*"
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+      }
     }
-    context.startActivity(Intent.createChooser(intent, "Compartir ${file.name}"))
+    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(
+      Intent.createChooser(
+        intent,
+        if (targetFiles.size == 1) "Compartir ${targetFiles.first().name}" else "Compartir ${targetFiles.size} archivos",
+      ),
+    )
   }
 }
 
@@ -256,6 +313,59 @@ private fun uniqueTargetFile(parentDir: File, desiredName: String): File {
     if (!next.exists()) return next
     idx++
   }
+}
+
+private fun compressFilesToZip(sources: List<File>, outputZip: File): Boolean {
+  return runCatching {
+    val outCanonical = outputZip.canonicalPath
+    ZipOutputStream(BufferedOutputStream(FileOutputStream(outputZip))).use { zos ->
+      fun addFile(file: File, baseName: String) {
+        if (file.canonicalPath == outCanonical) return
+        if (file.isDirectory) {
+          val entryName = if (baseName.endsWith("/")) baseName else "$baseName/"
+          zos.putNextEntry(ZipEntry(entryName))
+          zos.closeEntry()
+          file.listFiles()?.forEach { child ->
+            addFile(child, "$entryName${child.name}")
+          }
+        } else {
+          zos.putNextEntry(ZipEntry(baseName))
+          BufferedInputStream(FileInputStream(file)).use { bis ->
+            bis.copyTo(zos)
+          }
+          zos.closeEntry()
+        }
+      }
+      sources.forEach { src -> addFile(src, src.name) }
+    }
+    true
+  }.getOrDefault(false)
+}
+
+private fun extractZipSafely(zipFile: File, targetDir: File): Int {
+  val destRoot = targetDir.canonicalFile
+  if (!destRoot.exists()) destRoot.mkdirs()
+  var count = 0
+  ZipInputStream(BufferedInputStream(FileInputStream(zipFile))).use { zis ->
+    while (true) {
+      val entry = zis.nextEntry ?: break
+      val outFile = File(destRoot, entry.name).canonicalFile
+      if (!outFile.path.startsWith(destRoot.path + File.separator) && outFile != destRoot) {
+        throw SecurityException("Entrada ZIP fuera del directorio destino")
+      }
+      if (entry.isDirectory) {
+        outFile.mkdirs()
+      } else {
+        outFile.parentFile?.mkdirs()
+        BufferedOutputStream(FileOutputStream(outFile)).use { bos ->
+          zis.copyTo(bos)
+        }
+        count++
+      }
+      zis.closeEntry()
+    }
+  }
+  return count
 }
 
 private fun sectionDirFor(section: DexFilesSection): File? = when (section) {
@@ -290,19 +400,31 @@ fun DexFilesView(
   var searchQuery by remember { mutableStateOf("") }
   var sortMode by remember { mutableStateOf(FileSortMode.NAME) }
   var showSortMenu by remember { mutableStateOf(false) }
+  var showCreateMenu by remember { mutableStateOf(false) }
   var showHidden by remember { mutableStateOf(false) }
   var isGridView by remember { mutableStateOf(false) }
   var refreshTick by remember { mutableStateOf(0) }
   var statusMessage by remember { mutableStateOf<String?>(null) }
 
-  // File operation dialogs & clipboard
-  var clipboard by remember { mutableStateOf<FileClipboardItem?>(null) }
+  // Multi-selection state
+  var selectionMode by remember { mutableStateOf(false) }
+  var selectedPaths by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+  // File operation dialogs, previewers & clipboard
+  var clipboard by remember { mutableStateOf<FileClipboardBatch?>(null) }
   var showNewFolderDialog by remember { mutableStateOf(false) }
   var newFolderName by remember { mutableStateOf("") }
+  var showNewFileDialog by remember { mutableStateOf(false) }
+  var newFileName by remember { mutableStateOf("nota.txt") }
+  var newFileContent by remember { mutableStateOf("") }
+  var showZipNameDialog by remember { mutableStateOf<List<File>?>(null) }
+  var zipOutputName by remember { mutableStateOf("") }
   var renamingEntry by remember { mutableStateOf<LocalFileEntry?>(null) }
   var renameInput by remember { mutableStateOf("") }
-  var deletingEntry by remember { mutableStateOf<LocalFileEntry?>(null) }
+  var deletingFiles by remember { mutableStateOf<List<File>>(emptyList()) }
   var infoEntry by remember { mutableStateOf<LocalFileEntry?>(null) }
+  var previewTextFile by remember { mutableStateOf<File?>(null) }
+  var previewImageFile by remember { mutableStateOf<File?>(null) }
 
   val storageStats = remember(permissionGranted, refreshTick) {
     runCatching {
@@ -368,6 +490,16 @@ fun DexFilesView(
     }
   }
 
+  fun clearSelection() {
+    selectionMode = false
+    selectedPaths = emptySet()
+  }
+
+  fun navigateToDir(dir: File) {
+    clearSelection()
+    currentDirState.value = dir
+  }
+
   val entries by produceState<List<LocalFileEntry>>(
     initialValue = emptyList(),
     permissionGranted,
@@ -407,7 +539,10 @@ fun DexFilesView(
     }
   }
 
-  // Breadcrumb segments relative to storage root
+  val selectedFiles = remember(entries, selectedPaths) {
+    entries.filter { it.file.absolutePath in selectedPaths }.map { it.file }
+  }
+
   val breadcrumbSegments = remember(currentDir) {
     val rootPath = rootStorageDir.absolutePath
     val rel = currentDir.absolutePath.removePrefix(rootPath).trim('/')
@@ -423,25 +558,44 @@ fun DexFilesView(
     }
   }
 
+  fun openEntry(entry: LocalFileEntry) {
+    if (entry.isDirectory) {
+      navigateToDir(entry.file)
+    } else if (isImageFileName(entry.name)) {
+      previewImageFile = entry.file
+    } else if (isTextPreviewable(entry.name) && entry.sizeBytes <= 2_000_000L) {
+      previewTextFile = entry.file
+    } else {
+      val opened = openLocalFileExternal(context, entry.file)
+      if (!opened) statusMessage = "No hay ninguna app instalada para abrir «${entry.name}»"
+    }
+  }
+
+  fun toggleSelection(entry: LocalFileEntry) {
+    val path = entry.file.absolutePath
+    selectedPaths = if (path in selectedPaths) selectedPaths - path else selectedPaths + path
+    if (selectedPaths.isEmpty()) selectionMode = false
+  }
+
   Column(
     modifier = modifier
       .fillMaxSize()
       .background(MaterialTheme.colorScheme.surface)
-      .padding(horizontal = 14.dp, vertical = 12.dp),
+      .padding(horizontal = 14.dp, vertical = 10.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     // Top Header
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
       if (permissionGranted && selectedSection != DexFilesSection.APP_DOWNLOADS && currentDir.absolutePath != rootStorageDir.absolutePath) {
         IconButton(
           onClick = {
             val parent = currentDir.parentFile
             if (parent != null && parent.absolutePath.startsWith(rootStorageDir.absolutePath)) {
-              currentDirState.value = parent
+              navigateToDir(parent)
             }
           },
         ) {
@@ -450,29 +604,62 @@ fun DexFilesView(
       }
       Column(modifier = Modifier.weight(1f)) {
         Text(
-          text = "Archivos",
+          text = if (selectionMode) "${selectedPaths.size} seleccionados" else "Archivos",
           style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
         )
         Text(
           text = if (permissionGranted) {
             if (selectedSection == DexFilesSection.APP_DOWNLOADS) "${downloads.size} descargas de Dex"
-            else "${entries.size} elementos"
+            else "${entries.size} elementos · ${currentDir.name.ifBlank { "Interno" }}"
           } else {
             "Permiso pendiente para almacenamiento completo"
           },
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
       if (permissionGranted && selectedSection != DexFilesSection.APP_DOWNLOADS) {
         IconButton(
           onClick = {
-            newFolderName = ""
-            showNewFolderDialog = true
+            if (selectionMode) clearSelection() else selectionMode = true
           },
-          modifier = Modifier.testTag("files_new_folder_button"),
         ) {
-          Icon(Icons.Filled.CreateNewFolder, contentDescription = "Nueva carpeta")
+          Icon(
+            imageVector = if (selectionMode) Icons.Filled.Close else Icons.Filled.Checklist,
+            contentDescription = if (selectionMode) "Salir de selección" else "Selección múltiple",
+            tint = if (selectionMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Box {
+          IconButton(
+            onClick = { showCreateMenu = true },
+            modifier = Modifier.testTag("files_new_folder_button"),
+          ) {
+            Icon(Icons.Filled.Add, contentDescription = "Crear nuevo")
+          }
+          DropdownMenu(expanded = showCreateMenu, onDismissRequest = { showCreateMenu = false }) {
+            DropdownMenuItem(
+              text = { Text("Nueva carpeta") },
+              leadingIcon = { Icon(Icons.Filled.CreateNewFolder, contentDescription = null) },
+              onClick = {
+                showCreateMenu = false
+                newFolderName = ""
+                showNewFolderDialog = true
+              },
+            )
+            DropdownMenuItem(
+              text = { Text("Nuevo archivo de texto") },
+              leadingIcon = { Icon(Icons.Filled.NoteAdd, contentDescription = null) },
+              onClick = {
+                showCreateMenu = false
+                newFileName = "nota.txt"
+                newFileContent = ""
+                showNewFileDialog = true
+              },
+            )
+          }
         }
         IconButton(onClick = { isGridView = !isGridView }) {
           Icon(
@@ -491,10 +678,7 @@ fun DexFilesView(
           IconButton(onClick = { showSortMenu = true }) {
             Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Ordenar")
           }
-          DropdownMenu(
-            expanded = showSortMenu,
-            onDismissRequest = { showSortMenu = false },
-          ) {
+          DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
             FileSortMode.entries.forEach { mode ->
               DropdownMenuItem(
                 text = { Text(mode.label, fontWeight = if (sortMode == mode) FontWeight.Bold else FontWeight.Normal) },
@@ -506,16 +690,98 @@ fun DexFilesView(
             }
           }
         }
-      }
-      TextButton(onClick = { openFileLauncher.launch(arrayOf("*/*")) }) {
-        Text("Abrir")
+        IconButton(onClick = { refreshTick++ }) {
+          Icon(Icons.Filled.Refresh, contentDescription = "Actualizar")
+        }
       }
       if (!permissionGranted) {
+        TextButton(onClick = { openFileLauncher.launch(arrayOf("*/*")) }) {
+          Text("Abrir")
+        }
         Button(
           onClick = { requestAllFilesAccess() },
           modifier = Modifier.testTag("files_request_all_access_button"),
         ) {
           Text("Permitir")
+        }
+      }
+    }
+
+    // Multi-selection action bar
+    if (selectionMode && selectedSection != DexFilesSection.APP_DOWNLOADS) {
+      Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          TextButton(
+            onClick = {
+              selectedPaths = if (selectedPaths.size == entries.size) emptySet()
+              else entries.map { it.file.absolutePath }.toSet()
+            },
+          ) {
+            Icon(Icons.Filled.SelectAll, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(if (selectedPaths.size == entries.size && entries.isNotEmpty()) "Ninguno" else "Todos")
+          }
+          if (selectedFiles.isNotEmpty()) {
+            TextButton(
+              onClick = {
+                clipboard = FileClipboardBatch(selectedFiles, FileClipboardMode.COPY)
+                clearSelection()
+              },
+            ) {
+              Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(4.dp))
+              Text("Copiar")
+            }
+            TextButton(
+              onClick = {
+                clipboard = FileClipboardBatch(selectedFiles, FileClipboardMode.MOVE)
+                clearSelection()
+              },
+            ) {
+              Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(4.dp))
+              Text("Mover")
+            }
+            TextButton(
+              onClick = {
+                zipOutputName = if (selectedFiles.size == 1) "${selectedFiles.first().nameWithoutExtension}.zip"
+                else "archivo_${System.currentTimeMillis() / 1000}.zip"
+                showZipNameDialog = selectedFiles
+              },
+            ) {
+              Icon(Icons.Filled.Archive, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(4.dp))
+              Text("ZIP")
+            }
+            if (selectedFiles.any { !it.isDirectory }) {
+              TextButton(
+                onClick = {
+                  shareLocalFiles(context, selectedFiles)
+                  clearSelection()
+                },
+              ) {
+                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Compartir")
+              }
+            }
+            TextButton(onClick = { deletingFiles = selectedFiles }) {
+              Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+              Spacer(Modifier.width(4.dp))
+              Text("Eliminar", color = MaterialTheme.colorScheme.error)
+            }
+          }
         }
       }
     }
@@ -567,6 +833,7 @@ fun DexFilesView(
           selected = selectedSection == sec,
           onClick = {
             if (sec == DexFilesSection.APP_DOWNLOADS) {
+              clearSelection()
               selectedSection = sec
             } else if (!permissionGranted) {
               requestAllFilesAccess()
@@ -574,7 +841,7 @@ fun DexFilesView(
               selectedSection = sec
               sectionDirFor(sec)?.let { dir ->
                 if (!dir.exists()) dir.mkdirs()
-                currentDirState.value = dir
+                navigateToDir(dir)
               }
             }
           },
@@ -602,7 +869,7 @@ fun DexFilesView(
             color = if (isLast) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
               .clip(RoundedCornerShape(8.dp))
-              .clickable { currentDirState.value = dir }
+              .clickable { navigateToDir(dir) }
               .padding(horizontal = 6.dp, vertical = 4.dp),
           )
           if (!isLast) {
@@ -648,7 +915,7 @@ fun DexFilesView(
       }
     }
 
-    // Clipboard bar for Copy / Move
+    // Clipboard bar for Copy / Move (single or batch)
     clipboard?.let { clip ->
       Surface(
         shape = RoundedCornerShape(14.dp),
@@ -666,8 +933,9 @@ fun DexFilesView(
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(18.dp),
           )
+          val label = if (clip.sources.size == 1) clip.sources.first().name else "${clip.sources.size} elementos"
           Text(
-            text = "${if (clip.mode == FileClipboardMode.COPY) "Copiar" else "Mover"}: ${clip.source.name}",
+            text = "${if (clip.mode == FileClipboardMode.COPY) "Copiar" else "Mover"}: $label",
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -680,23 +948,28 @@ fun DexFilesView(
               val targetDir = currentDir
               clipboard = null
               scope.launch {
-                val ok = withContext(Dispatchers.IO) {
-                  runCatching {
-                    val dest = uniqueTargetFile(targetDir, clip.source.name)
-                    if (clip.mode == FileClipboardMode.COPY) {
-                      if (clip.source.isDirectory) clip.source.copyRecursively(dest, overwrite = false)
-                      else clip.source.copyTo(dest, overwrite = false)
-                    } else {
-                      if (!clip.source.renameTo(dest)) {
-                        if (clip.source.isDirectory) clip.source.copyRecursively(dest, overwrite = false)
-                        else clip.source.copyTo(dest, overwrite = false)
-                        clip.source.deleteRecursively()
+                val okCount = withContext(Dispatchers.IO) {
+                  var ok = 0
+                  clip.sources.forEach { src ->
+                    val success = runCatching {
+                      val dest = uniqueTargetFile(targetDir, src.name)
+                      if (clip.mode == FileClipboardMode.COPY) {
+                        if (src.isDirectory) src.copyRecursively(dest, overwrite = false)
+                        else src.copyTo(dest, overwrite = false)
+                      } else {
+                        if (!src.renameTo(dest)) {
+                          if (src.isDirectory) src.copyRecursively(dest, overwrite = false)
+                          else src.copyTo(dest, overwrite = false)
+                          src.deleteRecursively()
+                        }
                       }
-                    }
-                    true
-                  }.getOrDefault(false)
+                      true
+                    }.getOrDefault(false)
+                    if (success) ok++
+                  }
+                  ok
                 }
-                statusMessage = if (ok) "Operación completada en ${targetDir.name}" else "No se pudo completar la operación"
+                statusMessage = if (okCount > 0) "$okCount elemento(s) pegado(s) en ${targetDir.name}" else "No se pudo completar la operación"
                 refreshTick++
               }
             },
@@ -732,7 +1005,7 @@ fun DexFilesView(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                   Text("Acceso a todos los archivos", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                   Text(
-                    "Activa el permiso para navegar todo el almacenamiento, crear carpetas, mover, renombrar, copiar y compartir archivos.",
+                    "Activa el permiso para navegar todo el almacenamiento, crear carpetas o notas, mover, copiar, comprimir/extraer ZIP y compartir.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -804,17 +1077,43 @@ fun DexFilesView(
           items(rows, key = { r -> r.joinToString("|") { it.file.absolutePath } }) { rowItems ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               rowItems.forEach { entry ->
+                val isSelected = entry.file.absolutePath in selectedPaths
                 DexFileGridCard(
                   entry = entry,
-                  onOpen = {
-                    if (entry.isDirectory) currentDirState.value = entry.file
-                    else openLocalFile(context, entry.file)
+                  selectionMode = selectionMode,
+                  isSelected = isSelected,
+                  onClick = {
+                    if (selectionMode) toggleSelection(entry) else openEntry(entry)
                   },
-                  onShare = { shareLocalFile(context, entry.file) },
-                  onCopy = { clipboard = FileClipboardItem(entry.file, FileClipboardMode.COPY) },
-                  onMove = { clipboard = FileClipboardItem(entry.file, FileClipboardMode.MOVE) },
+                  onLongClick = {
+                    selectionMode = true
+                    selectedPaths = selectedPaths + entry.file.absolutePath
+                  },
+                  onOpenExternal = {
+                    if (!entry.isDirectory && !openLocalFileExternal(context, entry.file)) {
+                      statusMessage = "No hay app externa para abrir «${entry.name}»"
+                    }
+                  },
+                  onShare = { shareLocalFiles(context, listOf(entry.file)) },
+                  onCopy = { clipboard = FileClipboardBatch(listOf(entry.file), FileClipboardMode.COPY) },
+                  onMove = { clipboard = FileClipboardBatch(listOf(entry.file), FileClipboardMode.MOVE) },
+                  onCompress = {
+                    zipOutputName = "${entry.file.nameWithoutExtension}.zip"
+                    showZipNameDialog = listOf(entry.file)
+                  },
+                  onExtract = {
+                    scope.launch {
+                      val outFolder = uniqueTargetFile(currentDir, entry.file.nameWithoutExtension)
+                      val extracted = withContext(Dispatchers.IO) {
+                        runCatching { extractZipSafely(entry.file, outFolder) }.getOrDefault(-1)
+                      }
+                      statusMessage = if (extracted >= 0) "Extraídos $extracted archivos en «${outFolder.name}»"
+                      else "No se pudo extraer el ZIP"
+                      refreshTick++
+                    }
+                  },
                   onRename = { renamingEntry = entry; renameInput = entry.name },
-                  onDelete = { deletingEntry = entry },
+                  onDelete = { deletingFiles = listOf(entry.file) },
                   onDetails = { infoEntry = entry },
                   modifier = Modifier.weight(1f),
                 )
@@ -824,17 +1123,43 @@ fun DexFilesView(
           }
         } else {
           items(entries, key = { it.file.absolutePath }) { entry ->
+            val isSelected = entry.file.absolutePath in selectedPaths
             DexFileListRow(
               entry = entry,
-              onOpen = {
-                if (entry.isDirectory) currentDirState.value = entry.file
-                else openLocalFile(context, entry.file)
+              selectionMode = selectionMode,
+              isSelected = isSelected,
+              onClick = {
+                if (selectionMode) toggleSelection(entry) else openEntry(entry)
               },
-              onShare = { shareLocalFile(context, entry.file) },
-              onCopy = { clipboard = FileClipboardItem(entry.file, FileClipboardMode.COPY) },
-              onMove = { clipboard = FileClipboardItem(entry.file, FileClipboardMode.MOVE) },
+              onLongClick = {
+                selectionMode = true
+                selectedPaths = selectedPaths + entry.file.absolutePath
+              },
+              onOpenExternal = {
+                if (!entry.isDirectory && !openLocalFileExternal(context, entry.file)) {
+                  statusMessage = "No hay app externa para abrir «${entry.name}»"
+                }
+              },
+              onShare = { shareLocalFiles(context, listOf(entry.file)) },
+              onCopy = { clipboard = FileClipboardBatch(listOf(entry.file), FileClipboardMode.COPY) },
+              onMove = { clipboard = FileClipboardBatch(listOf(entry.file), FileClipboardMode.MOVE) },
+              onCompress = {
+                zipOutputName = "${entry.file.nameWithoutExtension}.zip"
+                showZipNameDialog = listOf(entry.file)
+              },
+              onExtract = {
+                scope.launch {
+                  val outFolder = uniqueTargetFile(currentDir, entry.file.nameWithoutExtension)
+                  val extracted = withContext(Dispatchers.IO) {
+                    runCatching { extractZipSafely(entry.file, outFolder) }.getOrDefault(-1)
+                  }
+                  statusMessage = if (extracted >= 0) "Extraídos $extracted archivos en «${outFolder.name}»"
+                  else "No se pudo extraer el ZIP"
+                  refreshTick++
+                }
+              },
               onRename = { renamingEntry = entry; renameInput = entry.name },
-              onDelete = { deletingEntry = entry },
+              onDelete = { deletingFiles = listOf(entry.file) },
               onDetails = { infoEntry = entry },
             )
           }
@@ -849,7 +1174,7 @@ fun DexFilesView(
       onDismissRequest = { showPermissionDialog = false },
       icon = { Icon(Icons.Filled.SdStorage, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
       title = { Text("Acceso a todos los archivos") },
-      text = { Text("Concede el permiso de acceso a todos los archivos para explorar, crear carpetas, mover, renombrar y abrir documentos desde Archivos.") },
+      text = { Text("Concede el permiso de acceso a todos los archivos para explorar, crear carpetas o notas, mover, renombrar, comprimir/extraer ZIP y abrir documentos.") },
       confirmButton = {
         Button(onClick = { showPermissionDialog = false; requestAllFilesAccess() }) {
           Text("Conceder permiso")
@@ -895,6 +1220,93 @@ fun DexFilesView(
     )
   }
 
+  // New text file dialog
+  if (showNewFileDialog) {
+    AlertDialog(
+      onDismissRequest = { showNewFileDialog = false },
+      title = { Text("Nuevo archivo de texto") },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          OutlinedTextField(
+            value = newFileName,
+            onValueChange = { newFileName = it },
+            label = { Text("Nombre (ej. notas.txt)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+          )
+          OutlinedTextField(
+            value = newFileContent,
+            onValueChange = { newFileContent = it },
+            label = { Text("Contenido") },
+            minLines = 3,
+            maxLines = 6,
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
+      },
+      confirmButton = {
+        Button(
+          enabled = newFileName.trim().isNotBlank(),
+          onClick = {
+            val clean = newFileName.trim().replace('/', '_')
+            val target = uniqueTargetFile(currentDir, clean)
+            val ok = runCatching {
+              target.writeText(newFileContent, Charsets.UTF_8)
+              true
+            }.getOrDefault(false)
+            showNewFileDialog = false
+            statusMessage = if (ok) "Archivo «${target.name}» guardado" else "No se pudo guardar el archivo"
+            refreshTick++
+          },
+        ) {
+          Text("Guardar")
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showNewFileDialog = false }) { Text("Cancelar") }
+      },
+    )
+  }
+
+  // ZIP compress dialog
+  showZipNameDialog?.let { targets ->
+    AlertDialog(
+      onDismissRequest = { showZipNameDialog = null },
+      title = { Text("Comprimir en ZIP") },
+      text = {
+        OutlinedTextField(
+          value = zipOutputName,
+          onValueChange = { zipOutputName = it },
+          label = { Text("Nombre del archivo .zip") },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+      },
+      confirmButton = {
+        Button(
+          enabled = zipOutputName.trim().isNotBlank(),
+          onClick = {
+            val rawName = zipOutputName.trim().replace('/', '_')
+            val finalName = if (rawName.endsWith(".zip", ignoreCase = true)) rawName else "$rawName.zip"
+            val destZip = uniqueTargetFile(currentDir, finalName)
+            showZipNameDialog = null
+            clearSelection()
+            scope.launch {
+              val ok = withContext(Dispatchers.IO) { compressFilesToZip(targets, destZip) }
+              statusMessage = if (ok) "Comprimido en «${destZip.name}»" else "No se pudo comprimir"
+              refreshTick++
+            }
+          },
+        ) {
+          Text("Comprimir")
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showZipNameDialog = null }) { Text("Cancelar") }
+      },
+    )
+  }
+
   // Rename dialog
   renamingEntry?.let { entry ->
     AlertDialog(
@@ -930,31 +1342,35 @@ fun DexFilesView(
     )
   }
 
-  // Delete confirmation
-  deletingEntry?.let { entry ->
+  // Delete confirmation (single or multiple)
+  if (deletingFiles.isNotEmpty()) {
+    val label = if (deletingFiles.size == 1) "«${deletingFiles.first().name}»" else "${deletingFiles.size} elementos"
     AlertDialog(
-      onDismissRequest = { deletingEntry = null },
-      title = { Text("Eliminar «${entry.name}»") },
+      onDismissRequest = { deletingFiles = emptyList() },
+      title = { Text("Eliminar $label") },
       text = {
-        Text(
-          if (entry.isDirectory) "Se eliminará esta carpeta y todo su contenido de forma permanente."
-          else "Se eliminará este archivo de forma permanente.",
-        )
+        Text("Se eliminarán de forma permanente los elementos seleccionados y su contenido.")
       },
       confirmButton = {
         Button(
           onClick = {
-            val ok = runCatching { entry.file.deleteRecursively() }.getOrDefault(false)
-            deletingEntry = null
-            statusMessage = if (ok) "Eliminado «${entry.name}»" else "No se pudo eliminar"
-            refreshTick++
+            val toDelete = deletingFiles
+            deletingFiles = emptyList()
+            clearSelection()
+            scope.launch {
+              val deletedCount = withContext(Dispatchers.IO) {
+                toDelete.count { runCatching { it.deleteRecursively() }.getOrDefault(false) }
+              }
+              statusMessage = "Eliminados $deletedCount elemento(s)"
+              refreshTick++
+            }
           },
         ) {
           Text("Eliminar")
         }
       },
       dismissButton = {
-        TextButton(onClick = { deletingEntry = null }) { Text("Cancelar") }
+        TextButton(onClick = { deletingFiles = emptyList() }) { Text("Cancelar") }
       },
     )
   }
@@ -980,6 +1396,131 @@ fun DexFilesView(
         Button(onClick = { infoEntry = null }) { Text("Cerrar") }
       },
     )
+  }
+
+  // In-app Text / Code preview dialog
+  previewTextFile?.let { file ->
+    val textContent by produceState<String?>(initialValue = null, file.absolutePath) {
+      value = withContext(Dispatchers.IO) {
+        runCatching { file.readText(Charsets.UTF_8) }.getOrNull()
+      }
+    }
+    Dialog(
+      onDismissRequest = { previewTextFile = null },
+      properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+      Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier
+          .fillMaxWidth(0.94f)
+          .heightIn(min = 320.dp, max = 620.dp),
+      ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+              Text(file.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+              Text(
+                text = formatFileSize(file.length()),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            IconButton(
+              onClick = {
+                textContent?.let { content ->
+                  val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                  cm.setPrimaryClip(ClipData.newPlainText(file.name, content))
+                  statusMessage = "Texto copiado al portapapeles"
+                }
+              },
+            ) {
+              Icon(Icons.Filled.ContentCopy, contentDescription = "Copiar contenido")
+            }
+            IconButton(onClick = { openLocalFileExternal(context, file) }) {
+              Icon(Icons.Filled.OpenInNew, contentDescription = "Abrir con otra app")
+            }
+            IconButton(onClick = { previewTextFile = null }) {
+              Icon(Icons.Filled.Close, contentDescription = "Cerrar visor")
+            }
+          }
+          HorizontalDivider()
+          Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier
+              .weight(1f)
+              .fillMaxWidth(),
+          ) {
+            Text(
+              text = textContent ?: "Cargando…",
+              style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+              modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(12.dp),
+            )
+          }
+        }
+      }
+    }
+  }
+
+  // In-app Image preview dialog
+  previewImageFile?.let { file ->
+    val bmp by produceState<Bitmap?>(initialValue = null, file.absolutePath) {
+      value = withContext(Dispatchers.IO) { loadLocalImageThumb(file, maxDim = 1280) }
+    }
+    Dialog(
+      onDismissRequest = { previewImageFile = null },
+      properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+      Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier
+          .fillMaxWidth(0.94f)
+          .heightIn(min = 320.dp, max = 640.dp),
+      ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+              Text(file.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+              Text(formatFileSize(file.length()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { shareLocalFiles(context, listOf(file)) }) {
+              Icon(Icons.Filled.Share, contentDescription = "Compartir imagen")
+            }
+            IconButton(onClick = { openLocalFileExternal(context, file) }) {
+              Icon(Icons.Filled.OpenInNew, contentDescription = "Abrir con visor externo")
+            }
+            IconButton(onClick = { previewImageFile = null }) {
+              Icon(Icons.Filled.Close, contentDescription = "Cerrar")
+            }
+          }
+          Box(
+            modifier = Modifier
+              .weight(1f)
+              .fillMaxWidth()
+              .clip(RoundedCornerShape(16.dp))
+              .background(MaterialTheme.colorScheme.surface),
+            contentAlignment = Alignment.Center,
+          ) {
+            val loaded = bmp
+            if (loaded != null) {
+              Image(
+                bitmap = loaded.asImageBitmap(),
+                contentDescription = file.name,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(8.dp),
+              )
+            } else {
+              Text("Cargando imagen…", style = MaterialTheme.typography.bodySmall)
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -1020,21 +1561,29 @@ private fun FileThumbBox(
 @Composable
 private fun FileActionsMenu(
   expanded: Boolean,
-  isDirectory: Boolean,
+  entry: LocalFileEntry,
   onDismiss: () -> Unit,
   onOpen: () -> Unit,
+  onOpenExternal: () -> Unit,
   onShare: () -> Unit,
   onCopy: () -> Unit,
   onMove: () -> Unit,
+  onCompress: () -> Unit,
+  onExtract: () -> Unit,
   onRename: () -> Unit,
   onDetails: () -> Unit,
   onDelete: () -> Unit,
 ) {
   DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
     DropdownMenuItem(text = { Text("Abrir") }, leadingIcon = { Icon(Icons.Filled.FolderOpen, contentDescription = null) }, onClick = { onDismiss(); onOpen() })
-    if (!isDirectory) {
+    if (!entry.isDirectory) {
+      DropdownMenuItem(text = { Text("Abrir con…") }, leadingIcon = { Icon(Icons.Filled.OpenInNew, contentDescription = null) }, onClick = { onDismiss(); onOpenExternal() })
       DropdownMenuItem(text = { Text("Compartir") }, leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) }, onClick = { onDismiss(); onShare() })
     }
+    if (!entry.isDirectory && isZipFileName(entry.name)) {
+      DropdownMenuItem(text = { Text("Extraer aquí") }, leadingIcon = { Icon(Icons.Filled.Unarchive, contentDescription = null) }, onClick = { onDismiss(); onExtract() })
+    }
+    DropdownMenuItem(text = { Text("Comprimir (.zip)") }, leadingIcon = { Icon(Icons.Filled.Archive, contentDescription = null) }, onClick = { onDismiss(); onCompress() })
     DropdownMenuItem(text = { Text("Copiar") }, leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) }, onClick = { onDismiss(); onCopy() })
     DropdownMenuItem(text = { Text("Mover") }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null) }, onClick = { onDismiss(); onMove() })
     DropdownMenuItem(text = { Text("Renombrar") }, leadingIcon = { Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null) }, onClick = { onDismiss(); onRename() })
@@ -1047,13 +1596,20 @@ private fun FileActionsMenu(
   }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DexFileListRow(
   entry: LocalFileEntry,
-  onOpen: () -> Unit,
+  selectionMode: Boolean,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+  onLongClick: () -> Unit,
+  onOpenExternal: () -> Unit,
   onShare: () -> Unit,
   onCopy: () -> Unit,
   onMove: () -> Unit,
+  onCompress: () -> Unit,
+  onExtract: () -> Unit,
   onRename: () -> Unit,
   onDelete: () -> Unit,
   onDetails: () -> Unit,
@@ -1061,11 +1617,11 @@ private fun DexFileListRow(
   var showMenu by remember { mutableStateOf(false) }
   Surface(
     shape = RoundedCornerShape(14.dp),
-    color = MaterialTheme.colorScheme.surfaceContainer,
+    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
     modifier = Modifier
       .fillMaxWidth()
       .clip(RoundedCornerShape(14.dp))
-      .clickable(onClick = onOpen),
+      .combinedClickable(onClick = onClick, onLongClick = onLongClick),
   ) {
     Row(
       modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
@@ -1087,34 +1643,54 @@ private fun DexFileListRow(
           overflow = TextOverflow.Ellipsis,
         )
       }
-      Box {
-        IconButton(onClick = { showMenu = true }) {
-          Icon(Icons.Filled.MoreVert, contentDescription = "Opciones de ${entry.name}")
+      if (selectionMode) {
+        IconButton(onClick = onClick) {
+          Icon(
+            imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+            contentDescription = if (isSelected) "Seleccionado" else "Seleccionar",
+            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
-        FileActionsMenu(
-          expanded = showMenu,
-          isDirectory = entry.isDirectory,
-          onDismiss = { showMenu = false },
-          onOpen = onOpen,
-          onShare = onShare,
-          onCopy = onCopy,
-          onMove = onMove,
-          onRename = onRename,
-          onDetails = onDetails,
-          onDelete = onDelete,
-        )
+      } else {
+        Box {
+          IconButton(onClick = { showMenu = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "Opciones de ${entry.name}")
+          }
+          FileActionsMenu(
+            expanded = showMenu,
+            entry = entry,
+            onDismiss = { showMenu = false },
+            onOpen = onClick,
+            onOpenExternal = onOpenExternal,
+            onShare = onShare,
+            onCopy = onCopy,
+            onMove = onMove,
+            onCompress = onCompress,
+            onExtract = onExtract,
+            onRename = onRename,
+            onDetails = onDetails,
+            onDelete = onDelete,
+          )
+        }
       }
     }
   }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DexFileGridCard(
   entry: LocalFileEntry,
-  onOpen: () -> Unit,
+  selectionMode: Boolean,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+  onLongClick: () -> Unit,
+  onOpenExternal: () -> Unit,
   onShare: () -> Unit,
   onCopy: () -> Unit,
   onMove: () -> Unit,
+  onCompress: () -> Unit,
+  onExtract: () -> Unit,
   onRename: () -> Unit,
   onDelete: () -> Unit,
   onDetails: () -> Unit,
@@ -1123,17 +1699,27 @@ private fun DexFileGridCard(
   var showMenu by remember { mutableStateOf(false) }
   Surface(
     shape = RoundedCornerShape(16.dp),
-    color = MaterialTheme.colorScheme.surfaceContainer,
+    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)),
     modifier = modifier
       .clip(RoundedCornerShape(16.dp))
-      .clickable(onClick = onOpen),
+      .combinedClickable(onClick = onClick, onLongClick = onLongClick),
   ) {
     Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      FileThumbBox(
-        entry = entry,
-        modifier = Modifier.fillMaxWidth().aspectRatio(1.2f),
-      )
+      Box {
+        FileThumbBox(
+          entry = entry,
+          modifier = Modifier.fillMaxWidth().aspectRatio(1.2f),
+        )
+        if (selectionMode) {
+          Icon(
+            imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+            contentDescription = null,
+            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp),
+          )
+        }
+      }
       Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
           Text(entry.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1143,22 +1729,27 @@ private fun DexFileGridCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        Box {
-          IconButton(onClick = { showMenu = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = "Opciones de ${entry.name}", modifier = Modifier.size(18.dp))
+        if (!selectionMode) {
+          Box {
+            IconButton(onClick = { showMenu = true }) {
+              Icon(Icons.Filled.MoreVert, contentDescription = "Opciones de ${entry.name}", modifier = Modifier.size(18.dp))
+            }
+            FileActionsMenu(
+              expanded = showMenu,
+              entry = entry,
+              onDismiss = { showMenu = false },
+              onOpen = onClick,
+              onOpenExternal = onOpenExternal,
+              onShare = onShare,
+              onCopy = onCopy,
+              onMove = onMove,
+              onCompress = onCompress,
+              onExtract = onExtract,
+              onRename = onRename,
+              onDetails = onDetails,
+              onDelete = onDelete,
+            )
           }
-          FileActionsMenu(
-            expanded = showMenu,
-            isDirectory = entry.isDirectory,
-            onDismiss = { showMenu = false },
-            onOpen = onOpen,
-            onShare = onShare,
-            onCopy = onCopy,
-            onMove = onMove,
-            onRename = onRename,
-            onDetails = onDetails,
-            onDelete = onDelete,
-          )
         }
       }
     }

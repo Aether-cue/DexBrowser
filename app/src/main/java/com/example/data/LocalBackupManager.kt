@@ -477,7 +477,7 @@ class LocalBackupManager(private val context: Context) {
       showNewTabFavorites = sObj.optBoolean("showNewTabFavorites", true),
       showNewTabWebApps = sObj.optBoolean("showNewTabWebApps", true),
       showNewTabShortcuts = sObj.optBoolean("showNewTabShortcuts", true),
-      desktopModeEnabled = sObj.optBoolean("desktopModeEnabled", false),
+      desktopModeEnabled = sObj.optBoolean("desktopModeEnabled", true),
       activeSpaceId = sObj.optString("activeSpaceId").ifBlank { KomaSpace.DEFAULT_SPACE_ID },
     )
 

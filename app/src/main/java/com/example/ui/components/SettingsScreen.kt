@@ -894,7 +894,7 @@ fun SettingsScreen(
         }
       }
 
-      val showSecExternalPrivacy = matches(SettingsCategory.PRIVACY, "gpc", "terceros", "play store", "apps externas", "limpiar al salir", "permisos", "reglas", "exclusiones", "escritorio")
+      val showSecExternalPrivacy = matches(SettingsCategory.PRIVACY, "gpc", "terceros", "play store", "apps externas", "aplicaciones externas", "bloquear", "enlaces", "limpiar al salir", "permisos", "reglas", "exclusiones", "escritorio", "dex")
       if (showSecExternalPrivacy) {
         item(key = "sec_external_privacy") {
           ExternalAppsAndRulesSettingsCard(
@@ -912,12 +912,13 @@ fun SettingsScreen(
         }
       }
 
-      val showSecDesktopDownloads = matches(SettingsCategory.DESKTOP, "escritorio", "dex", "fondo", "wallpaper", "archivos", "guia", "guía", "onboarding", "ventanas", "descargas", "wifi", "simultaneas", "simultáneas", "zoom", "forzar")
+      val showSecDesktopDownloads = matches(SettingsCategory.DESKTOP, "escritorio", "dex", "fondo", "wallpaper", "archivos", "icono", "ícono", "logo", "guia", "guía", "onboarding", "ventanas", "descargas", "wifi", "simultaneas", "simultáneas", "zoom", "forzar", "apps externas", "aplicaciones externas", "play store", "bloquear")
       if (showSecDesktopDownloads) {
         item(key = "sec_desktop_downloads") {
           DesktopAndDownloadsSettingsCard(
             settings = settings,
             onDesktopModeEnabledChange = onDesktopModeEnabledChange,
+            onBlockExternalInDesktopChange = onBlockExternalInDesktopChange,
             onWallpaperChange = onWallpaperChange,
             onCustomWallpaperSelected = onCustomWallpaperSelected,
             onShowDexFilesToolChange = onShowDexFilesToolChange,

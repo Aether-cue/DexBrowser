@@ -39,8 +39,8 @@ object ExternalAppGuard {
     val parsed = runCatching { Uri.parse(uriString) }.getOrNull() ?: return false
     val host = parsed.host?.lowercase().orEmpty()
     val path = parsed.path?.lowercase().orEmpty()
-    if (host == "play.google.com" && path.startsWith("/store")) return true
-    if (host == "market.android.com") return true
+    if (host == "play.google.com" && (path.startsWith("/store") || path.startsWith("/apps"))) return true
+    if (host == "market.android.com" || host == "play.app.goo.gl") return true
     if (lower.startsWith("intent://") && (lower.contains("com.android.vending") || lower.contains("play.google.com"))) {
       return true
     }

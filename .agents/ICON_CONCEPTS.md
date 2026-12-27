@@ -1,25 +1,17 @@
-# Conceptos de Íconos Adaptativos — DexBrowser (Material You)
+# Conceptos de Íconos Adaptativos — DexBrowser
 
-Todas las propuestas siguen el formato **Android Adaptive Icon** (capa `foreground` centrada en zona segura de 66×66 dp dentro de 108×108 dp + `background` tonal + versión `monochrome` para *Themed Icons* en Android 13+).
+Se diseñaron 4 opciones visuales en `app/src/main/res/drawable/` para elegir antes de configurar el ícono adaptativo final (`ic_launcher`):
 
-## Opción 1 — «Ventanas en Órbita» *(Recomendada)*
-- **Concepto:** Dos rectángulos de esquinas suaves superpuestos en perspectiva ligera (simbolizando ventanas multitarea de modo Dex) con un corte limpio en diagonal que insinúa movimiento/velocidad.
-- **Paleta:** Primario azul-índigo tonal (`#3B5BDB` / dinámico Material You) sobre fondo tonal suave (`#E8EDFF` claro, `#161B2E` oscuro).
-- **Monochrome:** Silueta pura de dos ventanas escalonadas — ultra reconocible a 24 dp.
+1. **Opción 1 — «Ventanas en Órbita»** (`icon_dex_orbit_windows_1798311137222.jpg`):
+   Dos ventanas redondeadas superpuestas (azul cobalto `#304FC9` + naranja coral `#FF8A3D`) sobre fondo claro `#EEF2FF`. Representa multitarea y ventanas flotantes.
 
-## Opción 2 — «Monograma D+X»
-- **Concepto:** Letra **D** geométrica de trazo grueso cuya apertura interior forma dos paneles de escritorio o un chevron sutil hacia adelante (`>`).
-- **Paleta:** Verde salvia o cian profundo (`#0E7490`) sobre superficie grafito oscuro (`#0F172A`).
-- **Ventaja:** Identidad de marca muy directa para el nombre **DexBrowser**.
+2. **Opción 2 — «Monograma D+X»** (`icon_dex_monogram_dx_1798311138519.jpg`):
+   Monograma geométrico **D** con dos paneles apilados y corte tipo chevron (`>`) en blanco y cian `#22D3EE` sobre fondo oscuro `#0F172A`.
 
-## Opción 3 — «Brújula de Escritorios»
-- **Concepto:** Tres láminas apiladas (por los 3 escritorios virtuales `E1 / E2 / E3`) con un punto central tipo cursor o nodo de enfoque.
-- **Paleta:** Terracota/arcilla o índigo cálido con alto contraste para destacar en launchers Material You.
-- **Ventaja:** Comunica la característica única de DexBrowser (múltiples escritorios).
+3. **Opción 3 — «Brújula + Ventana»** (`icon_dex_workspace_layers_1798311138650.jpg`):
+   Brújula/globo web en índigo `#4338CA` detrás de una ventana flotante con barra verde esmeralda `#10B981` sobre fondo claro `#F3F4FF`.
 
-## Opción 4 — «Dock Minimal»
-- **Concepto:** Marco redondeado tipo pantalla con tres pequeños puntos/pills en la base representando el dock y una barra superior minimal.
-- **Paleta:** Dual-tone Material You clásico (fondo `primaryContainer`, elemento `primary`).
-- **Ventaja:** Aspecto limpio de app del sistema / Pixel.
+4. **Opción 4 — «Dock Minimal Oscuro»** (`icon_dex_obsidian_dock_1798311138903.jpg`):
+   Ventana azul luminosa `#60A5FA` flotando sobre un dock de 3 puntos sobre fondo grafito `#111827`.
 
-> **Estado:** A la espera de que el usuario elija una opción para generarla con `generate_image` e integrarla como ícono adaptativo + `monochrome`.
+> Pendiente: cuando el usuario elija su opción preferida, aplicar ese diseño como `ic_launcher` / `ic_launcher_round` (adaptativo + mipmap PNGs) y limpiar los 3 archivos descartados.

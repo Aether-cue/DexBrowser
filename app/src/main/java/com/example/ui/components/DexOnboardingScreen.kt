@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Wallpaper
@@ -72,7 +73,7 @@ fun DexOnboardingScreen(
   modifier: Modifier = Modifier,
 ) {
   var step by remember { mutableIntStateOf(0) }
-  var useDexMode by remember { mutableStateOf(true) }
+  var useDexMode by remember { mutableStateOf(currentSettings.desktopModeEnabled) }
   var dynamicColor by remember { mutableStateOf(currentSettings.dynamicColor) }
   var wallpaper by remember { mutableStateOf(currentSettings.desktopWallpaper) }
   var searchEngineId by remember { mutableStateOf(currentSettings.searchEngineId) }
@@ -160,19 +161,26 @@ fun DexOnboardingScreen(
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "Diseñado para tablets y pantallas horizontales con ventanas multitarea, pantalla dividida y hasta 3 escritorios virtuales.",
+                    text = "Elige cómo quieres navegar: entorno de escritorio multitarea con ventanas flotantes o modo móvil clásico con acceso rápido a Archivos y Dex Store.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                   OnboardingChoiceCard(
-                    title = "Modo Escritorio Dex (Activo)",
-                    subtitle = "Ventanas flotantes, acoplamiento izquierda/derecha, accesos directos anclados y barra de tareas optimizada para horizontal.",
+                    title = "Modo Escritorio Dex",
+                    subtitle = "Ventanas flotantes, acoplamiento izquierda/derecha, barra de tareas y espacios de trabajo.",
                     icon = Icons.Filled.DesktopWindows,
-                    selected = true,
+                    selected = useDexMode,
                     onClick = { useDexMode = true },
                   )
+                  OnboardingChoiceCard(
+                    title = "Modo Móvil Clásico (Normal)",
+                    subtitle = "Navegación tradicional en pantalla completa con grupos de pestañas, barra configurable y selector cómodo de archivos y carpetas.",
+                    icon = Icons.Filled.PhoneAndroid,
+                    selected = !useDexMode,
+                    onClick = { useDexMode = false },
+                  )
                   Text(
-                    text = "El modo móvil clásico está desactivado temporalmente para priorizar la experiencia de escritorio en tablets.",
+                    text = "Puedes cambiar entre Modo Dex y Modo Normal cuando quieras; el ícono de la app se adapta al modo que dejes activo.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -233,6 +241,12 @@ fun DexOnboardingScreen(
                         )
                       }
                   }
+
+                  Text(
+                    text = "Íconos automáticos según el modo",
+                    style = MaterialTheme.typography.labelLarge,
+                  )
+                  ModeIconOverviewRow(desktopModeEnabled = useDexMode)
                 }
 
                 2 -> {
@@ -303,7 +317,14 @@ fun DexOnboardingScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
-                  SummaryBullet("Entorno", "Modo Dex (Escritorio para tablets)")
+                  SummaryBullet(
+                    "Entorno",
+                    if (useDexMode) "Modo Escritorio Dex" else "Modo Móvil Clásico (Normal)",
+                  )
+                  SummaryBullet(
+                    "Ícono al salir",
+                    if (useDexMode) "Monitor Dex" else "Planeta Orbital",
+                  )
                   SummaryBullet("Fondo", wallpaper.label)
                   SummaryBullet(
                     "Buscador",

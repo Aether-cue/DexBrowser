@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
@@ -57,6 +58,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.ZoomIn
@@ -143,6 +145,8 @@ fun BrowserMenuSheet(
   onOpenBookmarks: () -> Unit,
   onOpenHistory: () -> Unit,
   onOpenDownloads: () -> Unit,
+  onOpenFiles: () -> Unit = {},
+  onOpenStore: () -> Unit = {},
   onOpenFindInPage: () -> Unit,
   onOpenInspector: () -> Unit,
   onZoomOut: () -> Unit,
@@ -336,6 +340,8 @@ fun BrowserMenuSheet(
       MenuItemRow(Icons.Filled.Bookmarks, "Marcadores", onClick = onOpenBookmarks, testTag = "menu_bookmarks")
       MenuItemRow(Icons.Filled.History, "Historial", onClick = onOpenHistory, testTag = "menu_history")
       MenuItemRow(Icons.Filled.Download, "Descargas", onClick = onOpenDownloads, testTag = "menu_downloads")
+      MenuItemRow(Icons.Filled.Folder, "Archivos", onClick = onOpenFiles, testTag = "menu_files")
+      MenuItemRow(Icons.Filled.Storefront, "Dex Store (Apps y extensiones)", onClick = onOpenStore, testTag = "menu_dex_store")
 
       if (!activeTab.isHomePage) {
         HorizontalDivider(

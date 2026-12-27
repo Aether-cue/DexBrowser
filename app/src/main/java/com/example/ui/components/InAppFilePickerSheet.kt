@@ -17,21 +17,19 @@ import android.webkit.MimeTypeMap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +44,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
@@ -55,20 +57,29 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VideoFile
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,9 +101,16 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.DownloadEntity
+import com.example.data.LocalStorageDocumentsProvider
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -101,10 +119,17 @@ import kotlinx.coroutines.withContext
 data class PendingFileUploadRequest(
   val title: String,
   val isMultiple: Boolean,
+  val isFolder: Boolean = false,
   val mimeTypes: Array<String>,
   val onSelectUris: (List<Uri>) -> Unit,
   val onCancel: () -> Unit,
 )
+
+private enum class PickerSortMode(val label: String) {
+  NAME("Nombre (A–Z)"),
+  DATE("Más recientes"),
+  SIZE("Más grandes"),
+}
 
 private data class InAppFileEntry(
   val id: String,
@@ -112,6 +137,7 @@ private data class InAppFileEntry(
   val uri: Uri,
   val mimeType: String,
   val sizeBytes: Long,
+  val lastModified: Long,
   val isDirectory: Boolean,
   val documentId: String? = null,
   val localFile: File? = null,
@@ -144,6 +170,11 @@ private fun pickerLaunchAllFilesSettings(context: Context) {
   }
 }
 
+private fun buildLocalFolderTreeUri(context: Context, dir: File): Uri {
+  val path = runCatching { dir.canonicalPath }.getOrDefault(dir.absolutePath)
+  return DocumentsContract.buildTreeDocumentUri(LocalStorageDocumentsProvider.authority(context), path)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InAppFilePickerSheet(
@@ -157,7 +188,13 @@ fun InAppFilePickerSheet(
 
   var refreshTick by remember { mutableStateOf(0) }
   var hasStorageAccess by remember { mutableStateOf(pickerHasAllFilesAccess(context)) }
-  var activeLocalDir by remember { mutableStateOf<File?>(null) }
+  var activeLocalDir by remember(request) {
+    mutableStateOf<File?>(
+      if (hasStorageAccess) {
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+      } else null,
+    )
+  }
 
   val linkedRoots = remember(refreshTick) {
     context.contentResolver.persistedUriPermissions
@@ -169,11 +206,19 @@ fun InAppFilePickerSheet(
       }
   }
 
-  val folderStack = remember { mutableStateListOf<FolderBreadcrumb>() }
-  var selectedRootKey by remember { mutableStateOf("downloads") }
+  val folderStack = remember(request) { mutableStateListOf<FolderBreadcrumb>() }
+  var selectedRootKey by remember(request) { mutableStateOf(if (hasStorageAccess) "local_downloads" else "downloads") }
   var searchQuery by remember { mutableStateOf("") }
-  var onlyMatchingType by remember(request) { mutableStateOf(request.mimeTypes.isNotEmpty()) }
+  var sortMode by remember { mutableStateOf(PickerSortMode.NAME) }
+  var showSortMenu by remember { mutableStateOf(false) }
+  var showHidden by remember { mutableStateOf(false) }
+  var isGridView by remember { mutableStateOf(false) }
+  var onlyMatchingType by remember(request) {
+    mutableStateOf(!request.isFolder && request.mimeTypes.isNotEmpty() && !request.mimeTypes.contains("*/*"))
+  }
   var selectedUris by remember(request) { mutableStateOf<List<Uri>>(emptyList()) }
+  var showNewFolderDialog by remember { mutableStateOf(false) }
+  var newFolderName by remember { mutableStateOf("") }
 
   val storagePermLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.RequestPermission(),
@@ -208,12 +253,12 @@ fun InAppFilePickerSheet(
     onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
   }
 
-  LaunchedEffect(hasStorageAccess, linkedRoots.size, downloads.size) {
-    if (activeLocalDir == null && folderStack.isEmpty() && selectedRootKey == "downloads") {
+  LaunchedEffect(hasStorageAccess, linkedRoots.size, downloads.size, request) {
+    if (activeLocalDir == null && folderStack.isEmpty()) {
       if (hasStorageAccess) {
         activeLocalDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         selectedRootKey = "local_downloads"
-      } else if (downloads.isEmpty() && linkedRoots.isNotEmpty()) {
+      } else if ((request.isFolder || downloads.isEmpty()) && linkedRoots.isNotEmpty()) {
         val first = linkedRoots.first()
         selectedRootKey = first.treeUri.toString()
         folderStack.add(first)
@@ -223,7 +268,7 @@ fun InAppFilePickerSheet(
 
   val normalizedMimes = remember(request.mimeTypes) { normalizeMimeFilter(request.mimeTypes) }
 
-  // Zero-permission SAF folder linker (lets Koma browse inside any chosen folder in-app thereafter)
+  // SAF folder linker (and direct folder selector in folder mode)
   val linkFolderLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.OpenDocumentTree(),
   ) { treeUri ->
@@ -234,16 +279,20 @@ fun InAppFilePickerSheet(
           Intent.FLAG_GRANT_READ_URI_PERMISSION,
         )
       }
-      val docId = DocumentsContract.getTreeDocumentId(treeUri)
-      val label = docId.substringAfterLast(':').substringAfterLast('/').ifBlank { "Carpeta" }
-      folderStack.clear()
-      folderStack.add(FolderBreadcrumb(treeUri = treeUri, docId = docId, label = label))
-      selectedRootKey = treeUri.toString()
-      refreshTick++
+      if (request.isFolder) {
+        request.onSelectUris(listOf(treeUri))
+      } else {
+        val docId = DocumentsContract.getTreeDocumentId(treeUri)
+        val label = docId.substringAfterLast(':').substringAfterLast('/').ifBlank { "Carpeta" }
+        activeLocalDir = null
+        folderStack.clear()
+        folderStack.add(FolderBreadcrumb(treeUri = treeUri, docId = docId, label = label))
+        selectedRootKey = treeUri.toString()
+        refreshTick++
+      }
     }
   }
 
-  // Zero-permission Photo Picker & Document shortcuts inside the sheet
   val singleMediaLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.PickVisualMedia(),
   ) { uri ->
@@ -272,24 +321,58 @@ fun InAppFilePickerSheet(
     currentFolder,
     activeLocalDir,
     downloads,
+    showHidden,
     refreshTick,
   ) {
     value = withContext(Dispatchers.IO) {
       val local = activeLocalDir
       when {
-        local != null -> queryLocalDirectory(context, local)
+        local != null -> queryLocalDirectory(context, local, showHidden)
         currentFolder != null -> queryTreeChildren(context.contentResolver, currentFolder.treeUri, currentFolder.docId)
         else -> buildDownloadsEntries(context.contentResolver, downloads)
       }
     }
   }
 
-  val filteredEntries = remember(entries, searchQuery, onlyMatchingType, request.mimeTypes) {
-    val q = searchQuery.trim().lowercase()
-    entries.filter { entry ->
-      val matchesSearch = q.isEmpty() || entry.name.lowercase().contains(q)
-      val matchesMime = !onlyMatchingType || entry.isDirectory || matchesAcceptedMime(entry.mimeType, entry.name, request.mimeTypes)
+  val filteredEntries = remember(entries, searchQuery, onlyMatchingType, sortMode, request.mimeTypes, request.isFolder) {
+    val q = searchQuery.trim().lowercase(Locale.ROOT)
+    val base = entries.filter { entry ->
+      val matchesSearch = q.isEmpty() || entry.name.lowercase(Locale.ROOT).contains(q)
+      val matchesMime = if (request.isFolder) {
+        entry.isDirectory || matchesSearch
+      } else {
+        !onlyMatchingType || entry.isDirectory || matchesAcceptedMime(entry.mimeType, entry.name, request.mimeTypes)
+      }
       matchesSearch && matchesMime
+    }
+    when (sortMode) {
+      PickerSortMode.NAME -> base.sortedWith(compareByDescending<InAppFileEntry> { it.isDirectory }.thenBy { it.name.lowercase(Locale.ROOT) })
+      PickerSortMode.DATE -> base.sortedWith(compareByDescending<InAppFileEntry> { it.isDirectory }.thenByDescending { it.lastModified })
+      PickerSortMode.SIZE -> base.sortedWith(compareByDescending<InAppFileEntry> { it.isDirectory }.thenByDescending { it.sizeBytes })
+    }
+  }
+
+  val localBreadcrumbs = remember(activeLocalDir) {
+    val local = activeLocalDir ?: return@remember emptyList()
+    val rootPath = rootStorage.absolutePath
+    val rel = local.absolutePath.removePrefix(rootPath).trim('/')
+    buildList {
+      add("Interno" to rootStorage)
+      if (rel.isNotBlank()) {
+        var acc = rootStorage
+        rel.split('/').forEach { seg ->
+          acc = File(acc, seg)
+          add(seg to acc)
+        }
+      }
+    }
+  }
+
+  fun requestPermission() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      pickerLaunchAllFilesSettings(context)
+    } else {
+      storagePermLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
   }
 
@@ -301,7 +384,7 @@ fun InAppFilePickerSheet(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .heightIn(min = 400.dp, max = 640.dp)
+        .heightIn(min = 440.dp, max = 680.dp)
         .navigationBarsPadding(),
     ) {
       // Header
@@ -319,9 +402,11 @@ fun InAppFilePickerSheet(
                 val parent = activeLocalDir?.parentFile
                 if (parent != null && parent.absolutePath.startsWith(rootStorage.absolutePath)) {
                   activeLocalDir = parent
+                  searchQuery = ""
                 }
               } else {
                 folderStack.removeAt(folderStack.lastIndex)
+                searchQuery = ""
               }
             },
             modifier = Modifier.testTag("file_picker_up_button"),
@@ -344,74 +429,123 @@ fun InAppFilePickerSheet(
             overflow = TextOverflow.Ellipsis,
           )
           Text(
-            text = if (request.isMultiple) {
-              "Explorador interno de DexBrowser · Selección múltiple"
-            } else {
-              "Explorador interno de DexBrowser"
+            text = when {
+              request.isFolder -> "Explorador de DexBrowser · Seleccionar carpeta"
+              request.isMultiple -> "Explorador de DexBrowser · Selección múltiple"
+              else -> "Explorador de DexBrowser"
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+        }
+        if (activeLocalDir != null && hasStorageAccess) {
+          IconButton(
+            onClick = {
+              newFolderName = ""
+              showNewFolderDialog = true
+            },
+          ) {
+            Icon(Icons.Filled.CreateNewFolder, contentDescription = "Nueva carpeta")
+          }
+        }
+        IconButton(onClick = { isGridView = !isGridView }) {
+          Icon(
+            imageVector = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Filled.GridView,
+            contentDescription = if (isGridView) "Vista de lista" else "Vista de cuadrícula",
+          )
+        }
+        if (activeLocalDir != null) {
+          IconButton(onClick = { showHidden = !showHidden }) {
+            Icon(
+              imageVector = if (showHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+              contentDescription = "Archivos ocultos",
+              tint = if (showHidden) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+        Box {
+          IconButton(onClick = { showSortMenu = true }) {
+            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Ordenar")
+          }
+          DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
+            PickerSortMode.entries.forEach { mode ->
+              DropdownMenuItem(
+                text = { Text(mode.label, fontWeight = if (sortMode == mode) FontWeight.Bold else FontWeight.Normal) },
+                onClick = {
+                  sortMode = mode
+                  showSortMenu = false
+                },
+              )
+            }
+          }
         }
         IconButton(onClick = onDismiss, modifier = Modifier.testTag("file_picker_close_button")) {
           Icon(Icons.Filled.Close, contentDescription = "Cancelar")
         }
       }
 
-      // Source chips (Downloads, Linked Folders, + Link folder, Gallery, Device)
+      // Source chips
       Row(
         modifier = Modifier
           .fillMaxWidth()
           .horizontalScroll(rememberScrollState())
-          .padding(horizontal = 16.dp, vertical = 6.dp),
+          .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         if (hasStorageAccess) {
           val quickDirs = remember {
             listOf(
-              "local_downloads" to ("Descargas" to Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)),
-              "local_images" to ("Imágenes" to Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
-              "local_docs" to ("Documentos" to Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)),
-              "local_root" to ("Todo" to Environment.getExternalStorageDirectory()),
+              Triple("local_root", "Interno", Environment.getExternalStorageDirectory()),
+              Triple("local_downloads", "Descargas", Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)),
+              Triple("local_images", "Imágenes", Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
+              Triple("local_docs", "Documentos", Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)),
+              Triple("local_music", "Música", Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)),
+              Triple("local_movies", "Vídeos", Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)),
             )
           }
-          quickDirs.forEach { (key, pair) ->
-            val (label, dir) = pair
+          quickDirs.forEach { (key, label, dir) ->
+            val icon = when (key) {
+              "local_root" -> Icons.Filled.SdStorage
+              "local_downloads" -> Icons.Filled.Download
+              "local_images" -> Icons.Filled.Image
+              "local_docs" -> Icons.Filled.Description
+              "local_music" -> Icons.Filled.MusicNote
+              else -> Icons.Filled.VideoFile
+            }
             FilterChip(
               selected = activeLocalDir?.absolutePath == dir.absolutePath,
               onClick = {
                 folderStack.clear()
+                if (!dir.exists()) dir.mkdirs()
                 activeLocalDir = dir
                 selectedRootKey = key
+                searchQuery = ""
               },
               label = { Text(label) },
-              leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(16.dp)) },
+              leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
             )
           }
         } else {
           FilterChip(
             selected = false,
-            onClick = {
-              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                pickerLaunchAllFilesSettings(context)
-              } else {
-                storagePermLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
-              }
-            },
-            label = { Text("Acceso completo") },
-            leadingIcon = { Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            onClick = { requestPermission() },
+            label = { Text("Permitir acceso completo") },
+            leadingIcon = { Icon(Icons.Filled.SdStorage, contentDescription = null, modifier = Modifier.size(16.dp)) },
           )
         }
-        FilterChip(
-          selected = activeLocalDir == null && currentFolder == null,
-          onClick = {
-            activeLocalDir = null
-            folderStack.clear()
-            selectedRootKey = "downloads"
-          },
-          label = { Text("Dex (${downloads.size})") },
-          leadingIcon = { Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp)) },
-        )
+        if (!request.isFolder) {
+          FilterChip(
+            selected = activeLocalDir == null && currentFolder == null,
+            onClick = {
+              activeLocalDir = null
+              folderStack.clear()
+              selectedRootKey = "downloads"
+              searchQuery = ""
+            },
+            label = { Text("Dex (${downloads.size})") },
+            leadingIcon = { Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp)) },
+          )
+        }
         linkedRoots.forEach { root ->
           FilterChip(
             selected = activeLocalDir == null && currentFolder?.treeUri == root.treeUri,
@@ -420,6 +554,7 @@ fun InAppFilePickerSheet(
               folderStack.clear()
               folderStack.add(root)
               selectedRootKey = root.treeUri.toString()
+              searchQuery = ""
             },
             label = { Text(root.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(16.dp)) },
@@ -427,33 +562,64 @@ fun InAppFilePickerSheet(
         }
         FilterChip(
           selected = false,
-          onClick = {
-            activeLocalDir = null
-            linkFolderLauncher.launch(null)
-          },
-          label = { Text("Vincular carpeta") },
+          onClick = { linkFolderLauncher.launch(null) },
+          label = { Text(if (request.isFolder) "Carpeta del sistema" else "Vincular carpeta") },
           leadingIcon = { Icon(Icons.Filled.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp)) },
           modifier = Modifier.testTag("file_picker_link_folder"),
         )
-        FilterChip(
-          selected = false,
-          onClick = {
-            val mediaReq = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
-            if (request.isMultiple) multiMediaLauncher.launch(mediaReq) else singleMediaLauncher.launch(mediaReq)
-          },
-          label = { Text("Galería") },
-          leadingIcon = { Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp)) },
-          modifier = Modifier.testTag("file_picker_gallery"),
-        )
-        FilterChip(
-          selected = false,
-          onClick = {
-            if (request.isMultiple) multiDocLauncher.launch(normalizedMimes) else singleDocLauncher.launch(normalizedMimes)
-          },
-          label = { Text("Otros") },
-          leadingIcon = { Icon(Icons.Filled.InsertDriveFile, contentDescription = null, modifier = Modifier.size(16.dp)) },
-          modifier = Modifier.testTag("file_picker_other"),
-        )
+        if (!request.isFolder) {
+          FilterChip(
+            selected = false,
+            onClick = {
+              val mediaReq = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+              if (request.isMultiple) multiMediaLauncher.launch(mediaReq) else singleMediaLauncher.launch(mediaReq)
+            },
+            label = { Text("Galería") },
+            leadingIcon = { Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            modifier = Modifier.testTag("file_picker_gallery"),
+          )
+          FilterChip(
+            selected = false,
+            onClick = {
+              if (request.isMultiple) multiDocLauncher.launch(normalizedMimes) else singleDocLauncher.launch(normalizedMimes)
+            },
+            label = { Text("Selector sistema") },
+            leadingIcon = { Icon(Icons.AutoMirrored.Filled.InsertDriveFile, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            modifier = Modifier.testTag("file_picker_other"),
+          )
+        }
+      }
+
+      // Breadcrumbs in local mode
+      if (localBreadcrumbs.isNotEmpty()) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 2.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+          localBreadcrumbs.forEachIndexed { idx, (label, dir) ->
+            val isLast = idx == localBreadcrumbs.lastIndex
+            Text(
+              text = label,
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = if (isLast) FontWeight.SemiBold else FontWeight.Normal,
+              color = if (isLast) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable {
+                  activeLocalDir = dir
+                  searchQuery = ""
+                }
+                .padding(horizontal = 6.dp, vertical = 3.dp),
+            )
+            if (!isLast) {
+              Text("/", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+          }
+        }
       }
 
       // Search & MIME filter
@@ -467,15 +633,22 @@ fun InAppFilePickerSheet(
         OutlinedTextField(
           value = searchQuery,
           onValueChange = { searchQuery = it },
-          placeholder = { Text("Buscar archivo…") },
+          placeholder = { Text(if (request.isFolder) "Filtrar carpetas…" else "Buscar archivo o carpeta…") },
           leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+          trailingIcon = if (searchQuery.isNotEmpty()) {
+            {
+              IconButton(onClick = { searchQuery = "" }) {
+                Icon(Icons.Filled.Close, contentDescription = "Limpiar", modifier = Modifier.size(18.dp))
+              }
+            }
+          } else null,
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
           modifier = Modifier
             .weight(1f)
             .testTag("file_picker_search"),
         )
-        if (request.mimeTypes.isNotEmpty()) {
+        if (!request.isFolder && request.mimeTypes.isNotEmpty()) {
           FilterChip(
             selected = onlyMatchingType,
             onClick = { onlyMatchingType = !onlyMatchingType },
@@ -485,11 +658,11 @@ fun InAppFilePickerSheet(
       }
 
       HorizontalDivider(
-        modifier = Modifier.padding(top = 6.dp),
+        modifier = Modifier.padding(top = 4.dp),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
       )
 
-      // File list inside Koma
+      // File / folder browser area
       if (filteredEntries.isEmpty()) {
         Box(
           modifier = Modifier
@@ -507,31 +680,83 @@ fun InAppFilePickerSheet(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-              text = if (currentFolder == null && linkedRoots.isEmpty()) {
-                "No hay descargas recientes en DexBrowser"
-              } else {
-                "No se encontraron archivos aquí"
+              text = when {
+                !hasStorageAccess && currentFolder == null -> "Activa el acceso completo para explorar todas tus carpetas"
+                searchQuery.isNotBlank() -> "Sin resultados para «$searchQuery»"
+                else -> "Esta carpeta está vacía"
               },
               style = MaterialTheme.typography.titleSmall,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
-              text = "Vincula una carpeta para navegar tus archivos dentro de DexBrowser, o abre Galería.",
+              text = if (!hasStorageAccess) {
+                "También puedes usar Galería o Vincular carpeta sin activar el permiso general."
+              } else if (request.isFolder) {
+                "Puedes seleccionar esta carpeta directamente con el botón de abajo."
+              } else {
+                "Cambia de carpeta arriba o prueba desactivar el filtro de tipo."
+              },
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-              Button(onClick = { linkFolderLauncher.launch(null) }) {
-                Text("Vincular carpeta")
+              if (!hasStorageAccess) {
+                Button(onClick = { requestPermission() }) {
+                  Text("Conceder permiso")
+                }
               }
-              TextButton(
-                onClick = {
-                  val mediaReq = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
-                  if (request.isMultiple) multiMediaLauncher.launch(mediaReq) else singleMediaLauncher.launch(mediaReq)
-                },
-              ) {
-                Text("Galería")
+              OutlinedButton(onClick = { linkFolderLauncher.launch(null) }) {
+                Text(if (request.isFolder) "Carpeta sistema" else "Vincular carpeta")
+              }
+            }
+          }
+        }
+      } else if (isGridView) {
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+          val cols = if (maxWidth >= 560.dp) 3 else 2
+          val rows = filteredEntries.chunked(cols)
+          LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(vertical = 8.dp, horizontal = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            items(rows, key = { r -> r.joinToString("|") { it.id } }) { rowItems ->
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rowItems.forEach { entry ->
+                  val isSelected = entry.uri in selectedUris
+                  InAppFileGridCard(
+                    entry = entry,
+                    isFolderRequest = request.isFolder,
+                    isMultiple = request.isMultiple,
+                    isSelected = isSelected,
+                    onClick = {
+                      if (entry.isDirectory && entry.localFile != null) {
+                        activeLocalDir = entry.localFile
+                        searchQuery = ""
+                      } else if (entry.isDirectory && currentFolder != null && entry.documentId != null) {
+                        folderStack.add(FolderBreadcrumb(currentFolder.treeUri, entry.documentId, entry.name))
+                        searchQuery = ""
+                      } else if (!request.isFolder) {
+                        if (request.isMultiple) {
+                          selectedUris = if (isSelected) selectedUris - entry.uri else selectedUris + entry.uri
+                        } else {
+                          request.onSelectUris(listOf(entry.uri))
+                        }
+                      }
+                    },
+                    onPickFolder = {
+                      if (entry.localFile != null) {
+                        request.onSelectUris(listOf(buildLocalFolderTreeUri(context, entry.localFile)))
+                      } else if (currentFolder != null && entry.documentId != null) {
+                        val auth = currentFolder.treeUri.authority ?: return@InAppFileGridCard
+                        request.onSelectUris(listOf(DocumentsContract.buildTreeDocumentUri(auth, entry.documentId)))
+                      }
+                    },
+                    modifier = Modifier.weight(1f),
+                  )
+                }
+                repeat(cols - rowItems.size) { Spacer(Modifier.weight(1f)) }
               }
             }
           }
@@ -548,11 +773,13 @@ fun InAppFilePickerSheet(
             val isSelected = entry.uri in selectedUris
             InAppFileRow(
               entry = entry,
+              isFolderRequest = request.isFolder,
               isMultiple = request.isMultiple,
               isSelected = isSelected,
               onClick = {
                 if (entry.isDirectory && entry.localFile != null) {
                   activeLocalDir = entry.localFile
+                  searchQuery = ""
                 } else if (entry.isDirectory && currentFolder != null && entry.documentId != null) {
                   folderStack.add(
                     FolderBreadcrumb(
@@ -561,14 +788,21 @@ fun InAppFilePickerSheet(
                       label = entry.name,
                     ),
                   )
-                } else if (request.isMultiple) {
-                  selectedUris = if (isSelected) {
-                    selectedUris - entry.uri
+                  searchQuery = ""
+                } else if (!request.isFolder) {
+                  if (request.isMultiple) {
+                    selectedUris = if (isSelected) selectedUris - entry.uri else selectedUris + entry.uri
                   } else {
-                    selectedUris + entry.uri
+                    request.onSelectUris(listOf(entry.uri))
                   }
-                } else {
-                  request.onSelectUris(listOf(entry.uri))
+                }
+              },
+              onPickFolder = {
+                if (entry.localFile != null) {
+                  request.onSelectUris(listOf(buildLocalFolderTreeUri(context, entry.localFile)))
+                } else if (currentFolder != null && entry.documentId != null) {
+                  val auth = currentFolder.treeUri.authority ?: return@InAppFileRow
+                  request.onSelectUris(listOf(DocumentsContract.buildTreeDocumentUri(auth, entry.documentId)))
                 }
               },
             )
@@ -576,7 +810,50 @@ fun InAppFilePickerSheet(
         }
       }
 
-      if (request.isMultiple) {
+      // Bottom confirmation bar for Folder upload or Multiple-file upload
+      if (request.isFolder && (activeLocalDir != null || currentFolder != null)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(
+              text = activeLocalDir?.name?.ifBlank { "Almacenamiento interno" } ?: currentFolder?.label.orEmpty(),
+              style = MaterialTheme.typography.labelLarge,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+              text = "Se subirán los archivos de esta carpeta",
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          Button(
+            onClick = {
+              val local = activeLocalDir
+              if (local != null) {
+                request.onSelectUris(listOf(buildLocalFolderTreeUri(context, local)))
+              } else if (currentFolder != null) {
+                val auth = currentFolder.treeUri.authority
+                val uri = if (auth != null) {
+                  DocumentsContract.buildTreeDocumentUri(auth, currentFolder.docId)
+                } else currentFolder.treeUri
+                request.onSelectUris(listOf(uri))
+              }
+            },
+            modifier = Modifier.testTag("file_picker_confirm_folder"),
+          ) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Usar esta carpeta")
+          }
+        }
+      } else if (request.isMultiple) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         Row(
           modifier = Modifier
@@ -601,14 +878,48 @@ fun InAppFilePickerSheet(
       }
     }
   }
+
+  if (showNewFolderDialog && activeLocalDir != null) {
+    AlertDialog(
+      onDismissRequest = { showNewFolderDialog = false },
+      title = { Text("Nueva carpeta") },
+      text = {
+        OutlinedTextField(
+          value = newFolderName,
+          onValueChange = { newFolderName = it },
+          label = { Text("Nombre") },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+      },
+      confirmButton = {
+        Button(
+          enabled = newFolderName.trim().isNotBlank(),
+          onClick = {
+            val clean = newFolderName.trim().replace('/', '_')
+            runCatching { File(activeLocalDir, clean).mkdirs() }
+            showNewFolderDialog = false
+            refreshTick++
+          },
+        ) {
+          Text("Crear")
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showNewFolderDialog = false }) { Text("Cancelar") }
+      },
+    )
+  }
 }
 
 @Composable
 private fun InAppFileRow(
   entry: InAppFileEntry,
+  isFolderRequest: Boolean,
   isMultiple: Boolean,
   isSelected: Boolean,
   onClick: () -> Unit,
+  onPickFolder: () -> Unit,
 ) {
   val context = LocalContext.current
   val thumbnail by produceState<Bitmap?>(initialValue = null, entry.uri, entry.mimeType) {
@@ -619,11 +930,7 @@ private fun InAppFileRow(
 
   Surface(
     shape = RoundedCornerShape(16.dp),
-    color = if (isSelected) {
-      MaterialTheme.colorScheme.primaryContainer
-    } else {
-      MaterialTheme.colorScheme.surface
-    },
+    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
     modifier = Modifier
       .fillMaxWidth()
       .clip(RoundedCornerShape(16.dp))
@@ -658,7 +965,7 @@ private fun InAppFileRow(
               entry.mimeType.startsWith("video/") -> Icons.Filled.VideoFile
               entry.mimeType.startsWith("audio/") -> Icons.Filled.AudioFile
               entry.mimeType.contains("pdf") || entry.mimeType.startsWith("text/") -> Icons.Filled.Description
-              else -> Icons.Filled.InsertDriveFile
+              else -> Icons.AutoMirrored.Filled.InsertDriveFile
             },
             contentDescription = null,
             tint = if (entry.isDirectory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -686,18 +993,113 @@ private fun InAppFileRow(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
+      if (entry.isDirectory && isFolderRequest) {
+        FilledTonalButton(
+          onClick = onPickFolder,
+          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+        ) {
+          Text("Elegir", style = MaterialTheme.typography.labelSmall)
+        }
+        Spacer(Modifier.width(4.dp))
+      }
       if (entry.isDirectory) {
         Icon(
           imageVector = Icons.Filled.ChevronRight,
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-      } else if (isMultiple) {
+      } else if (isMultiple && !isFolderRequest) {
         Icon(
           imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
           contentDescription = if (isSelected) "Seleccionado" else "Seleccionar",
           tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+      }
+    }
+  }
+}
+
+@Composable
+private fun InAppFileGridCard(
+  entry: InAppFileEntry,
+  isFolderRequest: Boolean,
+  isMultiple: Boolean,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+  onPickFolder: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val context = LocalContext.current
+  val thumbnail by produceState<Bitmap?>(initialValue = null, entry.uri, entry.mimeType) {
+    if (!entry.isDirectory && entry.mimeType.startsWith("image/", ignoreCase = true)) {
+      value = withContext(Dispatchers.IO) { loadFileThumbnail(context.contentResolver, entry.uri) }
+    }
+  }
+  Surface(
+    shape = RoundedCornerShape(16.dp),
+    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+    modifier = modifier
+      .clip(RoundedCornerShape(16.dp))
+      .clickable { onClick() },
+  ) {
+    Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .aspectRatio(1.25f)
+          .clip(RoundedCornerShape(12.dp))
+          .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        contentAlignment = Alignment.Center,
+      ) {
+        val thumb = thumbnail
+        if (thumb != null) {
+          Image(
+            bitmap = remember(thumb) { thumb.asImageBitmap() },
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+          )
+        } else {
+          Icon(
+            imageVector = when {
+              entry.isDirectory -> Icons.Filled.Folder
+              entry.mimeType.startsWith("image/") -> Icons.Filled.Image
+              entry.mimeType.startsWith("video/") -> Icons.Filled.VideoFile
+              entry.mimeType.startsWith("audio/") -> Icons.Filled.AudioFile
+              entry.mimeType.contains("pdf") || entry.mimeType.startsWith("text/") -> Icons.Filled.Description
+              else -> Icons.AutoMirrored.Filled.InsertDriveFile
+            },
+            contentDescription = null,
+            tint = if (entry.isDirectory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(30.dp),
+          )
+        }
+        if (isMultiple && !entry.isDirectory && !isFolderRequest) {
+          Icon(
+            imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+            contentDescription = null,
+            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(18.dp),
+          )
+        }
+      }
+      Text(entry.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = if (entry.isDirectory) "Carpeta" else formatFileSize(entry.sizeBytes).ifBlank { "Archivo" },
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (entry.isDirectory && isFolderRequest) {
+          TextButton(onClick = onPickFolder, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
+            Text("Elegir", style = MaterialTheme.typography.labelSmall)
+          }
+        }
       }
     }
   }
@@ -714,6 +1116,7 @@ private fun queryTreeChildren(
     DocumentsContract.Document.COLUMN_DISPLAY_NAME,
     DocumentsContract.Document.COLUMN_MIME_TYPE,
     DocumentsContract.Document.COLUMN_SIZE,
+    DocumentsContract.Document.COLUMN_LAST_MODIFIED,
   )
   val out = mutableListOf<InAppFileEntry>()
   runCatching {
@@ -722,11 +1125,13 @@ private fun queryTreeChildren(
       val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
       val mimeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
       val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+      val modCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
       while (cursor.moveToNext()) {
         val docId = cursor.getString(idCol) ?: continue
         val name = cursor.getString(nameCol) ?: docId
         val mime = cursor.getString(mimeCol) ?: "application/octet-stream"
         val size = if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else -1L
+        val mod = if (modCol >= 0 && !cursor.isNull(modCol)) cursor.getLong(modCol) else 0L
         val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
         val isDir = mime == DocumentsContract.Document.MIME_TYPE_DIR
         out.add(
@@ -736,6 +1141,7 @@ private fun queryTreeChildren(
             uri = docUri,
             mimeType = mime,
             sizeBytes = size,
+            lastModified = mod,
             isDirectory = isDir,
             documentId = docId,
           ),
@@ -743,16 +1149,17 @@ private fun queryTreeChildren(
       }
     }
   }
-  return out.sortedWith(compareByDescending<InAppFileEntry> { it.isDirectory }.thenBy { it.name.lowercase() })
+  return out
 }
 
 private fun queryLocalDirectory(
   context: Context,
   dir: File,
+  showHidden: Boolean,
 ): List<InAppFileEntry> {
   return runCatching {
     dir.listFiles()
-      ?.filter { !it.name.startsWith(".") }
+      ?.filter { showHidden || !it.name.startsWith(".") }
       ?.map { f ->
         val ext = f.extension.lowercase(Locale.ROOT)
         val mime = if (f.isDirectory) DocumentsContract.Document.MIME_TYPE_DIR
@@ -766,11 +1173,11 @@ private fun queryLocalDirectory(
           uri = uri,
           mimeType = mime,
           sizeBytes = if (f.isDirectory) 0L else f.length(),
+          lastModified = f.lastModified(),
           isDirectory = f.isDirectory,
           localFile = f,
         )
       }
-      ?.sortedWith(compareByDescending<InAppFileEntry> { it.isDirectory }.thenBy { it.name.lowercase(Locale.ROOT) })
       ?: emptyList()
   }.getOrDefault(emptyList())
 }
@@ -794,6 +1201,7 @@ private fun buildDownloadsEntries(
       uri = uri,
       mimeType = dl.mimeType.ifBlank { "application/octet-stream" },
       sizeBytes = dl.contentLength,
+      lastModified = dl.createdAt,
       isDirectory = false,
     )
   }
@@ -802,14 +1210,14 @@ private fun buildDownloadsEntries(
 private fun loadFileThumbnail(resolver: ContentResolver, uri: Uri): Bitmap? {
   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
     runCatching {
-      DocumentsContract.getDocumentThumbnail(resolver, uri, Point(112, 112), null)
+      DocumentsContract.getDocumentThumbnail(resolver, uri, Point(160, 160), null)
     }.getOrNull()?.let { return it }
   }
   return runCatching {
     val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
     val maxDim = maxOf(opts.outWidth, opts.outHeight)
-    val sample = if (maxDim > 160) (maxDim / 128).coerceAtLeast(1) else 1
+    val sample = if (maxDim > 200) (maxDim / 160).coerceAtLeast(1) else 1
     val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
     resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, decodeOpts) }
   }.getOrNull()

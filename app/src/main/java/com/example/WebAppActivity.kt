@@ -14,6 +14,7 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -70,6 +71,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -358,6 +360,8 @@ class WebAppActivity : ComponentActivity() {
       label = "webapp_progress",
     )
 
+    val latestSettings by rememberUpdatedState(settings)
+
     DisposableEffect(config.id) {
       val geckoEngine = container?.geckoEngine
       if (geckoEngine == null) {
@@ -398,6 +402,36 @@ class WebAppActivity : ComponentActivity() {
           }
         }
 
+        fun evaluateWebAppExternal(uri: String, isUserGesture: Boolean): AllowOrDeny {
+          val decision = com.example.engine.ExternalAppGuard.evaluateNavigation(
+            targetUrl = uri,
+            sourceUrl = currentUrl,
+            isUserGesture = isUserGesture,
+            tabDesktopMode = true,
+            settings = latestSettings,
+            siteRule = null,
+          )
+          return when (decision) {
+            com.example.engine.ExternalAppGuard.InterceptDecision.AllowInBrowser -> AllowOrDeny.ALLOW
+            is com.example.engine.ExternalAppGuard.InterceptDecision.BlockSilently -> {
+              Toast.makeText(context, decision.reasonMessage, Toast.LENGTH_SHORT).show()
+              AllowOrDeny.DENY
+            }
+            is com.example.engine.ExternalAppGuard.InterceptDecision.LaunchExternal -> {
+              launchExternalUri(context, decision.url)
+              AllowOrDeny.DENY
+            }
+            is com.example.engine.ExternalAppGuard.InterceptDecision.AskUser -> {
+              if (latestSettings.desktopModeEnabled && latestSettings.blockExternalAppsInDesktopMode) {
+                Toast.makeText(context, "Redirección a app externa bloqueada en modo escritorio", Toast.LENGTH_SHORT).show()
+              } else {
+                launchExternalUri(context, decision.url)
+              }
+              AllowOrDeny.DENY
+            }
+          }
+        }
+
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
           override fun onLocationChange(
             s: GeckoSession,
@@ -415,10 +449,10 @@ class WebAppActivity : ComponentActivity() {
           }
 
           override fun onNewSession(s: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
-            if (WebAppManager.isSafeWebUrl(uri)) {
+            if (com.example.engine.ExternalAppGuard.isExternalAppTarget(uri)) {
+              evaluateWebAppExternal(uri, isUserGesture = true)
+            } else if (WebAppManager.isSafeWebUrl(uri)) {
               runCatching { s.loadUri(uri) }
-            } else {
-              launchExternalUri(context, uri)
             }
             return null
           }
@@ -427,13 +461,7 @@ class WebAppActivity : ComponentActivity() {
             s: GeckoSession,
             request: GeckoSession.NavigationDelegate.LoadRequest,
           ): GeckoResult<AllowOrDeny>? {
-            val uri = request.uri
-            val scheme = runCatching { Uri.parse(uri).scheme?.lowercase() }.getOrNull()
-            if (scheme != null && scheme != "http" && scheme != "https" && scheme != "about" && scheme != "data" && scheme != "blob" && scheme != "moz-extension") {
-              launchExternalUri(context, uri)
-              return GeckoResult.fromValue(AllowOrDeny.DENY)
-            }
-            return GeckoResult.fromValue(AllowOrDeny.ALLOW)
+            return GeckoResult.fromValue(evaluateWebAppExternal(request.uri, request.hasUserGesture))
           }
 
           override fun onLoadError(

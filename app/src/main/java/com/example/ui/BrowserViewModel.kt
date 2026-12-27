@@ -85,6 +85,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -203,11 +204,16 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   private val _installWebAppDraft = MutableStateFlow<InstalledWebApp?>(null)
   val installWebAppDraft: StateFlow<InstalledWebApp?> = _installWebAppDraft.asStateFlow()
 
-  val settings: StateFlow<BrowserSettings> = settingsRepo.settingsFlow.stateIn(
-    scope = viewModelScope,
-    started = SharingStarted.Eagerly,
-    initialValue = BrowserSettings(),
-  )
+  private val _settingsLoaded = MutableStateFlow(false)
+  val settingsLoaded: StateFlow<Boolean> = _settingsLoaded.asStateFlow()
+
+  val settings: StateFlow<BrowserSettings> = settingsRepo.settingsFlow
+    .onEach { _settingsLoaded.value = true }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.Eagerly,
+      initialValue = BrowserSettings(),
+    )
 
   val bookmarks: StateFlow<List<BookmarkEntity>> = localRepo.bookmarks.stateIn(
     scope = viewModelScope,
@@ -760,14 +766,30 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       }
 
       override fun onNewSession(s: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
+        val parentTab = _tabs.value.find { it.id == tabId }
+        val effectiveTabDesktop = (parentTab?.isDesktopMode == true) ||
+          settings.value.desktopModeEnabled ||
+          settings.value.defaultDesktopMode
+        if (ExternalAppGuard.isExternalAppTarget(uri)) {
+          handleExternalNavigationRequest(
+            targetUri = uri,
+            sourceUrl = parentTab?.url.orEmpty(),
+            hasUserGesture = true,
+            tabDesktopMode = effectiveTabDesktop,
+          )
+          return null
+        }
         val newTabId = UUID.randomUUID().toString()
         val newTab = TabState(
           id = newTabId,
           url = uri,
           title = UrlUtils.displayHost(uri).ifBlank { "Nueva pestaña" },
           isPrivate = isPrivate,
-          isDesktopMode = settings.value.defaultDesktopMode,
+          isDesktopMode = effectiveTabDesktop,
           isBitwardenVault = UrlUtils.isBitwardenVaultUrl(uri, settings.value.bitwardenServerUrl),
+          zoomPercent = settings.value.defaultZoomPercent,
+          spaceId = settings.value.activeSpaceId,
+          lastAccessed = System.currentTimeMillis(),
         )
         _tabs.update { it + newTab }
         _activeTabId.value = newTabId
@@ -1104,18 +1126,24 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
       val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
       val isMultiple = prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.MULTIPLE
+      val isFolder = prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.FOLDER
       val accepted = prompt.mimeTypes?.filter { it.isNotBlank() }?.toTypedArray() ?: emptyArray()
       val appCtx = getApplication<Application>()
       _pendingFileUpload.value = PendingFileUploadRequest(
         title = prompt.title?.takeIf { it.isNotBlank() }
-          ?: if (isMultiple) "Seleccionar archivos" else "Subir archivo",
+          ?: when {
+            isFolder -> "Seleccionar carpeta"
+            isMultiple -> "Seleccionar archivos"
+            else -> "Subir archivo"
+          },
         isMultiple = isMultiple,
+        isFolder = isFolder,
         mimeTypes = accepted,
         onSelectUris = { uris ->
           _pendingFileUpload.value = null
           if (uris.isEmpty()) {
             result.complete(prompt.dismiss())
-          } else if (isMultiple) {
+          } else if (isMultiple && !isFolder) {
             result.complete(prompt.confirm(appCtx, uris.toTypedArray()))
           } else {
             result.complete(prompt.confirm(appCtx, uris.first()))
