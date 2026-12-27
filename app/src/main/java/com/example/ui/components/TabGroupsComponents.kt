@@ -71,7 +71,7 @@ fun TabGroupFilterStrip(
       FilterChip(
         selected = selectedGroupId == null,
         onClick = { onSelectGroup(null) },
-        label = { Text("Todas (${laneTabs.size})", style = MaterialTheme.typography.labelMedium) },
+        label = { Text(com.example.ui.localizedUiText("Todas (${laneTabs.size})"), style = MaterialTheme.typography.labelMedium) },
         modifier = Modifier.testTag("tab_group_chip_all"),
       )
     }
@@ -91,7 +91,7 @@ fun TabGroupFilterStrip(
         },
         label = {
           Text(
-            text = "${group.name} ($count)",
+            text = com.example.ui.localizedUiText("${group.name} ($count)"),
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -124,7 +124,7 @@ fun TabGroupFilterStrip(
           )
           Spacer(Modifier.width(4.dp))
           Text(
-            text = "Grupo",
+            text = com.example.ui.localizedUiText("Grupo"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
           )
@@ -157,14 +157,14 @@ fun TabGroupEditorDialog(
         OutlinedTextField(
           value = nameDraft,
           onValueChange = { nameDraft = it },
-          label = { Text("Nombre del grupo") },
-          placeholder = { Text("Ej: Trabajo, Estudio, Compras") },
+          label = { Text(com.example.ui.localizedUiText("Nombre del grupo")) },
+          placeholder = { Text(com.example.ui.localizedUiText("Ej: Trabajo, Estudio, Compras")) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
           modifier = Modifier.fillMaxWidth().testTag("tab_group_name_input"),
         )
         Text(
-          text = "Color",
+          text = com.example.ui.localizedUiText("Color"),
           style = MaterialTheme.typography.labelMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -203,7 +203,7 @@ fun TabGroupEditorDialog(
           TextButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Eliminar grupo (conserva pestañas)", color = MaterialTheme.colorScheme.error)
+            Text(com.example.ui.localizedUiText("Eliminar grupo (conserva pestañas)"), color = MaterialTheme.colorScheme.error)
           }
         }
       }
@@ -212,11 +212,11 @@ fun TabGroupEditorDialog(
       Button(
         onClick = { onSave(nameDraft.trim().ifBlank { "Grupo" }, selectedColor) },
       ) {
-        Text("Guardar")
+        Text(com.example.ui.localizedUiText("Guardar"))
       }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss) { Text("Cancelar") }
+      TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cancelar")) }
     },
   )
 }
@@ -235,7 +235,7 @@ fun AssignTabGroupDialog(
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     title = {
       Text(
-        text = "Mover a grupo",
+        text = com.example.ui.localizedUiText("Mover a grupo"),
         style = MaterialTheme.typography.titleLarge,
         maxLines = 1,
       )
@@ -272,7 +272,7 @@ fun AssignTabGroupDialog(
           ) {
             Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Sin grupo", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(com.example.ui.localizedUiText("Sin grupo"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             if (tab.groupId == null) {
               Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
             }
@@ -329,12 +329,12 @@ fun AssignTabGroupDialog(
         ) {
           Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
-          Text("Crear nuevo grupo")
+          Text(com.example.ui.localizedUiText("Crear nuevo grupo"))
         }
       }
     },
     confirmButton = {
-      TextButton(onClick = onDismiss) { Text("Cerrar") }
+      TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cerrar")) }
     },
   )
 }

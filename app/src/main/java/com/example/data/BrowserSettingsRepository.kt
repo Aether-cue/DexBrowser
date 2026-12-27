@@ -22,6 +22,7 @@ class BrowserSettingsRepository(private val context: Context) {
     val SEARCH_ENGINE_ID = stringPreferencesKey("search_engine_id")
     val CUSTOM_SEARCH_TEMPLATE = stringPreferencesKey("custom_search_template")
     val THEME_MODE = stringPreferencesKey("theme_mode")
+    val APP_LANGUAGE = stringPreferencesKey("app_language")
     val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val MATERIAL_YOU_SEED = stringPreferencesKey("material_you_seed")
     val ACTIVE_CUSTOM_PALETTE_ID = stringPreferencesKey("active_custom_palette_id")
@@ -91,6 +92,7 @@ class BrowserSettingsRepository(private val context: Context) {
       themeMode = prefs[Keys.THEME_MODE]?.let { name ->
         ThemeMode.entries.find { it.name == name }
       } ?: ThemeMode.SYSTEM,
+      appLanguage = prefs[Keys.APP_LANGUAGE]?.takeIf { it in setOf("auto", "en", "es") } ?: "auto",
       dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
       materialYouSeed = prefs[Keys.MATERIAL_YOU_SEED]?.let { name ->
         MaterialYouSeed.entries.find { it.name == name }
@@ -181,6 +183,11 @@ class BrowserSettingsRepository(private val context: Context) {
 
   suspend fun updateThemeMode(mode: ThemeMode) {
     context.komaDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+  }
+
+  suspend fun updateAppLanguage(preference: String) {
+    val supported = preference.takeIf { it in setOf("auto", "en", "es") } ?: "auto"
+    context.komaDataStore.edit { it[Keys.APP_LANGUAGE] = supported }
   }
 
   suspend fun updateDynamicColor(enabled: Boolean) {
@@ -435,6 +442,7 @@ class BrowserSettingsRepository(private val context: Context) {
       prefs[Keys.SEARCH_ENGINE_ID] = settings.searchEngineId
       prefs[Keys.CUSTOM_SEARCH_TEMPLATE] = settings.customSearchTemplate
       prefs[Keys.THEME_MODE] = settings.themeMode.name
+      prefs[Keys.APP_LANGUAGE] = settings.appLanguage.takeIf { it in setOf("auto", "en", "es") } ?: "auto"
       prefs[Keys.DYNAMIC_COLOR] = settings.dynamicColor
       prefs[Keys.MATERIAL_YOU_SEED] = settings.materialYouSeed.name
       if (settings.activeCustomPaletteId != null) {

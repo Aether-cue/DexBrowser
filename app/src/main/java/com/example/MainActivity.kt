@@ -87,6 +87,7 @@ import com.example.data.TabState
 import com.example.data.ThemeMode
 import com.example.data.ToolbarMode
 import com.example.data.TranslateLanguageOption
+import com.example.data.WorkspaceStore
 import com.example.engine.AppIconManager
 import com.example.engine.UrlUtils
 import com.example.ui.BrowserViewModel
@@ -134,6 +135,10 @@ class MainActivity : ComponentActivity() {
 
   private val viewModel: BrowserViewModel by viewModels()
   private var isInPipMode by mutableStateOf(false)
+
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(AppLocaleManager.wrap(newBase, AppLocaleManager.savedPreference(newBase)))
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -242,6 +247,7 @@ private fun KomaAppRoot(
   val tabGroups by viewModel.tabGroups.collectAsStateWithLifecycle()
   val spaces by viewModel.spaces.collectAsStateWithLifecycle()
   val favorites by viewModel.favorites.collectAsStateWithLifecycle()
+  val dexStoreExtensionsOpenRequest by viewModel.dexStoreExtensionsOpenRequest.collectAsStateWithLifecycle()
   val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
   val installedWebApps by viewModel.installedWebApps.collectAsStateWithLifecycle()
   val webAppIcons by viewModel.webAppIcons.collectAsStateWithLifecycle()
@@ -667,9 +673,12 @@ private fun KomaAppRoot(
           } else if (!settings.onboardingCompleted) {
             DexOnboardingScreen(
               currentSettings = settings,
-              onComplete = { useDex, dyn, wp, engine, blockExt ->
+              onComplete = { useDex, dyn, wp, engine, blockExt, language ->
                 pulseHaptic()
-                viewModel.completeOnboarding(useDex, dyn, wp, engine, blockExt)
+                val languageChanged = settings.appLanguage != language
+                AppLocaleManager.savePreference(context, language)
+                viewModel.completeOnboarding(useDex, dyn, wp, engine, blockExt, language)
+                if (languageChanged) activity?.recreate()
               },
             )
           } else if (settings.desktopModeEnabled) {
@@ -730,6 +739,7 @@ private fun KomaAppRoot(
                   DesktopToolType.STORE -> DexStoreView(
                     installedWebApps = installedWebApps,
                     pinnedTaskbarAppIds = pinnedTaskbarAppIds,
+                    extensionOpenRequest = dexStoreExtensionsOpenRequest,
                     webAppIcons = webAppIcons,
                     pinnedDesktopAppIds = pinnedDesktopAppIds,
                     onInstallItem = { item, openNow, pinBar ->
@@ -865,7 +875,7 @@ private fun KomaAppRoot(
                       Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al navegador")
                     }
                     Text(
-                      text = "Gestor de archivos",
+                      text = com.example.ui.localizedUiText("Gestor de archivos"),
                       style = MaterialTheme.typography.titleMedium,
                     )
                   }
@@ -893,7 +903,7 @@ private fun KomaAppRoot(
                       Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al navegador")
                     }
                     Text(
-                      text = "Dex Store",
+                      text = com.example.ui.localizedUiText("Dex Store"),
                       style = MaterialTheme.typography.titleMedium,
                     )
                   }
@@ -901,6 +911,7 @@ private fun KomaAppRoot(
                   DexStoreView(
                     installedWebApps = installedWebApps,
                     pinnedTaskbarAppIds = pinnedTaskbarAppIds,
+                    extensionOpenRequest = dexStoreExtensionsOpenRequest,
                     webAppIcons = webAppIcons,
                     pinnedDesktopAppIds = pinnedDesktopAppIds,
                     onInstallItem = { item, openNow, pinBar ->
@@ -1198,13 +1209,13 @@ private fun KomaAppRoot(
           },
           confirmButton = {
             Button(onClick = { dlg.onConfirm(if (dlg.hasInput) inputText else null) }) {
-              Text("Aceptar")
+              Text(com.example.ui.localizedUiText("Aceptar"))
             }
           },
           dismissButton = if (dlg.isConfirm) {
             {
               TextButton(onClick = { dlg.onCancel() }) {
-                Text("Cancelar")
+                Text(com.example.ui.localizedUiText("Cancelar"))
               }
             }
           } else null,
@@ -1327,7 +1338,13 @@ private fun BrowserMainLayout(
               showShortcuts = settings.showNewTabShortcuts,
               onSelectSpace = { onPulseHaptic(); viewModel.switchSpace(it) },
               onOpenOmnibox = { viewModel.setOmniboxFocused(true) },
-              onNavigate = { viewModel.navigateTo(it) },
+              onNavigate = { url ->
+                if (url == WorkspaceStore.DEX_STORE_EXTENSIONS_URL) {
+                  viewModel.openDexStoreExtensions()
+                } else {
+                  viewModel.navigateTo(url)
+                }
+              },
               onOpenBitwarden = { viewModel.openBitwardenVault() },
               onOpenExtensions = { viewModel.setActiveScreen(ActiveScreen.Extensions) },
               onRetryDefaults = { viewModel.retryDefaultExtensions() },
@@ -1371,7 +1388,7 @@ private fun BrowserMainLayout(
                     modifier = Modifier.weight(1f),
                   )
                   TextButton(onClick = { viewModel.reloadOrStop() }) {
-                    Text("Reintentar")
+                    Text(com.example.ui.localizedUiText("Reintentar"))
                   }
                 }
               }

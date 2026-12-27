@@ -62,9 +62,11 @@ object AmoCatalogClient {
     query: String,
     category: AmoStoreCategory,
     pageSize: Int = 24,
+    language: String = Locale.getDefault().language,
   ): Result<List<AmoAddonItem>> = withContext(Dispatchers.IO) {
     val cleanQuery = query.trim()
-    val cacheKey = "${category.name}|$cleanQuery|$pageSize"
+    val apiLanguage = if (language.startsWith("en", ignoreCase = true)) "en-US" else "es"
+    val cacheKey = "$apiLanguage|${category.name}|$cleanQuery|$pageSize"
     synchronized(listCache) {
       listCache[cacheKey]?.let { return@withContext Result.success(it) }
     }
@@ -74,7 +76,7 @@ object AmoCatalogClient {
         "app=firefox",
         "type=extension",
         "page_size=$pageSize",
-        "lang=es",
+        "lang=${URLEncoder.encode(apiLanguage, "UTF-8")}",
       )
       if (cleanQuery.isNotBlank()) {
         params += "sort=relevance"

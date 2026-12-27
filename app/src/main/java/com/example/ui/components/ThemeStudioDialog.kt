@@ -128,7 +128,7 @@ fun ThemeStudioDialog(
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     icon = { Icon(Icons.Filled.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
     title = {
-      Text("Studio Material You (${palettes.size}/${CustomMaterialYouPalette.MAX_CUSTOM_PALETTES})")
+      Text(com.example.ui.localizedUiText("Studio Material You (${palettes.size}/${CustomMaterialYouPalette.MAX_CUSTOM_PALETTES})"))
     },
     text = {
       Column(
@@ -181,7 +181,7 @@ fun ThemeStudioDialog(
             ) {
               Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(4.dp))
-              Text("Nueva")
+              Text(com.example.ui.localizedUiText("Nueva"))
             }
           }
         }
@@ -233,7 +233,7 @@ fun ThemeStudioDialog(
                 color = previewScheme.primary,
               ) {
                 Text(
-                  text = "Botón principal",
+                  text = com.example.ui.localizedUiText("Botón principal"),
                   style = MaterialTheme.typography.labelMedium,
                   color = previewScheme.onPrimary,
                   modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -244,7 +244,7 @@ fun ThemeStudioDialog(
                 color = previewScheme.secondaryContainer,
               ) {
                 Text(
-                  text = "Contenedor",
+                  text = com.example.ui.localizedUiText("Contenedor"),
                   style = MaterialTheme.typography.labelMedium,
                   color = previewScheme.onSecondaryContainer,
                   modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -261,7 +261,7 @@ fun ThemeStudioDialog(
           OutlinedTextField(
             value = nameInput,
             onValueChange = { nameInput = it },
-            label = { Text("Nombre de la paleta") },
+            label = { Text(com.example.ui.localizedUiText("Nombre de la paleta")) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.weight(1f),
@@ -310,7 +310,7 @@ fun ThemeStudioDialog(
       ) {
         Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Guardar y usar")
+        Text(com.example.ui.localizedUiText("Guardar y usar"))
       }
     },
     dismissButton = {
@@ -322,9 +322,9 @@ fun ThemeStudioDialog(
             onDismiss()
           },
         ) {
-          Text("Usar sistema")
+          Text(com.example.ui.localizedUiText("Usar sistema"))
         }
-        TextButton(onClick = onDismiss) { Text("Cancelar") }
+        TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cancelar")) }
       }
     },
   )
@@ -382,13 +382,13 @@ fun SpaceEditorDialog(
         OutlinedTextField(
           value = name,
           onValueChange = { name = it },
-          label = { Text("Nombre del espacio") },
-          placeholder = { Text("Trabajo, Estudio, Gaming…") },
+          label = { Text(com.example.ui.localizedUiText("Nombre del espacio")) },
+          placeholder = { Text(com.example.ui.localizedUiText("Trabajo, Estudio, Gaming…")) },
           singleLine = true,
           shape = RoundedCornerShape(14.dp),
           modifier = Modifier.fillMaxWidth(),
         )
-        Text("Paleta propia del espacio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(com.example.ui.localizedUiText("Paleta propia del espacio"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
           MaterialYouSeed.entries.forEach { s ->
             FilterChip(
@@ -427,7 +427,7 @@ fun SpaceEditorDialog(
         },
         enabled = name.isNotBlank() || initialSpace != null,
       ) {
-        Text("Guardar")
+        Text(com.example.ui.localizedUiText("Guardar"))
       }
     },
     dismissButton = {
@@ -439,10 +439,10 @@ fun SpaceEditorDialog(
               onDismiss()
             },
           ) {
-            Text("Eliminar", color = MaterialTheme.colorScheme.error)
+            Text(com.example.ui.localizedUiText("Eliminar"), color = MaterialTheme.colorScheme.error)
           }
         }
-        TextButton(onClick = onDismiss) { Text("Cancelar") }
+        TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cancelar")) }
       }
     },
   )

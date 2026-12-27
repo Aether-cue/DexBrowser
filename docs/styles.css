@@ -974,3 +974,128 @@ footer {
     padding-bottom: 6px;
   }
 }
+
+
+/* Refinamientos visuales, accesibilidad y navegación móvil */
+:root {
+  --accent: #6248d8;
+  --accent-soft: #eeeaff;
+  --accent-on: #ffffff;
+}
+:root[data-theme="dark"] {
+  --accent: #b8a8ff;
+  --accent-soft: #29213f;
+  --accent-on: #1b1430;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #b8a8ff;
+    --accent-soft: #29213f;
+    --accent-on: #1b1430;
+  }
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+html {
+  scroll-padding-top: 90px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 4%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 34rem),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 45%, var(--bg)), var(--bg));
+}
+.hero-grid {
+  position: relative;
+  z-index: 1;
+}
+.kicker {
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.preview-shell,
+.panel,
+.icon-studio .launcher-sim {
+  box-shadow: var(--shadow-md);
+}
+.nav-links a:focus-visible,
+.footer-links a:focus-visible {
+  border-radius: 4px;
+}
+.nav-links a[aria-current="location"] {
+  color: var(--accent);
+}
+.logo-card[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+#copyFeedback:empty {
+  display: none;
+}
+#copyFeedback:not(:empty) {
+  min-height: 1.5em;
+  margin-top: 8px;
+}
+@media (max-width: 900px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding-top: 9px;
+  }
+  .brand {
+    order: 1;
+  }
+  .nav-actions {
+    order: 2;
+    margin-left: auto;
+  }
+  .nav-links {
+    order: 3;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 1px 2px 8px;
+    gap: 18px;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 640px) {
+  .nav-links {
+    display: flex;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .topbar-inner {
+    gap: 8px 12px;
+  }
+  .hero {
+    padding: 36px 0 34px;
+  }
+  .hero-actions > .btn {
+    flex: 1 1 100%;
+  }
+  .preview-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .mode-switch {
+    width: 100%;
+  }
+  .mode-tab {
+    flex: 1;
+    min-height: 40px;
+  }
+  .preview-stage {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

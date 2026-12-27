@@ -139,7 +139,7 @@ fun ConsoleTabContent(
       ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(
-            text = "Sin mensajes en la consola todavía.",
+            text = com.example.ui.localizedUiText("Sin mensajes en la consola todavía."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -244,7 +244,7 @@ fun ConsoleTabContent(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-        text = "›",
+        text = com.example.ui.localizedUiText("›"),
         fontFamily = FontFamily.Monospace,
         fontSize = 18.sp,
         color = MaterialTheme.colorScheme.primary,
@@ -275,7 +275,7 @@ fun ConsoleTabContent(
         decorationBox = { inner ->
           if (jsInput.isEmpty()) {
             Text(
-              text = "Ejecutar JS (ej: document.title)",
+              text = com.example.ui.localizedUiText("Ejecutar JS (ej: document.title)"),
               fontFamily = FontFamily.Monospace,
               fontSize = 12.sp,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -367,7 +367,7 @@ fun NetworkTabContent(
     if (filtered.isEmpty()) {
       Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
-          text = "No hay peticiones que coincidan.",
+          text = com.example.ui.localizedUiText("No hay peticiones que coincidan."),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -422,7 +422,7 @@ fun NetworkTabContent(
                       color = statusColor.copy(alpha = 0.14f),
                     ) {
                       Text(
-                        text = "${req.status}",
+                        text = com.example.ui.localizedUiText("${req.status}"),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold,
@@ -434,7 +434,7 @@ fun NetworkTabContent(
                 }
                 val sizeLabel = if (req.sizeBytes >= 1024) "${req.sizeBytes / 1024} KB" else "${req.sizeBytes} B"
                 Text(
-                  text = "${req.durationMs} ms · $sizeLabel",
+                  text = com.example.ui.localizedUiText("${req.durationMs} ms · $sizeLabel"),
                   fontFamily = FontFamily.Monospace,
                   fontSize = 10.5.sp,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -568,7 +568,7 @@ fun StorageTabContent(
       onDismissRequest = { editingItem = null },
       title = {
         Text(
-          text = "Editar $key",
+          text = com.example.ui.localizedUiText("Editar $key"),
           fontFamily = FontFamily.Monospace,
           style = MaterialTheme.typography.titleMedium,
           maxLines = 1,
@@ -579,7 +579,7 @@ fun StorageTabContent(
         OutlinedTextField(
           value = valueDraft,
           onValueChange = { valueDraft = it },
-          label = { Text("Valor ($scope)") },
+          label = { Text(com.example.ui.localizedUiText("Valor ($scope)")) },
           minLines = 2,
           maxLines = 6,
           textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
@@ -593,11 +593,11 @@ fun StorageTabContent(
             editingItem = null
           },
         ) {
-          Text("Guardar")
+          Text(com.example.ui.localizedUiText("Guardar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { editingItem = null }) { Text("Cancelar") }
+        TextButton(onClick = { editingItem = null }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -607,13 +607,13 @@ fun StorageTabContent(
     var valDraft by remember(scope) { mutableStateOf("") }
     AlertDialog(
       onDismissRequest = { addingScope = null },
-      title = { Text("Añadir a $scope") },
+      title = { Text(com.example.ui.localizedUiText("Añadir a $scope")) },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           OutlinedTextField(
             value = keyDraft,
             onValueChange = { keyDraft = it },
-            label = { Text("Clave") },
+            label = { Text(com.example.ui.localizedUiText("Clave")) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
@@ -621,7 +621,7 @@ fun StorageTabContent(
           OutlinedTextField(
             value = valDraft,
             onValueChange = { valDraft = it },
-            label = { Text("Valor") },
+            label = { Text(com.example.ui.localizedUiText("Valor")) },
             minLines = 2,
             maxLines = 5,
             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
@@ -637,11 +637,11 @@ fun StorageTabContent(
             addingScope = null
           },
         ) {
-          Text("Guardar")
+          Text(com.example.ui.localizedUiText("Guardar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { addingScope = null }) { Text("Cancelar") }
+        TextButton(onClick = { addingScope = null }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -666,7 +666,7 @@ private fun StorageSectionHeader(
     TextButton(onClick = onAdd) {
       Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
       Spacer(Modifier.width(4.dp))
-      Text("Añadir", fontSize = 12.sp)
+      Text(com.example.ui.localizedUiText("Añadir"), fontSize = 12.sp)
     }
   }
 }

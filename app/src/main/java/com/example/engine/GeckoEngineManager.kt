@@ -200,7 +200,11 @@ class GeckoEngineManager(private val appContext: Context) {
     }
   }
 
-  fun createSession(isPrivate: Boolean, desktopMode: Boolean): GeckoSession {
+  fun createSession(
+    isPrivate: Boolean,
+    desktopMode: Boolean,
+    openImmediately: Boolean = true,
+  ): GeckoSession {
     val sessionSettings = GeckoSessionSettings.Builder()
       .usePrivateMode(isPrivate)
       .useTrackingProtection(true)
@@ -210,7 +214,7 @@ class GeckoEngineManager(private val appContext: Context) {
       )
       .build()
     return GeckoSession(sessionSettings).apply {
-      open(runtime)
+      if (openImmediately) open(runtime)
       inspectorBridge.attachToSession(this)
       attachExtensionsToSession(this)
     }

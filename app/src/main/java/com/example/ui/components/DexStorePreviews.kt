@@ -28,14 +28,26 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Functions
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.GridOn
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Slideshow
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.VideoCall
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,6 +96,25 @@ fun dexStoreIconForKey(iconKey: String): ImageVector = when (iconKey) {
   "regex101" -> Icons.Filled.Terminal
   "desmos" -> Icons.Filled.Functions
   "stackedit" -> Icons.Filled.EditNote
+  "canva" -> Icons.Filled.Brush
+  "notion" -> Icons.Filled.EditNote
+  "figma" -> Icons.Filled.Draw
+  "google_docs" -> Icons.AutoMirrored.Filled.MenuBook
+  "google_drive" -> Icons.Filled.FolderOpen
+  "gmail" -> Icons.Filled.Email
+  "google_calendar" -> Icons.Filled.CalendarMonth
+  "google_sheets" -> Icons.Filled.GridOn
+  "google_slides" -> Icons.Filled.Slideshow
+  "google_keep" -> Icons.Filled.Lightbulb
+  "google_meet" -> Icons.Filled.VideoCall
+  "google_photos" -> Icons.Filled.PhotoLibrary
+  "dropbox" -> Icons.Filled.Cloud
+  "zoom" -> Icons.Filled.VideoCall
+  "spotify" -> Icons.Filled.Headphones
+  "microsoft_365" -> Icons.AutoMirrored.Filled.MenuBook
+  "slack" -> Icons.Filled.Chat
+  "trello" -> Icons.Filled.CheckCircle
+  "miro" -> Icons.Filled.Draw
   else -> Icons.Filled.Public
 }
 
@@ -218,7 +249,7 @@ fun DexStoreScreenshotCard(
           Box(contentAlignment = Alignment.Center) {
             Icon(
               imageVector = Icons.Filled.ZoomIn,
-              contentDescription = "Ampliar captura",
+              contentDescription = com.example.ui.localizedUiText("Ampliar captura"),
               tint = Color.White,
               modifier = Modifier.size(16.dp),
             )
@@ -228,13 +259,13 @@ fun DexStoreScreenshotCard(
     }
     Column(modifier = Modifier.padding(horizontal = 4.dp)) {
       Text(
-        text = screenshot.title,
+        text = com.example.ui.localizedUiText(screenshot.title),
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
       Text(
-        text = screenshot.caption,
+        text = com.example.ui.localizedUiText(screenshot.caption),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
@@ -766,19 +797,19 @@ fun DexStoreScreenshotLightbox(
         ) {
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = "${item.title} · ${shot.title}",
+              text = "${item.title} · ${com.example.ui.localizedUiText(shot.title)}",
               style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
             Text(
-              text = shot.caption,
+              text = com.example.ui.localizedUiText(shot.caption),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
           IconButton(onClick = onDismiss, modifier = Modifier.testTag("store_lightbox_close")) {
-            Icon(Icons.Filled.Close, contentDescription = "Cerrar captura")
+            Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cerrar captura"))
           }
         }
 
@@ -806,7 +837,7 @@ fun DexStoreScreenshotLightbox(
             enabled = currentIndex > 0,
             modifier = Modifier.testTag("store_lightbox_prev"),
           ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Captura anterior")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Captura anterior"))
           }
 
           Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -828,7 +859,7 @@ fun DexStoreScreenshotLightbox(
             enabled = currentIndex < item.screenshots.lastIndex,
             modifier = Modifier.testTag("store_lightbox_next"),
           ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Siguiente captura")
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = com.example.ui.localizedUiText("Siguiente captura"))
           }
         }
       }

@@ -1,5 +1,15 @@
 # Changelog — DexBrowser
 
+## 2026-12-26 — README, sitio y acceso directo Dex Store
+### Cambios
+- `README.md` reescrito en inglés; `docs/index.html` y `docs/styles.css` mejorados para instrucciones, navegación móvil, accesibilidad y estados de foco/tema.
+- El acceso inicial «Add-ons» se sustituye por «Dex Store» y migra solo si coincide con el id y URL AMO predeterminados; conserva el lugar en la lista. Abre la sección Extensiones sin cambiar la pantalla Extensiones de Ajustes.
+
+### Diagnóstico y verificación
+- El único stack de cierre encontrado es de un build anterior (`Only one GeckoRuntime instance is allowed`); hace falta un logcat de la versión actual para confirmar causa.
+- Validación estática del sitio: HTML parseable, IDs únicos, enlaces internos válidos y JavaScript/CSS con sintaxis revisada.
+- Las pruebas Android no pudieron iniciar en este entorno por falta de Android SDK (`ANDROID_HOME` o `local.properties` con `sdk.dir`).
+
 ## 2026-12-26 — Consolidación v3, Seguridad P0/P1, Rebrand y Flujo Dex
 ### Documentación y CI/CD
 - Creada carpeta `.agents/` con `README.md`, `AUDIT.md`, `SPEC_DEXBROWSER_V3.md`, `ICON_CONCEPTS.md`, `CHANGELOG.md` y `NEXT_STEPS.md`.

@@ -137,7 +137,7 @@ fun InstallWebAppDialog(
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         Text(
-          text = "Funciona en cualquier sitio web, incluso sin PWA. Se abre en su propia ventana independiente.",
+          text = com.example.ui.localizedUiText("Funciona en cualquier sitio web, incluso sin PWA. Se abre en su propia ventana independiente."),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -145,7 +145,7 @@ fun InstallWebAppDialog(
         OutlinedTextField(
           value = title,
           onValueChange = { title = it.take(36) },
-          label = { Text("Nombre de la app") },
+          label = { Text(com.example.ui.localizedUiText("Nombre de la app")) },
           leadingIcon = { Icon(Icons.Filled.Title, contentDescription = null) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
@@ -157,8 +157,8 @@ fun InstallWebAppDialog(
         OutlinedTextField(
           value = url,
           onValueChange = { url = it },
-          label = { Text("Dirección web") },
-          placeholder = { Text("https://ejemplo.com") },
+          label = { Text(com.example.ui.localizedUiText("Dirección web")) },
+          placeholder = { Text(com.example.ui.localizedUiText("https://ejemplo.com")) },
           leadingIcon = { Icon(Icons.Filled.Link, contentDescription = null) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
@@ -169,7 +169,7 @@ fun InstallWebAppDialog(
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(
-            text = "Color del icono",
+            text = com.example.ui.localizedUiText("Color del icono"),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -260,7 +260,7 @@ fun InstallWebAppDialog(
     },
     dismissButton = {
       TextButton(onClick = onDismiss) {
-        Text("Cancelar")
+        Text(com.example.ui.localizedUiText("Cancelar"))
       }
     },
   )
@@ -339,7 +339,7 @@ fun DownloadConfirmDialog(request: PendingDownloadConfirm) {
     },
     title = {
       Text(
-        text = "¿Descargar archivo?",
+        text = com.example.ui.localizedUiText("¿Descargar archivo?"),
         style = MaterialTheme.typography.titleLarge,
       )
     },
@@ -367,7 +367,7 @@ fun DownloadConfirmDialog(request: PendingDownloadConfirm) {
             )
             if (host.isNotBlank()) {
               Text(
-                text = "Origen: $host",
+                text = com.example.ui.localizedUiText("Origen: $host"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
               )
@@ -381,7 +381,7 @@ fun DownloadConfirmDialog(request: PendingDownloadConfirm) {
         onClick = request.onConfirm,
         modifier = Modifier.testTag("download_confirm_button"),
       ) {
-        Text("Descargar")
+        Text(com.example.ui.localizedUiText("Descargar"))
       }
     },
     dismissButton = {
@@ -389,7 +389,7 @@ fun DownloadConfirmDialog(request: PendingDownloadConfirm) {
         onClick = request.onCancel,
         modifier = Modifier.testTag("download_cancel_button"),
       ) {
-        Text("Cancelar")
+        Text(com.example.ui.localizedUiText("Cancelar"))
       }
     },
   )
@@ -429,7 +429,7 @@ fun ClearDataDialog(
     },
     title = {
       Text(
-        text = "Borrar datos de navegación",
+        text = com.example.ui.localizedUiText("Borrar datos de navegación"),
         style = MaterialTheme.typography.titleLarge,
       )
     },
@@ -464,12 +464,12 @@ fun ClearDataDialog(
         },
         modifier = Modifier.testTag("clear_data_confirm_button"),
       ) {
-        Text("Borrar")
+        Text(com.example.ui.localizedUiText("Borrar"))
       }
     },
     dismissButton = {
       TextButton(onClick = onDismiss) {
-        Text("Cancelar")
+        Text(com.example.ui.localizedUiText("Cancelar"))
       }
     },
   )

@@ -124,10 +124,10 @@ fun BookmarksScreen(
       TopAppBar(
         title = {
           Column {
-            Text("Marcadores", style = MaterialTheme.typography.titleLarge)
+            Text(com.example.ui.localizedUiText("Marcadores"), style = MaterialTheme.typography.titleLarge)
             if (bookmarks.isNotEmpty()) {
               Text(
-                text = "${bookmarks.size} guardados",
+                text = com.example.ui.localizedUiText("${bookmarks.size} guardados"),
                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -181,7 +181,7 @@ fun BookmarksScreen(
           OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Buscar en marcadores…") },
+            placeholder = { Text(com.example.ui.localizedUiText("Buscar en marcadores…")) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotBlank()) {
               {
@@ -213,7 +213,7 @@ fun BookmarksScreen(
               FilterChip(
                 selected = selectedFolder == null,
                 onClick = { selectedFolder = null },
-                label = { Text("Todas (${bookmarks.size})") },
+                label = { Text(com.example.ui.localizedUiText("Todas (${bookmarks.size})")) },
               )
             }
             items(folders) { folder ->
@@ -339,7 +339,7 @@ fun BookmarkEditorDialog(
         OutlinedTextField(
           value = title,
           onValueChange = { title = it },
-          label = { Text("Título") },
+          label = { Text(com.example.ui.localizedUiText("Título")) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
           modifier = Modifier.fillMaxWidth(),
@@ -347,7 +347,7 @@ fun BookmarkEditorDialog(
         OutlinedTextField(
           value = url,
           onValueChange = { url = it },
-          label = { Text("Dirección URL") },
+          label = { Text(com.example.ui.localizedUiText("Dirección URL")) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
           modifier = Modifier.fillMaxWidth(),
@@ -355,7 +355,7 @@ fun BookmarkEditorDialog(
         OutlinedTextField(
           value = folder,
           onValueChange = { folder = it },
-          label = { Text("Carpeta") },
+          label = { Text(com.example.ui.localizedUiText("Carpeta")) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
           modifier = Modifier.fillMaxWidth(),
@@ -364,11 +364,11 @@ fun BookmarkEditorDialog(
     },
     confirmButton = {
       Button(onClick = { if (url.isNotBlank()) onSave(title.trim(), url.trim(), folder.trim().ifBlank { "General" }) }) {
-        Text("Guardar")
+        Text(com.example.ui.localizedUiText("Guardar"))
       }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss) { Text("Cancelar") }
+      TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cancelar")) }
     },
   )
 }
@@ -405,10 +405,10 @@ fun HistoryScreen(
       TopAppBar(
         title = {
           Column {
-            Text("Historial", style = MaterialTheme.typography.titleLarge)
+            Text(com.example.ui.localizedUiText("Historial"), style = MaterialTheme.typography.titleLarge)
             if (history.isNotEmpty()) {
               Text(
-                text = "${history.size} visitas",
+                text = com.example.ui.localizedUiText("${history.size} visitas"),
                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -448,7 +448,7 @@ fun HistoryScreen(
           OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Buscar en el historial…") },
+            placeholder = { Text(com.example.ui.localizedUiText("Buscar en el historial…")) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotBlank()) {
               {
@@ -532,7 +532,7 @@ fun HistoryScreen(
                     Column(modifier = Modifier.weight(1f)) {
                       Text(entry.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                       Text(
-                        "$timeStr · ${UrlUtils.displayHost(entry.url).ifBlank { entry.url }}",
+                        com.example.ui.localizedUiText("$timeStr · ${UrlUtils.displayHost(entry.url).ifBlank { entry.url }}"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -557,13 +557,13 @@ fun HistoryScreen(
       onDismissRequest = { confirmClear = false },
       shape = RoundedCornerShape(28.dp),
       containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-      title = { Text("Limpiar historial") },
-      text = { Text("¿Eliminar todas las entradas del historial guardado en este dispositivo?") },
+      title = { Text(com.example.ui.localizedUiText("Limpiar historial")) },
+      text = { Text(com.example.ui.localizedUiText("¿Eliminar todas las entradas del historial guardado en este dispositivo?")) },
       confirmButton = {
-        Button(onClick = { onClearAll(); confirmClear = false }) { Text("Limpiar") }
+        Button(onClick = { onClearAll(); confirmClear = false }) { Text(com.example.ui.localizedUiText("Limpiar")) }
       },
       dismissButton = {
-        TextButton(onClick = { confirmClear = false }) { Text("Cancelar") }
+        TextButton(onClick = { confirmClear = false }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -593,10 +593,10 @@ fun DownloadsScreen(
       TopAppBar(
         title = {
           Column {
-            Text("Descargas", style = MaterialTheme.typography.titleLarge)
+            Text(com.example.ui.localizedUiText("Descargas"), style = MaterialTheme.typography.titleLarge)
             if (downloads.isNotEmpty()) {
               Text(
-                text = "${downloads.size} archivos",
+                text = com.example.ui.localizedUiText("${downloads.size} archivos"),
                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -783,7 +783,7 @@ fun DownloadsScreen(
                           .clip(RoundedCornerShape(3.dp)),
                       )
                       Text(
-                        text = "${(fraction * 100).toInt()}%",
+                        text = com.example.ui.localizedUiText("${(fraction * 100).toInt()}%"),
                         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.primary,
                       )

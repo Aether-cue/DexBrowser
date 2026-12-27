@@ -155,7 +155,7 @@ fun InspectorPanel(
           Spacer(Modifier.width(6.dp))
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = "Inspector",
+              text = com.example.ui.localizedUiText("Inspector"),
               style = MaterialTheme.typography.titleSmall,
               fontWeight = FontWeight.SemiBold,
               maxLines = 1,
@@ -253,7 +253,7 @@ fun InspectorPanel(
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(
-            text = "Toca cualquier elemento de la página para inspeccionar y editar.",
+            text = com.example.ui.localizedUiText("Toca cualquier elemento de la página para inspeccionar y editar."),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -267,7 +267,7 @@ fun InspectorPanel(
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(
-            text = "Edición directa activa: toca cualquier texto de la web para escribir.",
+            text = com.example.ui.localizedUiText("Edición directa activa: toca cualquier texto de la web para escribir."),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -361,7 +361,7 @@ fun InspectorPanel(
               ) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Recargar página")
+                Text(com.example.ui.localizedUiText("Recargar página"))
               }
             }
           }
@@ -569,7 +569,7 @@ private fun ElementsTabContent(
           if (node.text.isNotBlank()) {
             Spacer(Modifier.width(6.dp))
             Text(
-              text = "\"${node.text}\"",
+              text = com.example.ui.localizedUiText("\"${node.text}\""),
               fontFamily = FontFamily.Monospace,
               fontSize = 10.5.sp,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -583,7 +583,7 @@ private fun ElementsTabContent(
           if (node.childCount > 0) {
             Spacer(Modifier.width(4.dp))
             Text(
-              text = "${node.childCount}",
+              text = com.example.ui.localizedUiText("${node.childCount}"),
               fontFamily = FontFamily.Monospace,
               fontSize = 9.5.sp,
               color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),

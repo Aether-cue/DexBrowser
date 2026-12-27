@@ -117,11 +117,11 @@ fun ExtensionFloatingMenuDialog(
           Spacer(Modifier.width(10.dp))
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = "Extensiones",
+              text = com.example.ui.localizedUiText("Extensiones"),
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = "${readyExtensions.size} activas · panel flotante o página",
+              text = com.example.ui.localizedUiText("${readyExtensions.size} activas · panel flotante o página"),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -135,7 +135,7 @@ fun ExtensionFloatingMenuDialog(
           ) {
             Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Gestionar")
+            Text(com.example.ui.localizedUiText("Gestionar"))
           }
           IconButton(onClick = onDismiss, modifier = Modifier.testTag("floating_menu_close")) {
             Icon(Icons.Filled.Close, contentDescription = "Cerrar menú de extensiones")
@@ -167,12 +167,12 @@ fun ExtensionFloatingMenuDialog(
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                       Text(
-                        text = "Bitwarden",
+                        text = com.example.ui.localizedUiText("Bitwarden"),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                       )
                       Text(
-                        text = "Inicia sesión en la extensión y rellena contraseñas",
+                        text = com.example.ui.localizedUiText("Inicia sesión en la extensión y rellena contraseñas"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                       )
@@ -191,7 +191,7 @@ fun ExtensionFloatingMenuDialog(
                     ) {
                       Icon(Icons.Filled.WebAsset, contentDescription = null, modifier = Modifier.size(16.dp))
                       Spacer(Modifier.width(6.dp))
-                      Text("Flotante")
+                      Text(com.example.ui.localizedUiText("Flotante"))
                     }
                     OutlinedButton(
                       onClick = { onOpenAsPage(bitwarden.id) },
@@ -201,7 +201,7 @@ fun ExtensionFloatingMenuDialog(
                     ) {
                       Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                       Spacer(Modifier.width(6.dp))
-                      Text("Página")
+                      Text(com.example.ui.localizedUiText("Página"))
                     }
                   }
                   Spacer(Modifier.height(6.dp))
@@ -213,7 +213,7 @@ fun ExtensionFloatingMenuDialog(
                   ) {
                     Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Abrir bóveda web (vault.bitwarden)")
+                    Text(com.example.ui.localizedUiText("Abrir bóveda web (vault.bitwarden)"))
                   }
                 }
               }
@@ -234,7 +234,7 @@ fun ExtensionFloatingMenuDialog(
                   CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                   Spacer(Modifier.width(10.dp))
                   Text(
-                    text = "Instalando ${installingExtensions.joinToString(", ") { it.name }}…",
+                    text = com.example.ui.localizedUiText("Instalando ${installingExtensions.joinToString("), ") { it.name }}…",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -252,12 +252,12 @@ fun ExtensionFloatingMenuDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
               ) {
                 Text(
-                  text = "No hay extensiones activas",
+                  text = com.example.ui.localizedUiText("No hay extensiones activas"),
                   style = MaterialTheme.typography.titleSmall,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                  text = "Instala o activa Bitwarden, uBlock Origin o cualquier .xpi desde Gestionar.",
+                  text = com.example.ui.localizedUiText("Instala o activa Bitwarden, uBlock Origin o cualquier .xpi desde Gestionar."),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -266,7 +266,7 @@ fun ExtensionFloatingMenuDialog(
                   onDismiss()
                   onManageExtensions()
                 }) {
-                  Text("Ir a Extensiones")
+                  Text(com.example.ui.localizedUiText("Ir a Extensiones"))
                 }
               }
             }

@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.AlertDialog
@@ -218,13 +219,13 @@ fun NewTabPage(
           }
           Spacer(Modifier.height(14.dp))
           Text(
-            text = "Navegación privada",
+            text = com.example.ui.localizedUiText("Navegación privada"),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
           )
           Spacer(Modifier.height(6.dp))
           Text(
-            text = "DexBrowser no guarda historial, cookies ni búsquedas al cerrar estas pestañas.",
+            text = com.example.ui.localizedUiText("DexBrowser no guarda historial, cookies ni búsquedas al cerrar estas pestañas."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -291,7 +292,7 @@ fun NewTabPage(
             )
             Spacer(Modifier.width(12.dp))
             Text(
-              text = "Buscar en $searchEngineName o escribir URL",
+              text = com.example.ui.localizedUiText("Buscar en $searchEngineName o escribir URL"),
               style = MaterialTheme.typography.bodyLarge,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               maxLines = 1,
@@ -324,12 +325,12 @@ fun NewTabPage(
           ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               Text(
-                text = "Favoritos",
+                text = com.example.ui.localizedUiText("Favoritos"),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "${favorites.size}/${WorkspaceStore.MAX_FAVORITES}",
+                text = com.example.ui.localizedUiText("${favorites.size}/${WorkspaceStore.MAX_FAVORITES}"),
                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -408,12 +409,12 @@ fun NewTabPage(
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(
-              text = "Apps web",
+              text = com.example.ui.localizedUiText("Apps web"),
               style = MaterialTheme.typography.titleSmall,
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-              text = "${installedWebApps.size}",
+              text = com.example.ui.localizedUiText("${installedWebApps.size}"),
               style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -560,7 +561,7 @@ fun NewTabPage(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                  text = "Sin conexión para instalar extensiones · Reintentar",
+                  text = com.example.ui.localizedUiText("Sin conexión para instalar extensiones · Reintentar"),
                   style = MaterialTheme.typography.labelMedium,
                   color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -574,7 +575,7 @@ fun NewTabPage(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                  text = "uBlock Origin y Bitwarden activos",
+                  text = com.example.ui.localizedUiText("uBlock Origin y Bitwarden activos"),
                   style = MaterialTheme.typography.labelMedium,
                   color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -602,7 +603,7 @@ fun NewTabPage(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                  text = "Protección contra rastreo activa · Extensiones",
+                  text = com.example.ui.localizedUiText("Protección contra rastreo activa · Extensiones"),
                   style = MaterialTheme.typography.labelMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -664,6 +665,7 @@ private fun FavoriteTile(
     val u = favorite.url.lowercase()
     when {
       favorite.isBitwarden -> Icons.Filled.VpnKey
+      u == WorkspaceStore.DEX_STORE_EXTENSIONS_URL -> Icons.Filled.Storefront
       u.contains("addons.mozilla.org") -> Icons.Filled.Extension
       u.contains("wikipedia") -> Icons.Filled.MenuBook
       u.contains("github") -> Icons.Filled.Code
@@ -818,7 +820,7 @@ private fun AddFavoriteTile(
     }
     Spacer(Modifier.height(6.dp))
     Text(
-      text = "Añadir",
+      text = com.example.ui.localizedUiText("Añadir"),
       style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       maxLines = 1,
@@ -850,7 +852,7 @@ private fun FavoriteEditorDialog(
         OutlinedTextField(
           value = titleDraft,
           onValueChange = { titleDraft = it },
-          label = { Text("Nombre") },
+          label = { Text(com.example.ui.localizedUiText("Nombre")) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
           modifier = Modifier.fillMaxWidth().testTag("favorite_title_input"),
@@ -858,15 +860,15 @@ private fun FavoriteEditorDialog(
         OutlinedTextField(
           value = urlDraft,
           onValueChange = { urlDraft = it },
-          label = { Text("Dirección URL") },
-          placeholder = { Text("https://ejemplo.com") },
+          label = { Text(com.example.ui.localizedUiText("Dirección URL")) },
+          placeholder = { Text(com.example.ui.localizedUiText("https://ejemplo.com")) },
           singleLine = true,
           shape = RoundedCornerShape(16.dp),
           modifier = Modifier.fillMaxWidth().testTag("favorite_url_input"),
         )
         if (bookmarks.isNotEmpty() && !showDelete) {
           Text(
-            text = "O elige un marcador:",
+            text = com.example.ui.localizedUiText("O elige un marcador:"),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -892,7 +894,7 @@ private fun FavoriteEditorDialog(
           TextButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Quitar favorito", color = MaterialTheme.colorScheme.error)
+            Text(com.example.ui.localizedUiText("Quitar favorito"), color = MaterialTheme.colorScheme.error)
           }
         }
       }
@@ -902,11 +904,11 @@ private fun FavoriteEditorDialog(
         enabled = urlDraft.isNotBlank(),
         onClick = { onSave(titleDraft, urlDraft) },
       ) {
-        Text("Guardar")
+        Text(com.example.ui.localizedUiText("Guardar"))
       }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss) { Text("Cancelar") }
+      TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cancelar")) }
     },
   )
 }

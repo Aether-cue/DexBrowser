@@ -168,7 +168,7 @@ fun QuickAccessCarouselTabs(
           FilterChip(
             selected = !showPrivate,
             onClick = { showPrivate = false },
-            label = { Text("Normales (${normalTabs.size})") },
+            label = { Text(com.example.ui.localizedUiText("Normales (${normalTabs.size})")) },
             leadingIcon = {
               Icon(Icons.Filled.Public, contentDescription = null, modifier = Modifier.size(18.dp))
             },
@@ -180,7 +180,7 @@ fun QuickAccessCarouselTabs(
               showPrivate = true
               selectedGroupId = null
             },
-            label = { Text("Privadas (${privateTabs.size})") },
+            label = { Text(com.example.ui.localizedUiText("Privadas (${privateTabs.size})")) },
             leadingIcon = {
               Icon(Icons.Filled.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
             },
@@ -215,7 +215,7 @@ fun QuickAccessCarouselTabs(
         OutlinedTextField(
           value = searchQuery,
           onValueChange = { searchQuery = it },
-          placeholder = { Text("Buscar pestañas…") },
+          placeholder = { Text(com.example.ui.localizedUiText("Buscar pestañas…")) },
           leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
           trailingIcon = if (searchQuery.isNotBlank()) {
             {
@@ -259,7 +259,7 @@ fun QuickAccessCarouselTabs(
               modifier = Modifier.size(14.dp),
             )
             Text(
-              text = "Limpiar $duplicateCount duplicada(s)",
+              text = com.example.ui.localizedUiText("Limpiar $duplicateCount duplicada(s)"),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -276,7 +276,7 @@ fun QuickAccessCarouselTabs(
             FilterChip(
               selected = selectedSpaceFilter == null,
               onClick = { selectedSpaceFilter = null },
-              label = { Text("Todos", style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText("Todos"), style = MaterialTheme.typography.labelSmall) },
             )
           }
           items(spaces, key = { it.id }) { sp ->
@@ -330,7 +330,7 @@ fun QuickAccessCarouselTabs(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-              text = "Crea una pestaña o pulsa el botón central para volver.",
+              text = com.example.ui.localizedUiText("Crea una pestaña o pulsa el botón central para volver."),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -530,7 +530,7 @@ fun QuickAccessCarouselTabs(
           label = "carousel_page_indicator",
         ) { (current, total) ->
           Text(
-            text = "$current / $total",
+            text = com.example.ui.localizedUiText("$current / $total"),
             style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp),

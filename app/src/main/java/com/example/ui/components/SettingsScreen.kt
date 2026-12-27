@@ -259,9 +259,9 @@ fun SettingsScreen(
       TopAppBar(
         title = {
           Column {
-            Text("Ajustes", style = MaterialTheme.typography.titleLarge)
+            Text(com.example.ui.localizedUiText("Ajustes"), style = MaterialTheme.typography.titleLarge)
             Text(
-              text = "${settings.activeSearchEngine().displayName} · ETP ${settings.trackingLevel.label} · ${installedWebApps.size} apps",
+              text = com.example.ui.localizedUiText("${settings.activeSearchEngine().displayName} · ETP ${settings.trackingLevel.label} · ${installedWebApps.size} apps"),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -297,7 +297,7 @@ fun SettingsScreen(
             OutlinedTextField(
               value = searchQuery,
               onValueChange = { searchQuery = it },
-              placeholder = { Text("Buscar en ajustes…") },
+              placeholder = { Text(com.example.ui.localizedUiText("Buscar en ajustes…")) },
               leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
               trailingIcon = if (searchQuery.isNotBlank()) {
                 {
@@ -353,7 +353,7 @@ fun SettingsScreen(
               modifier = Modifier.fillMaxWidth(),
             ) {
               Text(
-                text = "Entorno de escritorio Dex activo (optimizado para tablets en horizontal). La disposición móvil está oculta temporalmente.",
+                text = com.example.ui.localizedUiText("Entorno de escritorio Dex activo (optimizado para tablets en horizontal). La disposición móvil está oculta temporalmente."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -383,7 +383,7 @@ fun SettingsScreen(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-              text = "Paleta de color Material You",
+              text = com.example.ui.localizedUiText("Paleta de color Material You"),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -518,7 +518,7 @@ fun SettingsScreen(
             ) {
               Column(modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)) {
                 Text(
-                  text = "Intensidad en sitios web",
+                  text = com.example.ui.localizedUiText("Intensidad en sitios web"),
                   style = MaterialTheme.typography.labelMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -604,7 +604,7 @@ fun SettingsScreen(
             icon = Icons.Filled.AddToHomeScreen,
           ) {
             Text(
-              text = "Las apps web se abren directamente en ventanas de DexBrowser y pueden fijarse al escritorio o a la barra de tareas. Las PWA independientes están ocultas temporalmente.",
+              text = com.example.ui.localizedUiText("Las apps web se abren directamente en ventanas de DexBrowser y pueden fijarse al escritorio o a la barra de tareas. Las PWA independientes están ocultas temporalmente."),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -627,7 +627,7 @@ fun SettingsScreen(
                     modifier = Modifier.size(22.dp),
                   )
                   Text(
-                    text = "Aún no tienes accesos directos. Abre Dex Store o pulsa «Instalar en Dex» desde cualquier ventana web.",
+                    text = com.example.ui.localizedUiText("Aún no tienes accesos directos. Abre Dex Store o pulsa «Instalar en Dex» desde cualquier ventana web."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -718,7 +718,7 @@ fun SettingsScreen(
             ) {
               Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Añadir acceso directo a Dex")
+              Text(com.example.ui.localizedUiText("Añadir acceso directo a Dex"))
             }
           }
         }
@@ -752,7 +752,7 @@ fun SettingsScreen(
                 OutlinedTextField(
                   value = customSearchInput,
                   onValueChange = { customSearchInput = it },
-                  label = { Text("Plantilla (usa %s para la consulta)") },
+                  label = { Text(com.example.ui.localizedUiText("Plantilla (usa %s para la consulta)")) },
                   singleLine = true,
                   shape = RoundedCornerShape(16.dp),
                   modifier = Modifier.fillMaxWidth(),
@@ -760,7 +760,7 @@ fun SettingsScreen(
                 TextButton(
                   onClick = { onSearchEngineChange(SearchEnginePreset.CUSTOM.id, customSearchInput) },
                 ) {
-                  Text("Aplicar motor personalizado")
+                  Text(com.example.ui.localizedUiText("Aplicar motor personalizado"))
                 }
               }
             }
@@ -773,7 +773,7 @@ fun SettingsScreen(
             )
             if (recentSearchCount > 0) {
               TextButton(onClick = onClearRecentSearches) {
-                Text("Limpiar búsquedas recientes")
+                Text(com.example.ui.localizedUiText("Limpiar búsquedas recientes"))
               }
             }
             SettingsDivider()
@@ -781,7 +781,7 @@ fun SettingsScreen(
               OutlinedTextField(
                 value = homePageInput,
                 onValueChange = { homePageInput = it },
-                label = { Text("Página de inicio (vacío = Nueva pestaña)") },
+                label = { Text(com.example.ui.localizedUiText("Página de inicio (vacío = Nueva pestaña)")) },
                 leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
@@ -789,7 +789,7 @@ fun SettingsScreen(
               )
               Spacer(Modifier.width(6.dp))
               TextButton(onClick = { onHomePageUrlChange(homePageInput) }) {
-                Text("Guardar")
+                Text(com.example.ui.localizedUiText("Guardar"))
               }
             }
           }
@@ -805,7 +805,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Security,
           ) {
             Text(
-              text = "Protección contra rastreo (ETP)",
+              text = com.example.ui.localizedUiText("Protección contra rastreo (ETP)"),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -815,7 +815,7 @@ fun SettingsScreen(
                 FilterChip(
                   selected = settings.trackingLevel == level,
                   onClick = { onTrackingLevelChange(level) },
-                  label = { Text("ETP ${level.label}") },
+                  label = { Text(com.example.ui.localizedUiText("ETP ${level.label}")) },
                 )
               }
             }
@@ -873,12 +873,12 @@ fun SettingsScreen(
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                   Text(
-                    "Borrar datos de navegación…",
+                    com.example.ui.localizedUiText("Borrar datos de navegación…"),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                   )
                   Text(
-                    "Elige qué eliminar: caché, historial, búsquedas o cookies",
+                    com.example.ui.localizedUiText("Elige qué eliminar: caché, historial, búsquedas o cookies"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -982,12 +982,12 @@ fun SettingsScreen(
               horizontalArrangement = Arrangement.SpaceBetween,
             ) {
               Text(
-                text = "Tamaño de texto (${settings.textZoomPercent}%)",
+                text = com.example.ui.localizedUiText("Tamaño de texto (${settings.textZoomPercent}%)"),
                 style = MaterialTheme.typography.bodyLarge,
               )
               if (settings.textZoomPercent != 100) {
                 TextButton(onClick = { onTextZoomChange(100) }) {
-                  Text("Restablecer")
+                  Text(com.example.ui.localizedUiText("Restablecer"))
                 }
               }
             }
@@ -1003,7 +1003,7 @@ fun SettingsScreen(
               modifier = Modifier.fillMaxWidth(),
             ) {
               Text(
-                text = "Vista previa: así se verá el texto en tus páginas web.",
+                text = com.example.ui.localizedUiText("Vista previa: así se verá el texto en tus páginas web."),
                 fontSize = (14f * (settings.textZoomPercent / 100f)).sp,
                 lineHeight = (20f * (settings.textZoomPercent / 100f)).sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1017,12 +1017,12 @@ fun SettingsScreen(
               horizontalArrangement = Arrangement.SpaceBetween,
             ) {
               Text(
-                text = "Zoom por defecto en páginas (${settings.defaultZoomPercent}%)",
+                text = com.example.ui.localizedUiText("Zoom por defecto en páginas (${settings.defaultZoomPercent}%)"),
                 style = MaterialTheme.typography.bodyLarge,
               )
               if (settings.defaultZoomPercent != 100) {
                 TextButton(onClick = { onDefaultZoomChange(100) }) {
-                  Text("Restablecer")
+                  Text(com.example.ui.localizedUiText("Restablecer"))
                 }
               }
             }
@@ -1033,7 +1033,7 @@ fun SettingsScreen(
               steps = 14,
             )
             Text(
-              text = "Las nuevas pestañas se abrirán automáticamente con este nivel de zoom.",
+              text = com.example.ui.localizedUiText("Las nuevas pestañas se abrirán automáticamente con este nivel de zoom."),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1076,9 +1076,9 @@ fun SettingsScreen(
                 Icon(Icons.Filled.Extension, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                  Text("Administrar extensiones", style = MaterialTheme.typography.bodyLarge)
+                  Text(com.example.ui.localizedUiText("Administrar extensiones"), style = MaterialTheme.typography.bodyLarge)
                   Text(
-                    "$activeExtensionsCount activas · compatible con archivos .xpi",
+                    com.example.ui.localizedUiText("$activeExtensionsCount activas · compatible con archivos .xpi"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -1088,7 +1088,7 @@ fun SettingsScreen(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-              text = "Servidor de Bitwarden",
+              text = com.example.ui.localizedUiText("Servidor de Bitwarden"),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1123,7 +1123,7 @@ fun SettingsScreen(
               OutlinedTextField(
                 value = customBitwardenInput,
                 onValueChange = { customBitwardenInput = it },
-                label = { Text("URL del servidor Bitwarden") },
+                label = { Text(com.example.ui.localizedUiText("URL del servidor Bitwarden")) },
                 leadingIcon = { Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
@@ -1131,13 +1131,13 @@ fun SettingsScreen(
               )
               Spacer(Modifier.width(6.dp))
               TextButton(onClick = { onBitwardenServerChange(customBitwardenInput) }) {
-                Text("Guardar")
+                Text(com.example.ui.localizedUiText("Guardar"))
               }
             }
             TextButton(onClick = onOpenBitwardenVault) {
               Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Abrir bóveda web")
+              Text(com.example.ui.localizedUiText("Abrir bóveda web"))
             }
           }
         }
@@ -1152,7 +1152,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Storage,
           ) {
             Text(
-              text = "Al desinstalar, Android puede conservar tus datos de DexBrowser (incluyendo extensiones y sesiones). Además se guarda una copia automática en Descargas/DexBrowser/dexbrowser_backup.json.",
+              text = com.example.ui.localizedUiText("Al desinstalar, Android puede conservar tus datos de DexBrowser (incluyendo extensiones y sesiones). Además se guarda una copia automática en Descargas/DexBrowser/dexbrowser_backup.json."),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1169,7 +1169,7 @@ fun SettingsScreen(
               ) {
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                   Text(
-                    text = "Última copia: $formatted",
+                    text = com.example.ui.localizedUiText("Última copia: $formatted"),
                     style = MaterialTheme.typography.labelMedium,
                   )
                   val details = buildList {
@@ -1201,7 +1201,7 @@ fun SettingsScreen(
               ) {
                 Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Guardar copia", maxLines = 1)
+                Text(com.example.ui.localizedUiText("Guardar copia"), maxLines = 1)
               }
               OutlinedButton(
                 onClick = onImportBackup,
@@ -1211,7 +1211,7 @@ fun SettingsScreen(
               ) {
                 Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Restaurar", maxLines = 1)
+                Text(com.example.ui.localizedUiText("Restaurar"), maxLines = 1)
               }
             }
           }
@@ -1227,7 +1227,7 @@ fun SettingsScreen(
             icon = Icons.Filled.Info,
           ) {
             Text(
-              text = "DexBrowser 3.0 · Motor Mozilla GeckoView 144",
+              text = com.example.ui.localizedUiText("DexBrowser 3.0 · Motor Mozilla GeckoView 144"),
               style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(8.dp))
@@ -1268,12 +1268,12 @@ fun SettingsScreen(
               )
               Spacer(Modifier.height(8.dp))
               Text(
-                text = "Sin resultados para «$searchQuery»",
+                text = com.example.ui.localizedUiText("Sin resultados para «$searchQuery»"),
                 style = MaterialTheme.typography.titleSmall,
               )
               Spacer(Modifier.height(4.dp))
               TextButton(onClick = { searchQuery = "" }) {
-                Text("Limpiar búsqueda")
+                Text(com.example.ui.localizedUiText("Limpiar búsqueda"))
               }
             }
           }

@@ -87,7 +87,7 @@ fun SitePermissionsRuleDialog(
     icon = { Icon(Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
     title = {
       Column {
-        Text("Permisos y reglas del sitio")
+        Text(com.example.ui.localizedUiText("Permisos y reglas del sitio"))
         Text(
           text = cleanHost,
           style = MaterialTheme.typography.bodySmall,
@@ -105,14 +105,14 @@ fun SitePermissionsRuleDialog(
           .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Text("Permisos sensibles", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(com.example.ui.localizedUiText("Permisos sensibles"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         PermissionDecisionSelector("Cámara", camera) { camera = it }
         PermissionDecisionSelector("Micrófono", mic) { mic = it }
         PermissionDecisionSelector("Ubicación", location) { location = it }
         PermissionDecisionSelector("Notificaciones", notifications) { notifications = it }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-        Text("Play Store y apps externas", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(com.example.ui.localizedUiText("Play Store y apps externas"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
           ExternalAppRuleMode.entries.forEach { mode ->
             FilterChip(
@@ -124,7 +124,7 @@ fun SitePermissionsRuleDialog(
         }
         if (extAppMode == ExternalAppRuleMode.ALLOW_TEMPORARY || extAppMode == ExternalAppRuleMode.BLOCK_TEMPORARY) {
           Text(
-            text = "Duración de la regla temporal",
+            text = com.example.ui.localizedUiText("Duración de la regla temporal"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -140,7 +140,7 @@ fun SitePermissionsRuleDialog(
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-        Text("Comportamiento en este dominio", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(com.example.ui.localizedUiText("Comportamiento en este dominio"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         SiteTriStateSelector("JavaScript", jsOverride) { jsOverride = it }
         SiteTriStateSelector("Modo escritorio", desktopOverride) { desktopOverride = it }
         SiteTriStateSelector("Material You Web", myWebOverride) { myWebOverride = it }
@@ -204,7 +204,7 @@ fun SitePermissionsRuleDialog(
           onDismiss()
         },
       ) {
-        Text("Aplicar")
+        Text(com.example.ui.localizedUiText("Aplicar"))
       }
     },
     dismissButton = {
@@ -215,9 +215,9 @@ fun SitePermissionsRuleDialog(
               onReset(cleanHost)
               onDismiss()
             },
-          ) { Text("Restablecer") }
+          ) { Text(com.example.ui.localizedUiText("Restablecer")) }
         }
-        TextButton(onClick = onDismiss) { Text("Cancelar") }
+        TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cancelar")) }
       }
     },
   )
@@ -276,28 +276,28 @@ fun WebPermissionRuntimeDialog(
     shape = RoundedCornerShape(28.dp),
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     icon = { Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-    title = { Text("Permiso de ${prompt.permissionType.label.lowercase()}") },
+    title = { Text(com.example.ui.localizedUiText("Permiso de ${prompt.permissionType.label.lowercase()}")) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-          text = "El sitio ${prompt.host.ifBlank { prompt.uri }} solicita acceso a: ${prompt.permissionType.label}.",
+          text = com.example.ui.localizedUiText("El sitio ${prompt.host.ifBlank { prompt.uri }} solicita acceso a: ${prompt.permissionType.label}."),
           style = MaterialTheme.typography.bodyMedium,
         )
         FilterChip(
           selected = rememberForSite,
           onClick = { rememberForSite = !rememberForSite },
-          label = { Text("Recordar decisión para este dominio") },
+          label = { Text(com.example.ui.localizedUiText("Recordar decisión para este dominio")) },
         )
       }
     },
     confirmButton = {
       Button(onClick = { prompt.onDecision(true, rememberForSite) }) {
-        Text("Permitir")
+        Text(com.example.ui.localizedUiText("Permitir"))
       }
     },
     dismissButton = {
       TextButton(onClick = { prompt.onDecision(false, rememberForSite) }) {
-        Text("Bloquear")
+        Text(com.example.ui.localizedUiText("Bloquear"))
       }
     },
   )
@@ -338,7 +338,7 @@ fun ExternalAppConfirmDialog(
         )
         if (prompt.sourceHost.isNotBlank()) {
           Text(
-            text = "Exclusión para ${prompt.sourceHost}",
+            text = com.example.ui.localizedUiText("Exclusión para ${prompt.sourceHost}"),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
           )
@@ -346,17 +346,17 @@ fun ExternalAppConfirmDialog(
             FilterChip(
               selected = scopeSelection == "once",
               onClick = { scopeSelection = "once" },
-              label = { Text("Preguntar cada vez", style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText("Preguntar cada vez"), style = MaterialTheme.typography.labelSmall) },
             )
             FilterChip(
               selected = scopeSelection == "timed",
               onClick = { scopeSelection = "timed" },
-              label = { Text("Por tiempo", style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText("Por tiempo"), style = MaterialTheme.typography.labelSmall) },
             )
             FilterChip(
               selected = scopeSelection == "permanent",
               onClick = { scopeSelection = "permanent" },
-              label = { Text("Permanente", style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText("Permanente"), style = MaterialTheme.typography.labelSmall) },
             )
           }
           if (scopeSelection == "timed") {
@@ -384,7 +384,7 @@ fun ExternalAppConfirmDialog(
           prompt.onDecision(true, mode, timedMinutes)
         },
       ) {
-        Text("Permitir")
+        Text(com.example.ui.localizedUiText("Permitir"))
       }
     },
     dismissButton = {
@@ -419,7 +419,7 @@ fun SiteRulesManagerDialog(
     onDismissRequest = onDismiss,
     shape = RoundedCornerShape(28.dp),
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    title = { Text("Permisos y reglas por sitio") },
+    title = { Text(com.example.ui.localizedUiText("Permisos y reglas por sitio")) },
     text = {
       Column(
         modifier = Modifier
@@ -434,7 +434,7 @@ fun SiteRulesManagerDialog(
           OutlinedTextField(
             value = newHostInput,
             onValueChange = { newHostInput = it },
-            placeholder = { Text("ejemplo.com") },
+            placeholder = { Text(com.example.ui.localizedUiText("ejemplo.com")) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.weight(1f),
@@ -452,7 +452,7 @@ fun SiteRulesManagerDialog(
           ) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Editar")
+            Text(com.example.ui.localizedUiText("Editar"))
           }
         }
 
@@ -463,7 +463,7 @@ fun SiteRulesManagerDialog(
             modifier = Modifier.fillMaxWidth(),
           ) {
             Text(
-              text = "No hay reglas personalizadas todavía. Escribe un dominio arriba o abre el candado en la barra de direcciones.",
+              text = com.example.ui.localizedUiText("No hay reglas personalizadas todavía. Escribe un dominio arriba o abre el candado en la barra de direcciones."),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.padding(14.dp),
@@ -521,7 +521,7 @@ fun SiteRulesManagerDialog(
       }
     },
     confirmButton = {
-      TextButton(onClick = onDismiss) { Text("Cerrar") }
+      TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cerrar")) }
     },
   )
 }

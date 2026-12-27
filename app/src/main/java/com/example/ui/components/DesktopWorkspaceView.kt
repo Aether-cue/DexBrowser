@@ -347,7 +347,7 @@ fun DesktopWorkspaceView(
                 onCommitPosition = { nx, ny -> onMoveDesktopShortcut(keyId, nx, ny) },
                 menuContent = { dismiss ->
                   DropdownMenuItem(
-                    text = { Text("Abrir $label") },
+                    text = { Text(com.example.ui.localizedUiText("Abrir $label")) },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     onClick = {
                       dismiss()
@@ -361,7 +361,7 @@ fun DesktopWorkspaceView(
                   )
                   if (canHide) {
                     DropdownMenuItem(
-                      text = { Text("Quitar del escritorio") },
+                      text = { Text(com.example.ui.localizedUiText("Quitar del escritorio")) },
                       leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                       onClick = {
                         dismiss()
@@ -370,7 +370,7 @@ fun DesktopWorkspaceView(
                     )
                   }
                   DropdownMenuItem(
-                    text = { Text("Restablecer iconos") },
+                    text = { Text(com.example.ui.localizedUiText("Restablecer iconos")) },
                     leadingIcon = { Icon(Icons.Filled.RestartAlt, contentDescription = null) },
                     onClick = {
                       dismiss()
@@ -403,7 +403,7 @@ fun DesktopWorkspaceView(
                 onCommitPosition = { nx, ny -> onMoveDesktopShortcut(app.id, nx, ny) },
                 menuContent = { dismiss ->
                   DropdownMenuItem(
-                    text = { Text("Abrir en Dex") },
+                    text = { Text(com.example.ui.localizedUiText("Abrir en Dex")) },
                     leadingIcon = { Icon(Icons.Filled.Public, contentDescription = null) },
                     onClick = {
                       dismiss()
@@ -419,7 +419,7 @@ fun DesktopWorkspaceView(
                     },
                   )
                   DropdownMenuItem(
-                    text = { Text("Quitar del escritorio") },
+                    text = { Text(com.example.ui.localizedUiText("Quitar del escritorio")) },
                     leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                     onClick = {
                       dismiss()
@@ -584,7 +584,7 @@ fun DesktopWorkspaceView(
                         spaces.forEachIndexed { idx, sp ->
                           if (win.desktopIndex != idx) {
                             DropdownMenuItem(
-                              text = { Text("Mover a ${sp.name}") },
+                              text = { Text(com.example.ui.localizedUiText("Mover a ${sp.name}")) },
                               leadingIcon = {
                                 Icon(Icons.Filled.Workspaces, contentDescription = null, modifier = Modifier.size(18.dp))
                               },
@@ -598,7 +598,7 @@ fun DesktopWorkspaceView(
                         HorizontalDivider()
                         if (win.desktopIndex == -1) {
                           DropdownMenuItem(
-                            text = { Text("Desanclar (solo este espacio)") },
+                            text = { Text(com.example.ui.localizedUiText("Desanclar (solo este espacio)")) },
                             leadingIcon = {
                               Icon(Icons.Filled.PushPin, contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -609,7 +609,7 @@ fun DesktopWorkspaceView(
                           )
                         } else {
                           DropdownMenuItem(
-                            text = { Text("Anclar en todos los espacios") },
+                            text = { Text(com.example.ui.localizedUiText("Anclar en todos los espacios")) },
                             leadingIcon = {
                               Icon(Icons.Filled.PushPin, contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -689,8 +689,8 @@ fun DesktopWorkspaceView(
                             modifier = Modifier.align(Alignment.Center).padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                           ) {
-                            Text("Pestaña no disponible", style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { onCloseWindow(win.id) }) { Text("Cerrar") }
+                            Text(com.example.ui.localizedUiText("Pestaña no disponible"), style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { onCloseWindow(win.id) }) { Text(com.example.ui.localizedUiText("Cerrar")) }
                           }
                         } else {
                           val session = sessionForTab(tab.id)
@@ -710,8 +710,8 @@ fun DesktopWorkspaceView(
                             modifier = Modifier.align(Alignment.Center).padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                           ) {
-                            Text("App web eliminada", style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { onCloseWindow(win.id) }) { Text("Cerrar") }
+                            Text(com.example.ui.localizedUiText("App web eliminada"), style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { onCloseWindow(win.id) }) { Text(com.example.ui.localizedUiText("Cerrar")) }
                           }
                         } else {
                           val appSession = remember(app.id) { ensureWebAppSession(app) }
@@ -817,7 +817,7 @@ fun DesktopWorkspaceView(
                   modifier = Modifier.size(18.dp),
                 )
                 Text(
-                  text = "Inicio",
+                  text = com.example.ui.localizedUiText("Inicio"),
                   style = MaterialTheme.typography.labelLarge,
                   color = if (showLauncher) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -871,7 +871,7 @@ fun DesktopWorkspaceView(
                 onDismissRequest = { showSpacesMenu = false },
               ) {
                 Text(
-                  text = "Espacios (${spaces.size}/${com.example.data.WorkspaceStore.MAX_SPACES})",
+                  text = com.example.ui.localizedUiText("Espacios (${spaces.size}/${com.example.data.WorkspaceStore.MAX_SPACES})"),
                   style = MaterialTheme.typography.labelSmall,
                   color = MaterialTheme.colorScheme.primary,
                   modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -926,7 +926,7 @@ fun DesktopWorkspaceView(
                 if (spaces.size < com.example.data.WorkspaceStore.MAX_SPACES) {
                   HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                   DropdownMenuItem(
-                    text = { Text("Nuevo espacio") },
+                    text = { Text(com.example.ui.localizedUiText("Nuevo espacio")) },
                     leadingIcon = {
                       Icon(
                         imageVector = Icons.Filled.Add,
@@ -998,7 +998,7 @@ fun DesktopWorkspaceView(
                         onDismissRequest = { showBarMenu = false },
                       ) {
                         DropdownMenuItem(
-                          text = { Text("Abrir ${app.title}") },
+                          text = { Text(com.example.ui.localizedUiText("Abrir ${app.title}")) },
                           leadingIcon = { Icon(Icons.Filled.Public, contentDescription = null) },
                           onClick = {
                             showBarMenu = false
@@ -1014,7 +1014,7 @@ fun DesktopWorkspaceView(
                           },
                         )
                         DropdownMenuItem(
-                          text = { Text("Quitar de la barra") },
+                          text = { Text(com.example.ui.localizedUiText("Quitar de la barra")) },
                           leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                           onClick = {
                             showBarMenu = false
@@ -1098,7 +1098,7 @@ fun DesktopWorkspaceView(
                   horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                   Icon(Icons.Filled.Download, contentDescription = "Descargas activas", modifier = Modifier.size(15.dp))
-                  Text("${activeDownloads.size}", style = MaterialTheme.typography.labelSmall)
+                  Text(com.example.ui.localizedUiText("${activeDownloads.size}"), style = MaterialTheme.typography.labelSmall)
                 }
               }
             }
@@ -1238,7 +1238,7 @@ fun DesktopWorkspaceView(
                     onDismissRequest = { showExtMenu = false },
                   ) {
                     DropdownMenuItem(
-                      text = { Text("Abrir ${ext.name}") },
+                      text = { Text(com.example.ui.localizedUiText("Abrir ${ext.name}")) },
                       onClick = {
                         showExtMenu = false
                         showExtensionsTray = false
@@ -1246,7 +1246,7 @@ fun DesktopWorkspaceView(
                       },
                     )
                     DropdownMenuItem(
-                      text = { Text("Abrir como página") },
+                      text = { Text(com.example.ui.localizedUiText("Abrir como página")) },
                       onClick = {
                         showExtMenu = false
                         showExtensionsTray = false
@@ -1255,7 +1255,7 @@ fun DesktopWorkspaceView(
                     )
                     if (!ext.optionsPageUrl.isNullOrBlank()) {
                       DropdownMenuItem(
-                        text = { Text("Opciones") },
+                        text = { Text(com.example.ui.localizedUiText("Opciones")) },
                         onClick = {
                           showExtMenu = false
                           showExtensionsTray = false
@@ -1333,7 +1333,7 @@ fun DesktopWorkspaceView(
             ) {
               Column {
                 Text(
-                  text = "Inicio de DexBrowser",
+                  text = com.example.ui.localizedUiText("Inicio de DexBrowser"),
                   style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
                 Text(
@@ -1350,7 +1350,7 @@ fun DesktopWorkspaceView(
             }
 
             // Unified Spaces row inside Start Menu
-            Text("Espacios", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(com.example.ui.localizedUiText("Espacios"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Row(
               modifier = Modifier.horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1378,7 +1378,7 @@ fun DesktopWorkspaceView(
                 ) {
                   Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                   Spacer(Modifier.width(4.dp))
-                  Text("Añadir espacio")
+                  Text(com.example.ui.localizedUiText("Añadir espacio"))
                 }
               }
             }
@@ -1392,10 +1392,10 @@ fun DesktopWorkspaceView(
             ) {
               Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Nueva ventana del navegador")
+              Text(com.example.ui.localizedUiText("Nueva ventana del navegador"))
             }
 
-            Text("Herramientas del sistema", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(com.example.ui.localizedUiText("Herramientas del sistema"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Row(
               modifier = Modifier.horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1435,7 +1435,7 @@ fun DesktopWorkspaceView(
             }
 
             if (installedWebApps.isNotEmpty()) {
-              Text("Accesos directos de Dex", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+              Text(com.example.ui.localizedUiText("Accesos directos de Dex"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
               Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 installedWebApps.forEach { app ->
                   val bmp = webAppIcons[app.id]
@@ -1501,7 +1501,7 @@ fun DesktopWorkspaceView(
             }
 
             // Wallpaper switcher & repeatable onboarding inside Start Menu
-            Text("Fondo de pantalla", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(com.example.ui.localizedUiText("Fondo de pantalla"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Row(
               modifier = Modifier.horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1523,7 +1523,7 @@ fun DesktopWorkspaceView(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                   )
                 },
-                label = { Text("Foto propia", style = MaterialTheme.typography.labelSmall) },
+                label = { Text(com.example.ui.localizedUiText("Foto propia"), style = MaterialTheme.typography.labelSmall) },
                 leadingIcon = {
                   Icon(Icons.Filled.Wallpaper, contentDescription = null, modifier = Modifier.size(14.dp))
                 },
@@ -1544,7 +1544,7 @@ fun DesktopWorkspaceView(
               ) {
                 Icon(Icons.Filled.Apps, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Restablecer iconos", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(com.example.ui.localizedUiText("Restablecer iconos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
               OutlinedButton(
                 onClick = {
@@ -1555,7 +1555,7 @@ fun DesktopWorkspaceView(
               ) {
                 Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Guía de inicio", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(com.example.ui.localizedUiText("Guía de inicio"), maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
             }
             OutlinedButton(
@@ -1569,12 +1569,12 @@ fun DesktopWorkspaceView(
             ) {
               Icon(Icons.Filled.Public, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Cambiar a navegador móvil normal")
+              Text(com.example.ui.localizedUiText("Cambiar a navegador móvil normal"))
             }
 
             val nonPrivateTabs = tabs.filter { !it.isPrivate }.take(8)
             if (nonPrivateTabs.isNotEmpty()) {
-              Text("Pestañas recientes", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+              Text(com.example.ui.localizedUiText("Pestañas recientes"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
               Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 nonPrivateTabs.forEach { t ->
                   Surface(
@@ -1688,7 +1688,7 @@ private fun DesktopTabWindowBody(
             decorationBox = { innerTextField ->
               if (addressInput.isEmpty()) {
                 Text(
-                  text = "Buscar o escribir URL",
+                  text = com.example.ui.localizedUiText("Buscar o escribir URL"),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                 )
@@ -1733,10 +1733,10 @@ private fun DesktopTabWindowBody(
           tint = MaterialTheme.colorScheme.primary,
         )
         Spacer(Modifier.height(10.dp))
-        Text("Página de inicio", style = MaterialTheme.typography.titleMedium)
+        Text(com.example.ui.localizedUiText("Página de inicio"), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(4.dp))
         Text(
-          "Escribe una búsqueda o dirección en la barra superior para navegar.",
+          com.example.ui.localizedUiText("Escribe una búsqueda o dirección en la barra superior para navegar."),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1744,7 +1744,7 @@ private fun DesktopTabWindowBody(
         OutlinedTextField(
           value = addressInput,
           onValueChange = { addressInput = it },
-          placeholder = { Text("Buscar en la web...", style = MaterialTheme.typography.bodySmall) },
+          placeholder = { Text(com.example.ui.localizedUiText("Buscar en la web..."), style = MaterialTheme.typography.bodySmall) },
           singleLine = true,
           modifier = Modifier.fillMaxWidth(0.9f),
           keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
@@ -1755,7 +1755,7 @@ private fun DesktopTabWindowBody(
           onClick = { if (addressInput.isNotBlank()) onNavigate(addressInput) },
           enabled = addressInput.isNotBlank(),
         ) {
-          Text("Abrir")
+          Text(com.example.ui.localizedUiText("Abrir"))
         }
       }
     } else {

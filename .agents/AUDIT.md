@@ -40,3 +40,10 @@
 | B12 | Baja | Refactor God-Object `BrowserViewModel` (3,000+ l.) y firmas grandes en UI | `ui/` | **Pendiente** |
 | B13 | Baja | `isMinifyEnabled = false` y reglas ProGuard vacías | `app/build.gradle.kts`, `app/proguard-rules.pro` | **Pendiente** |
 | B14 | Baja | Cadenas hardcodeadas sin migrar a `strings.xml` | `ui/components/` | **Pendiente** |
+
+## Cierres intermitentes y redirecciones
+
+- El único registro disponible es histórico y corresponde a un build anterior: `public/assets/aistudio/Paste_December_24__2026_-_5_09PM_9bec5ed1`. Reporta `IllegalStateException: Only one GeckoRuntime instance is allowed` en `FATAL EXCEPTION: main`.
+- En el código actual, `GeckoEngineManager.getOrCreateRuntime` sincroniza la creación del runtime y contempla fallback. El registro viejo no demuestra que ese sea el motivo de los cierres de la versión actual.
+- `ExternalAppGuard` considera `http` y `https` navegación interna; los cambios normales de dominio se dejan a GeckoView. Los esquemas de apps externas siguen una ruta separada.
+- Para determinar la causa actual hace falta un logcat capturado al reproducir el cierre en el APK instalado, con versión de la app, modelo y versión de Android.

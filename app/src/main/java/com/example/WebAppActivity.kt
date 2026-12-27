@@ -659,7 +659,7 @@ class WebAppActivity : ComponentActivity() {
                     onDismissRequest = { menuExpanded = false },
                   ) {
                     DropdownMenuItem(
-                      text = { Text("Abrir en DexBrowser") },
+                      text = { Text(com.example.ui.localizedUiText("Abrir en DexBrowser")) },
                       leadingIcon = { Icon(Icons.Filled.OpenInBrowser, contentDescription = null) },
                       onClick = {
                         menuExpanded = false
@@ -667,7 +667,7 @@ class WebAppActivity : ComponentActivity() {
                       },
                     )
                     DropdownMenuItem(
-                      text = { Text("Copiar enlace") },
+                      text = { Text(com.example.ui.localizedUiText("Copiar enlace")) },
                       leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
                       onClick = {
                         menuExpanded = false
@@ -676,7 +676,7 @@ class WebAppActivity : ComponentActivity() {
                       },
                     )
                     DropdownMenuItem(
-                      text = { Text("Compartir") },
+                      text = { Text(com.example.ui.localizedUiText("Compartir")) },
                       leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
                       onClick = {
                         menuExpanded = false
@@ -691,7 +691,7 @@ class WebAppActivity : ComponentActivity() {
                       },
                     )
                     DropdownMenuItem(
-                      text = { Text("Cerrar app") },
+                      text = { Text(com.example.ui.localizedUiText("Cerrar app")) },
                       leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
                       onClick = {
                         menuExpanded = false
@@ -891,10 +891,10 @@ private fun WebAppErrorOverlay(
       Spacer(Modifier.height(22.dp))
       Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         FilledTonalButton(onClick = onOpenKoma) {
-          Text("Abrir en DexBrowser")
+          Text(com.example.ui.localizedUiText("Abrir en DexBrowser"))
         }
         Button(onClick = onRetry) {
-          Text("Reintentar")
+          Text(com.example.ui.localizedUiText("Reintentar"))
         }
       }
     }
@@ -926,18 +926,18 @@ private fun InvalidWebAppScreen(
         modifier = Modifier.size(48.dp),
       )
       Spacer(Modifier.height(14.dp))
-      Text("Enlace no válido", style = MaterialTheme.typography.titleLarge)
+      Text(com.example.ui.localizedUiText("Enlace no válido"), style = MaterialTheme.typography.titleLarge)
       Spacer(Modifier.height(6.dp))
       Text(
-        text = "No se encontró una dirección web válida para esta app.",
+        text = com.example.ui.localizedUiText("No se encontró una dirección web válida para esta app."),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
       )
       Spacer(Modifier.height(20.dp))
       Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        FilledTonalButton(onClick = onClose) { Text("Cerrar") }
-        Button(onClick = onOpenKoma) { Text("Abrir DexBrowser") }
+        FilledTonalButton(onClick = onClose) { Text(com.example.ui.localizedUiText("Cerrar")) }
+        Button(onClick = onOpenKoma) { Text(com.example.ui.localizedUiText("Abrir DexBrowser")) }
       }
     }
   }

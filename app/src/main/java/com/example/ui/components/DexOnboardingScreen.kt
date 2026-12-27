@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.BrowserSettings
 import com.example.data.DesktopWallpaperPreset
 import com.example.data.SearchEnginePreset
+import com.example.ui.localizedUiText
 
 @Composable
 fun DexOnboardingScreen(
@@ -69,6 +70,7 @@ fun DexOnboardingScreen(
     wallpaper: DesktopWallpaperPreset,
     searchEngineId: String,
     blockExternalInDex: Boolean,
+    appLanguage: String,
   ) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -78,6 +80,7 @@ fun DexOnboardingScreen(
   var wallpaper by remember { mutableStateOf(currentSettings.desktopWallpaper) }
   var searchEngineId by remember { mutableStateOf(currentSettings.searchEngineId) }
   var blockExternalInDex by remember { mutableStateOf(currentSettings.blockExternalAppsInDesktopMode) }
+  var appLanguage by remember { mutableStateOf(currentSettings.appLanguage) }
 
   val totalSteps = 4
 
@@ -108,17 +111,17 @@ fun DexOnboardingScreen(
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           Text(
-            text = "DexBrowser",
+            text = com.example.ui.localizedUiText("DexBrowser"),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
           )
           TextButton(
             onClick = {
-              onComplete(useDexMode, dynamicColor, wallpaper, searchEngineId, blockExternalInDex)
+              onComplete(useDexMode, dynamicColor, wallpaper, searchEngineId, blockExternalInDex, appLanguage)
             },
             modifier = Modifier.testTag("onboarding_skip_button"),
           ) {
-            Text("Omitir")
+            Text(com.example.ui.localizedUiText("Omitir"))
           }
         }
 
@@ -157,14 +160,46 @@ fun DexOnboardingScreen(
               when (currentStep) {
                 0 -> {
                   Text(
-                    text = "Bienvenido a DexBrowser",
+                    text = com.example.ui.localizedUiText("Bienvenido a DexBrowser"),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "Elige cómo quieres navegar: entorno de escritorio multitarea con ventanas flotantes o modo móvil clásico con acceso rápido a Archivos y Dex Store.",
+                    text = com.example.ui.localizedUiText("Elige cómo quieres navegar: entorno de escritorio multitarea con ventanas flotantes o modo móvil clásico con acceso rápido a Archivos y Dex Store."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
+                  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                      text = localizedUiText("Idioma de la app"),
+                      style = MaterialTheme.typography.labelLarge,
+                    )
+                    Row(
+                      modifier = Modifier.horizontalScroll(rememberScrollState()),
+                      horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                      FilterChip(
+                        selected = appLanguage == "auto",
+                        onClick = { appLanguage = "auto" },
+                        label = { Text(com.example.ui.localizedUiText("Auto")) },
+                      )
+                      FilterChip(
+                        selected = appLanguage == "en",
+                        onClick = { appLanguage = "en" },
+                        label = { Text(com.example.ui.localizedUiText("English")) },
+                      )
+                      FilterChip(
+                        selected = appLanguage == "es",
+                        onClick = { appLanguage = "es" },
+                        label = { Text(com.example.ui.localizedUiText("Español")) },
+                      )
+                      FilterChip(
+                        selected = false,
+                        onClick = {},
+                        enabled = false,
+                        label = { Text(localizedUiText("Chino · Próximamente")) },
+                      )
+                    }
+                  }
                   OnboardingChoiceCard(
                     title = "Modo Escritorio Dex",
                     subtitle = "Ventanas flotantes, acoplamiento izquierda/derecha, barra de tareas y espacios de trabajo.",
@@ -180,7 +215,7 @@ fun DexOnboardingScreen(
                     onClick = { useDexMode = false },
                   )
                   Text(
-                    text = "Puedes cambiar entre Modo Dex y Modo Normal cuando quieras; el ícono de la app se adapta al modo que dejes activo.",
+                    text = com.example.ui.localizedUiText("Puedes cambiar entre Modo Dex y Modo Normal cuando quieras; el ícono de la app se adapta al modo que dejes activo."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -188,11 +223,11 @@ fun DexOnboardingScreen(
 
                 1 -> {
                   Text(
-                    text = "Estilo Material You y fondo",
+                    text = com.example.ui.localizedUiText("Estilo Material You y fondo"),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "Mira la vista previa del fondo en tiempo real detrás de esta tarjeta.",
+                    text = com.example.ui.localizedUiText("Mira la vista previa del fondo en tiempo real detrás de esta tarjeta."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -210,9 +245,9 @@ fun DexOnboardingScreen(
                     ) {
                       Icon(Icons.Filled.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                       Column(modifier = Modifier.weight(1f)) {
-                        Text("Color dinámico del sistema", style = MaterialTheme.typography.titleSmall)
+                        Text(com.example.ui.localizedUiText("Color dinámico del sistema"), style = MaterialTheme.typography.titleSmall)
                         Text(
-                          "Adapta la interfaz al fondo de pantalla de Android.",
+                          com.example.ui.localizedUiText("Adapta la interfaz al fondo de pantalla de Android."),
                           style = MaterialTheme.typography.bodySmall,
                           color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -226,7 +261,7 @@ fun DexOnboardingScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                   ) {
                     Icon(Icons.Filled.Wallpaper, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text("Fondo de escritorio Dex", style = MaterialTheme.typography.labelLarge)
+                    Text(com.example.ui.localizedUiText("Fondo de escritorio Dex"), style = MaterialTheme.typography.labelLarge)
                   }
                   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     DesktopWallpaperPreset.entries
@@ -243,7 +278,7 @@ fun DexOnboardingScreen(
                   }
 
                   Text(
-                    text = "Íconos automáticos según el modo",
+                    text = com.example.ui.localizedUiText("Íconos automáticos según el modo"),
                     style = MaterialTheme.typography.labelLarge,
                   )
                   ModeIconOverviewRow(desktopModeEnabled = useDexMode)
@@ -251,11 +286,11 @@ fun DexOnboardingScreen(
 
                 2 -> {
                   Text(
-                    text = "Buscador y privacidad",
+                    text = com.example.ui.localizedUiText("Buscador y privacidad"),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "Configura tu motor de búsqueda y protege el flujo de escritorio.",
+                    text = com.example.ui.localizedUiText("Configura tu motor de búsqueda y protege el flujo de escritorio."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -264,7 +299,7 @@ fun DexOnboardingScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                   ) {
                     Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text("Motor de búsqueda", style = MaterialTheme.typography.labelLarge)
+                    Text(com.example.ui.localizedUiText("Motor de búsqueda"), style = MaterialTheme.typography.labelLarge)
                   }
                   Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -295,9 +330,9 @@ fun DexOnboardingScreen(
                     ) {
                       Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                       Column(modifier = Modifier.weight(1f)) {
-                        Text("Evitar redirecciones externas en Dex", style = MaterialTheme.typography.titleSmall)
+                        Text(com.example.ui.localizedUiText("Evitar redirecciones externas en Dex"), style = MaterialTheme.typography.titleSmall)
                         Text(
-                          "Impide que las páginas abran Play Store u otras apps cuando usas el modo escritorio.",
+                          com.example.ui.localizedUiText("Impide que las páginas abran Play Store u otras apps cuando usas el modo escritorio."),
                           style = MaterialTheme.typography.bodySmall,
                           color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -309,11 +344,11 @@ fun DexOnboardingScreen(
 
                 else -> {
                   Text(
-                    text = "Todo listo",
+                    text = com.example.ui.localizedUiText("Todo listo"),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "Tu espacio de trabajo en DexBrowser queda configurado así:",
+                    text = com.example.ui.localizedUiText("Tu espacio de trabajo en DexBrowser queda configurado así:"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -335,7 +370,7 @@ fun DexOnboardingScreen(
                     if (blockExternalInDex) "Bloqueadas automáticamente" else "Preguntar según regla",
                   )
                   Text(
-                    text = "Tip: en Dex puedes abrir Dex Store para añadir Photopea, Excalidraw, GitHub o Antigravity con un toque.",
+                    text = com.example.ui.localizedUiText("Tip: en Dex puedes abrir Dex Store para añadir Photopea, Excalidraw, GitHub o Antigravity con un toque."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -357,7 +392,7 @@ fun DexOnboardingScreen(
             TextButton(onClick = { step -= 1 }) {
               Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Atrás")
+              Text(com.example.ui.localizedUiText("Atrás"))
             }
           } else {
             Spacer(Modifier.width(1.dp))
@@ -368,20 +403,20 @@ fun DexOnboardingScreen(
               onClick = { step += 1 },
               modifier = Modifier.testTag("onboarding_next_button"),
             ) {
-              Text("Siguiente")
+              Text(com.example.ui.localizedUiText("Siguiente"))
               Spacer(Modifier.width(6.dp))
               Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
             }
           } else {
             Button(
               onClick = {
-                onComplete(useDexMode, dynamicColor, wallpaper, searchEngineId, blockExternalInDex)
+                onComplete(useDexMode, dynamicColor, wallpaper, searchEngineId, blockExternalInDex, appLanguage)
               },
               modifier = Modifier.testTag("onboarding_finish_button"),
             ) {
               Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Abrir DexBrowser")
+              Text(com.example.ui.localizedUiText("Abrir DexBrowser"))
             }
           }
         }

@@ -228,7 +228,7 @@ fun BrowserMenuSheet(
 
       // Quick toolbar mode selector
       Text(
-        text = "Disposición de barra",
+        text = com.example.ui.localizedUiText("Disposición de barra"),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
@@ -363,7 +363,7 @@ fun BrowserMenuSheet(
           )
           Spacer(Modifier.width(16.dp))
           Text(
-            text = "Zoom de página",
+            text = com.example.ui.localizedUiText("Zoom de página"),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
           )
@@ -385,7 +385,7 @@ fun BrowserMenuSheet(
               .testTag("menu_zoom_reset"),
           ) {
             Text(
-              text = "${activeTab.zoomPercent}%",
+              text = com.example.ui.localizedUiText("${activeTab.zoomPercent}%"),
               style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
               color = if (activeTab.zoomPercent != 100) {
                 MaterialTheme.colorScheme.primary
@@ -429,7 +429,7 @@ fun BrowserMenuSheet(
           )
           Spacer(Modifier.width(16.dp))
           Text(
-            text = "Sitio de escritorio",
+            text = com.example.ui.localizedUiText("Sitio de escritorio"),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
           )
@@ -519,11 +519,11 @@ fun BrowserMenuSheet(
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
           Text(
-            text = "Pantalla completa",
+            text = com.example.ui.localizedUiText("Pantalla completa"),
             style = MaterialTheme.typography.bodyLarge,
           )
           Text(
-            text = "Oculta las barras del sistema al leer",
+            text = com.example.ui.localizedUiText("Oculta las barras del sistema al leer"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -556,11 +556,11 @@ fun BrowserMenuSheet(
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
           Text(
-            text = "Material You en webs",
+            text = com.example.ui.localizedUiText("Material You en webs"),
             style = MaterialTheme.typography.bodyLarge,
           )
           Text(
-            text = "Motor v3 · armoniza webs respetando fotos y código",
+            text = com.example.ui.localizedUiText("Motor v3 · armoniza webs respetando fotos y código"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

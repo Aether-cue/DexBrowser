@@ -69,6 +69,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -107,8 +108,9 @@ fun DexStoreExtensionsBrowser(
   var retryNonce by remember { mutableStateOf(0) }
   var pendingUninstall by remember { mutableStateOf<InstalledExtensionState?>(null) }
   val iconCache = remember { mutableStateMapOf<String, Bitmap>() }
+  val catalogLanguage = LocalContext.current.resources.configuration.locales[0].language
 
-  LaunchedEffect(selectedCategory, query, retryNonce) {
+  LaunchedEffect(selectedCategory, query, retryNonce, catalogLanguage) {
     if (selectedCategory == AmoStoreCategory.INSTALLED) {
       errorMessage = null
       isLoading = false
@@ -120,6 +122,7 @@ fun DexStoreExtensionsBrowser(
     val res = AmoCatalogClient.searchAddons(
       query = query,
       category = selectedCategory,
+      language = catalogLanguage,
     )
     res.onSuccess { list ->
       results = list
@@ -143,12 +146,13 @@ fun DexStoreExtensionsBrowser(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       AmoStoreCategory.entries.forEach { cat ->
-        val label = if (cat == AmoStoreCategory.INSTALLED) {
+        val categoryLabel = if (cat == AmoStoreCategory.INSTALLED) {
           val readyCount = installedExtensions.count { it.installStatus == ExtensionInstallStatus.READY }
           if (readyCount > 0) "Instaladas ($readyCount)" else "Instaladas"
         } else {
           cat.label
         }
+        val label = com.example.ui.localizedUiText(categoryLabel)
         FilterChip(
           selected = selectedCategory == cat,
           onClick = { selectedCategory = cat },
@@ -163,7 +167,7 @@ fun DexStoreExtensionsBrowser(
       ) {
         Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Archivo .xpi", maxLines = 1)
+        Text(com.example.ui.localizedUiText("Archivo .xpi"), maxLines = 1)
       }
     }
 
@@ -192,11 +196,11 @@ fun DexStoreExtensionsBrowser(
               modifier = Modifier.size(40.dp),
             )
             Text(
-              text = "No tienes extensiones instaladas",
+              text = com.example.ui.localizedUiText("No tienes extensiones instaladas"),
               style = MaterialTheme.typography.titleSmall,
             )
             Text(
-              text = "Explora Populares o importa un archivo .xpi.",
+              text = com.example.ui.localizedUiText("Explora Populares o importa un archivo .xpi."),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -237,7 +241,7 @@ fun DexStoreExtensionsBrowser(
             ) {
               CircularProgressIndicator()
               Text(
-                text = "Cargando extensiones de Firefox…",
+                text = com.example.ui.localizedUiText("Cargando extensiones de Firefox…"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -263,7 +267,7 @@ fun DexStoreExtensionsBrowser(
               FilledTonalButton(onClick = { retryNonce++ }) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Reintentar")
+                Text(com.example.ui.localizedUiText("Reintentar"))
               }
             }
           }
@@ -276,7 +280,7 @@ fun DexStoreExtensionsBrowser(
             contentAlignment = Alignment.Center,
           ) {
             Text(
-              text = "No se encontraron extensiones para «$query».",
+              text = com.example.ui.localizedUiText("No se encontraron extensiones para «$query»."),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -301,7 +305,7 @@ fun DexStoreExtensionsBrowser(
                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                      text = "Actualizando resultados…",
+                      text = com.example.ui.localizedUiText("Actualizando resultados…"),
                       style = MaterialTheme.typography.labelSmall,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -351,8 +355,8 @@ fun DexStoreExtensionsBrowser(
   pendingUninstall?.let { target ->
     AlertDialog(
       onDismissRequest = { pendingUninstall = null },
-      title = { Text("Desinstalar ${target.name}") },
-      text = { Text("Se eliminará esta extensión y sus datos locales en DexBrowser.") },
+      title = { Text(com.example.ui.localizedUiText("Desinstalar ${target.name}")) },
+      text = { Text(com.example.ui.localizedUiText("Se eliminará esta extensión y sus datos locales en DexBrowser.")) },
       confirmButton = {
         Button(
           onClick = {
@@ -360,12 +364,12 @@ fun DexStoreExtensionsBrowser(
             pendingUninstall = null
           },
         ) {
-          Text("Desinstalar")
+          Text(com.example.ui.localizedUiText("Desinstalar"))
         }
       },
       dismissButton = {
         TextButton(onClick = { pendingUninstall = null }) {
-          Text("Cancelar")
+          Text(com.example.ui.localizedUiText("Cancelar"))
         }
       },
     )
@@ -448,7 +452,7 @@ private fun AmoAddonGridCard(
             }
             if (item.averageDailyUsers > 0L) {
               Text(
-                text = "${AmoCatalogClient.formatDailyUsers(item.averageDailyUsers)} usuarios",
+                text = com.example.ui.localizedUiText("${AmoCatalogClient.formatDailyUsers(item.averageDailyUsers)} usuarios"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -482,7 +486,7 @@ private fun AmoAddonGridCard(
             ) {
               Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(6.dp))
-              Text("Abrir")
+              Text(com.example.ui.localizedUiText("Abrir"))
             }
           }
           else -> {
@@ -491,7 +495,7 @@ private fun AmoAddonGridCard(
               enabled = item.downloadUrl != null,
               contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             ) {
-              Text("Instalar")
+              Text(com.example.ui.localizedUiText("Instalar"))
             }
           }
         }
@@ -550,7 +554,7 @@ private fun StoreInstalledExtensionRow(
         ) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-              text = "Privado",
+              text = com.example.ui.localizedUiText("Privado"),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -558,10 +562,10 @@ private fun StoreInstalledExtensionRow(
           }
           Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (ext.enabled) {
-              FilledTonalButton(onClick = onOpenPopup) { Text("Abrir") }
-              OutlinedButton(onClick = onOpenAsPage) { Text("Página") }
+              FilledTonalButton(onClick = onOpenPopup) { Text(com.example.ui.localizedUiText("Abrir")) }
+              OutlinedButton(onClick = onOpenAsPage) { Text(com.example.ui.localizedUiText("Página")) }
               if (!ext.optionsPageUrl.isNullOrBlank()) {
-                OutlinedButton(onClick = onOpenOptions) { Text("Opciones") }
+                OutlinedButton(onClick = onOpenOptions) { Text(com.example.ui.localizedUiText("Opciones")) }
               }
             }
             IconButton(onClick = onRequestUninstall) {
@@ -628,7 +632,7 @@ fun DexStoreExtensionDetailPage(
       TextButton(onClick = { onOpenAmoPage(item.amoPageUrl) }) {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Ver en Mozilla")
+        Text(com.example.ui.localizedUiText("Ver en Mozilla"))
       }
     }
 
@@ -663,7 +667,7 @@ fun DexStoreExtensionDetailPage(
           color = MaterialTheme.colorScheme.primary,
         )
         Text(
-          text = "Extensión de Firefox · Mozilla Add-ons",
+          text = com.example.ui.localizedUiText("Extensión de Firefox · Mozilla Add-ons"),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -686,7 +690,7 @@ fun DexStoreExtensionDetailPage(
           )
           Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
         }
-        Text("${item.reviewCount} reseñas", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(com.example.ui.localizedUiText("${item.reviewCount} reseñas"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       VerticalDivider(modifier = Modifier.height(30.dp))
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -694,16 +698,16 @@ fun DexStoreExtensionDetailPage(
           text = AmoCatalogClient.formatDailyUsers(item.averageDailyUsers),
           style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         )
-        Text("Usuarios diarios", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(com.example.ui.localizedUiText("Usuarios diarios"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       if (item.version.isNotBlank()) {
         VerticalDivider(modifier = Modifier.height(30.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
           Text(
-            text = "v${item.version}",
+            text = com.example.ui.localizedUiText("v${item.version}"),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
           )
-          Text("Versión", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text(com.example.ui.localizedUiText("Versión"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
       }
     }
@@ -719,7 +723,7 @@ fun DexStoreExtensionDetailPage(
           Button(onClick = {}, enabled = false) {
             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(8.dp))
-            Text("Instalando…")
+            Text(com.example.ui.localizedUiText("Instalando…"))
           }
         }
         ExtensionInstallStatus.READY -> {
@@ -727,26 +731,26 @@ fun DexStoreExtensionDetailPage(
             onClick = { onOpenPopup(installedState.id) },
             enabled = installedState.enabled,
           ) {
-            Text("Abrir popup")
+            Text(com.example.ui.localizedUiText("Abrir popup"))
           }
           FilledTonalButton(
             onClick = { onOpenAsPage(installedState.id) },
             enabled = installedState.enabled,
           ) {
-            Text("Abrir página")
+            Text(com.example.ui.localizedUiText("Abrir página"))
           }
           if (!installedState.optionsPageUrl.isNullOrBlank()) {
             OutlinedButton(
               onClick = { onOpenOptions(installedState.id) },
               enabled = installedState.enabled,
             ) {
-              Text("Opciones")
+              Text(com.example.ui.localizedUiText("Opciones"))
             }
           }
           OutlinedButton(onClick = { showUninstallDialog = true }) {
             Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Desinstalar")
+            Text(com.example.ui.localizedUiText("Desinstalar"))
           }
         }
         else -> {
@@ -755,7 +759,7 @@ fun DexStoreExtensionDetailPage(
             enabled = item.downloadUrl != null,
             modifier = Modifier.testTag("store_ext_detail_install"),
           ) {
-            Text("Instalar en DexBrowser")
+            Text(com.example.ui.localizedUiText("Instalar en DexBrowser"))
           }
         }
       }
@@ -773,11 +777,11 @@ fun DexStoreExtensionDetailPage(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Activa", style = MaterialTheme.typography.bodyMedium)
+            Text(com.example.ui.localizedUiText("Activa"), style = MaterialTheme.typography.bodyMedium)
             Switch(checked = installedState.enabled, onCheckedChange = { onToggleEnabled(installedState, it) })
           }
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Modo privado", style = MaterialTheme.typography.bodyMedium)
+            Text(com.example.ui.localizedUiText("Modo privado"), style = MaterialTheme.typography.bodyMedium)
             Switch(checked = installedState.allowedInPrivate, onCheckedChange = { onTogglePrivate(installedState, it) })
           }
         }
@@ -787,7 +791,7 @@ fun DexStoreExtensionDetailPage(
     // Screenshots from Mozilla Add-ons
     if (item.previewUrls.isNotEmpty()) {
       Text(
-        text = "Capturas de pantalla",
+        text = com.example.ui.localizedUiText("Capturas de pantalla"),
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
       )
       LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -830,7 +834,7 @@ fun DexStoreExtensionDetailPage(
     // Description
     HorizontalDivider()
     Text(
-      text = "Acerca de esta extensión",
+      text = com.example.ui.localizedUiText("Acerca de esta extensión"),
       style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     )
     Text(
@@ -849,7 +853,7 @@ fun DexStoreExtensionDetailPage(
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-            Text("Permisos declarados (${item.permissions.size})", style = MaterialTheme.typography.titleSmall)
+            Text(com.example.ui.localizedUiText("Permisos declarados (${item.permissions.size})"), style = MaterialTheme.typography.titleSmall)
           }
           Text(
             text = item.permissions.take(12).joinToString(" · "),
@@ -902,8 +906,8 @@ fun DexStoreExtensionDetailPage(
   if (showUninstallDialog && installedState != null) {
     AlertDialog(
       onDismissRequest = { showUninstallDialog = false },
-      title = { Text("Desinstalar ${installedState.name}") },
-      text = { Text("Se eliminará esta extensión y sus datos locales en DexBrowser.") },
+      title = { Text(com.example.ui.localizedUiText("Desinstalar ${installedState.name}")) },
+      text = { Text(com.example.ui.localizedUiText("Se eliminará esta extensión y sus datos locales en DexBrowser.")) },
       confirmButton = {
         Button(
           onClick = {
@@ -911,12 +915,12 @@ fun DexStoreExtensionDetailPage(
             showUninstallDialog = false
           },
         ) {
-          Text("Desinstalar")
+          Text(com.example.ui.localizedUiText("Desinstalar"))
         }
       },
       dismissButton = {
         TextButton(onClick = { showUninstallDialog = false }) {
-          Text("Cancelar")
+          Text(com.example.ui.localizedUiText("Cancelar"))
         }
       },
     )

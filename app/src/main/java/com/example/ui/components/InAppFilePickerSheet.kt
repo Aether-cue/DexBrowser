@@ -529,7 +529,7 @@ fun InAppFilePickerSheet(
           FilterChip(
             selected = false,
             onClick = { requestPermission() },
-            label = { Text("Permitir acceso completo") },
+            label = { Text(com.example.ui.localizedUiText("Permitir acceso completo")) },
             leadingIcon = { Icon(Icons.Filled.SdStorage, contentDescription = null, modifier = Modifier.size(16.dp)) },
           )
         }
@@ -542,7 +542,7 @@ fun InAppFilePickerSheet(
               selectedRootKey = "downloads"
               searchQuery = ""
             },
-            label = { Text("Dex (${downloads.size})") },
+            label = { Text(com.example.ui.localizedUiText("Dex (${downloads.size})")) },
             leadingIcon = { Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp)) },
           )
         }
@@ -574,7 +574,7 @@ fun InAppFilePickerSheet(
               val mediaReq = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
               if (request.isMultiple) multiMediaLauncher.launch(mediaReq) else singleMediaLauncher.launch(mediaReq)
             },
-            label = { Text("Galería") },
+            label = { Text(com.example.ui.localizedUiText("Galería")) },
             leadingIcon = { Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp)) },
             modifier = Modifier.testTag("file_picker_gallery"),
           )
@@ -583,7 +583,7 @@ fun InAppFilePickerSheet(
             onClick = {
               if (request.isMultiple) multiDocLauncher.launch(normalizedMimes) else singleDocLauncher.launch(normalizedMimes)
             },
-            label = { Text("Selector sistema") },
+            label = { Text(com.example.ui.localizedUiText("Selector sistema")) },
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.InsertDriveFile, contentDescription = null, modifier = Modifier.size(16.dp)) },
             modifier = Modifier.testTag("file_picker_other"),
           )
@@ -616,7 +616,7 @@ fun InAppFilePickerSheet(
                 .padding(horizontal = 6.dp, vertical = 3.dp),
             )
             if (!isLast) {
-              Text("/", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              Text(com.example.ui.localizedUiText("/"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
           }
         }
@@ -703,7 +703,7 @@ fun InAppFilePickerSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
               if (!hasStorageAccess) {
                 Button(onClick = { requestPermission() }) {
-                  Text("Conceder permiso")
+                  Text(com.example.ui.localizedUiText("Conceder permiso"))
                 }
               }
               OutlinedButton(onClick = { linkFolderLauncher.launch(null) }) {
@@ -828,7 +828,7 @@ fun InAppFilePickerSheet(
               overflow = TextOverflow.Ellipsis,
             )
             Text(
-              text = "Se subirán los archivos de esta carpeta",
+              text = com.example.ui.localizedUiText("Se subirán los archivos de esta carpeta"),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -850,7 +850,7 @@ fun InAppFilePickerSheet(
           ) {
             Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Usar esta carpeta")
+            Text(com.example.ui.localizedUiText("Usar esta carpeta"))
           }
         }
       } else if (request.isMultiple) {
@@ -872,7 +872,7 @@ fun InAppFilePickerSheet(
             enabled = selectedUris.isNotEmpty(),
             modifier = Modifier.testTag("file_picker_confirm_multiple"),
           ) {
-            Text("Subir (${selectedUris.size})")
+            Text(com.example.ui.localizedUiText("Subir (${selectedUris.size})"))
           }
         }
       }
@@ -882,12 +882,12 @@ fun InAppFilePickerSheet(
   if (showNewFolderDialog && activeLocalDir != null) {
     AlertDialog(
       onDismissRequest = { showNewFolderDialog = false },
-      title = { Text("Nueva carpeta") },
+      title = { Text(com.example.ui.localizedUiText("Nueva carpeta")) },
       text = {
         OutlinedTextField(
           value = newFolderName,
           onValueChange = { newFolderName = it },
-          label = { Text("Nombre") },
+          label = { Text(com.example.ui.localizedUiText("Nombre")) },
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
@@ -902,11 +902,11 @@ fun InAppFilePickerSheet(
             refreshTick++
           },
         ) {
-          Text("Crear")
+          Text(com.example.ui.localizedUiText("Crear"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showNewFolderDialog = false }) { Text("Cancelar") }
+        TextButton(onClick = { showNewFolderDialog = false }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -998,7 +998,7 @@ private fun InAppFileRow(
           onClick = onPickFolder,
           contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
         ) {
-          Text("Elegir", style = MaterialTheme.typography.labelSmall)
+          Text(com.example.ui.localizedUiText("Elegir"), style = MaterialTheme.typography.labelSmall)
         }
         Spacer(Modifier.width(4.dp))
       }
@@ -1097,7 +1097,7 @@ private fun InAppFileGridCard(
         )
         if (entry.isDirectory && isFolderRequest) {
           TextButton(onClick = onPickFolder, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
-            Text("Elegir", style = MaterialTheme.typography.labelSmall)
+            Text(com.example.ui.localizedUiText("Elegir"), style = MaterialTheme.typography.labelSmall)
           }
         }
       }

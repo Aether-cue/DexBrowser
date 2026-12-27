@@ -1149,7 +1149,7 @@ fun FindInPageBar(
           decorationBox = { inner ->
             if (state.query.isEmpty()) {
               Text(
-                text = "Buscar en esta página…",
+                text = com.example.ui.localizedUiText("Buscar en esta página…"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -1159,7 +1159,7 @@ fun FindInPageBar(
         )
         if (state.query.isNotEmpty()) {
           Text(
-            text = "${state.currentMatch}/${state.totalMatches}",
+            text = com.example.ui.localizedUiText("${state.currentMatch}/${state.totalMatches}"),
             style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 6.dp),
@@ -1305,7 +1305,7 @@ fun OmniboxOverlay(
               decorationBox = { inner ->
                 if (fieldValue.text.isEmpty()) {
                   Text(
-                    text = "Buscar en ${activePreset.displayName} o URL",
+                    text = com.example.ui.localizedUiText("Buscar en ${activePreset.displayName} o URL"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -1432,7 +1432,7 @@ fun OmniboxOverlay(
         if (bookmarkMatches.isNotEmpty()) {
           item(key = "hdr_bookmarks") {
             Text(
-              text = "Marcadores",
+              text = com.example.ui.localizedUiText("Marcadores"),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.primary,
               modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -1477,12 +1477,12 @@ fun OmniboxOverlay(
               horizontalArrangement = Arrangement.SpaceBetween,
             ) {
               Text(
-                text = "Búsquedas recientes",
+                text = com.example.ui.localizedUiText("Búsquedas recientes"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Text(
-                text = "Limpiar",
+                text = com.example.ui.localizedUiText("Limpiar"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier

@@ -94,7 +94,7 @@ fun SpacesSettingsCard(
 
   ExtraSectionCard(title = "Espacios de trabajo (${spaces.size}/${WorkspaceStore.MAX_SPACES})", icon = Icons.Filled.Workspaces) {
     Text(
-      text = "Separa pestañas, favoritos y paleta de color por contexto (Personal o los que crees).",
+      text = com.example.ui.localizedUiText("Separa pestañas, favoritos y paleta de color por contexto (Personal o los que crees)."),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -122,7 +122,7 @@ fun SpacesSettingsCard(
               )
               val palLabel = sp.customPaletteId?.let { id -> customPalettes.find { it.id == id }?.name } ?: sp.seed.label
               Text(
-                text = "Paleta: $palLabel",
+                text = com.example.ui.localizedUiText("Paleta: $palLabel"),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (selected) {
                   MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
@@ -143,7 +143,7 @@ fun SpacesSettingsCard(
       FilledTonalButton(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Crear nuevo espacio")
+        Text(com.example.ui.localizedUiText("Crear nuevo espacio"))
       }
     }
   }
@@ -190,7 +190,7 @@ fun AdvancedCustomizationSettingsCard(
 
   ExtraSectionCard(title = "Personalización avanzada y Studio", icon = Icons.Filled.Palette) {
     Text(
-      text = "Tus paletas personalizadas (${settings.customPalettes.size}/${CustomMaterialYouPalette.MAX_CUSTOM_PALETTES})",
+      text = com.example.ui.localizedUiText("Tus paletas personalizadas (${settings.customPalettes.size}/${CustomMaterialYouPalette.MAX_CUSTOM_PALETTES})"),
       style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -215,7 +215,7 @@ fun AdvancedCustomizationSettingsCard(
       OutlinedButton(onClick = onOpenThemeStudio) {
         Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Abrir Studio (hasta 3)")
+        Text(com.example.ui.localizedUiText("Abrir Studio (hasta 3)"))
       }
     }
 
@@ -234,7 +234,7 @@ fun AdvancedCustomizationSettingsCard(
     )
 
     ExtraDivider()
-    Text("Estilo de esquinas", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(com.example.ui.localizedUiText("Estilo de esquinas"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       CornerStyle.entries.forEach { style ->
@@ -247,7 +247,7 @@ fun AdvancedCustomizationSettingsCard(
     }
 
     Spacer(Modifier.height(8.dp))
-    Text("Densidad de interfaz", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(com.example.ui.localizedUiText("Densidad de interfaz"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       UiDensity.entries.forEach { density ->
@@ -260,7 +260,7 @@ fun AdvancedCustomizationSettingsCard(
     }
 
     Spacer(Modifier.height(8.dp))
-    Text("Velocidad de animaciones", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(com.example.ui.localizedUiText("Velocidad de animaciones"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       AnimationSpeed.entries.forEach { speed ->
@@ -277,14 +277,14 @@ fun AdvancedCustomizationSettingsCard(
       OutlinedTextField(
         value = greetingInput,
         onValueChange = { greetingInput = it },
-        label = { Text("Título en Nueva pestaña (vacío = DexBrowser)") },
+        label = { Text(com.example.ui.localizedUiText("Título en Nueva pestaña (vacío = DexBrowser)")) },
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.weight(1f),
       )
       Spacer(Modifier.width(6.dp))
       TextButton(onClick = { onCustomGreetingChange(greetingInput) }) {
-        Text("Aplicar")
+        Text(com.example.ui.localizedUiText("Aplicar"))
       }
     }
     ExtraToggleRow(
@@ -317,7 +317,7 @@ fun TranslationAndMediaSettingsCard(
   onAutoEnterPipChange: (Boolean) -> Unit,
 ) {
   ExtraSectionCard(title = "Traducción y multimedia", icon = Icons.Filled.Translate) {
-    Text("Idioma destino de traducción", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(com.example.ui.localizedUiText("Idioma destino de traducción"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       TranslateLanguageOption.entries.forEach { lang ->
@@ -330,7 +330,7 @@ fun TranslationAndMediaSettingsCard(
     }
 
     ExtraDivider()
-    Text("Reproducción automática (Autoplay)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(com.example.ui.localizedUiText("Reproducción automática (Autoplay)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       AutoplayPolicy.entries.forEach { policy ->
@@ -397,7 +397,7 @@ fun ExternalAppsAndRulesSettingsCard(
     )
 
     ExtraDivider()
-    Text("Apertura de Play Store y apps externas", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(com.example.ui.localizedUiText("Apertura de Play Store y apps externas"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       ExternalAppBehavior.entries.forEach { behavior ->
@@ -431,9 +431,9 @@ fun ExternalAppsAndRulesSettingsCard(
         Icon(Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-          Text("Permisos y reglas por sitio ($siteRuleCount)", style = MaterialTheme.typography.bodyLarge)
+          Text(com.example.ui.localizedUiText("Permisos y reglas por sitio ($siteRuleCount)"), style = MaterialTheme.typography.bodyLarge)
           Text(
-            text = "Exclusiones de Play Store (preguntar, por tiempo o permanente), cámara, JS y zoom",
+            text = com.example.ui.localizedUiText("Exclusiones de Play Store (preguntar, por tiempo o permanente), cámara, JS y zoom"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -488,11 +488,11 @@ fun DesktopAndDownloadsSettingsCard(
     )
     ExtraDivider()
     Text(
-      text = "Ícono de la app según el modo",
+      text = com.example.ui.localizedUiText("Ícono de la app según el modo"),
       style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
     )
     Text(
-      text = "Al salir o cerrar DexBrowser, el ícono del lanzador cambia automáticamente a Monitor Dex (si dejaste Modo Dex activo) o a Planeta Orbital (si estás en Modo Normal).",
+      text = com.example.ui.localizedUiText("Al salir o cerrar DexBrowser, el ícono del lanzador cambia automáticamente a Monitor Dex (si dejaste Modo Dex activo) o a Planeta Orbital (si estás en Modo Normal)."),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -506,7 +506,7 @@ fun DesktopAndDownloadsSettingsCard(
       onCheckedChange = onShowDexFilesToolChange,
     )
     Spacer(Modifier.height(6.dp))
-    Text("Fondo de escritorio Dex", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(com.example.ui.localizedUiText("Fondo de escritorio Dex"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       DesktopWallpaperPreset.entries
@@ -525,7 +525,7 @@ fun DesktopAndDownloadsSettingsCard(
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
           )
         },
-        label = { Text("Foto propia") },
+        label = { Text(com.example.ui.localizedUiText("Foto propia")) },
         leadingIcon = { Icon(Icons.Filled.Wallpaper, contentDescription = null, modifier = Modifier.size(16.dp)) },
       )
     }
@@ -536,7 +536,7 @@ fun DesktopAndDownloadsSettingsCard(
     ) {
       Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
       Spacer(Modifier.width(6.dp))
-      Text("Repetir guía de inicio")
+      Text(com.example.ui.localizedUiText("Repetir guía de inicio"))
     }
     ExtraDivider()
     ExtraToggleRow(
@@ -552,7 +552,7 @@ fun DesktopAndDownloadsSettingsCard(
     ) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-        Text("Descargas simultáneas (${settings.maxConcurrentDownloads})", style = MaterialTheme.typography.bodyLarge)
+        Text(com.example.ui.localizedUiText("Descargas simultáneas (${settings.maxConcurrentDownloads})"), style = MaterialTheme.typography.bodyLarge)
       }
     }
     Slider(

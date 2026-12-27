@@ -160,7 +160,7 @@ fun ElementDetailView(
               verticalAlignment = Alignment.CenterVertically,
             ) {
               Text(
-                text = "<${element.displayLabel}>",
+                text = com.example.ui.localizedUiText("<${element.displayLabel}>"),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -171,7 +171,7 @@ fun ElementDetailView(
               if (element.isHidden) {
                 Spacer(Modifier.width(6.dp))
                 Text(
-                  text = "OCULTO",
+                  text = com.example.ui.localizedUiText("OCULTO"),
                   fontSize = 9.sp,
                   fontWeight = FontWeight.Bold,
                   color = MaterialTheme.colorScheme.error,
@@ -280,7 +280,7 @@ fun ElementDetailView(
               onValueChange = { textDraft = it },
               singleLine = false,
               maxLines = 3,
-              placeholder = { Text("Escribe texto…", fontSize = 12.sp) },
+              placeholder = { Text(com.example.ui.localizedUiText("Escribe texto…"), fontSize = 12.sp) },
               textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
               modifier = Modifier
                 .weight(1f)
@@ -309,7 +309,7 @@ fun ElementDetailView(
           ) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Añadir", fontSize = 12.sp)
+            Text(com.example.ui.localizedUiText("Añadir"), fontSize = 12.sp)
           }
         },
       ) {
@@ -420,13 +420,13 @@ fun ElementDetailView(
           ) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Añadir", fontSize = 12.sp)
+            Text(com.example.ui.localizedUiText("Añadir"), fontSize = 12.sp)
           }
         },
       ) {
         if (element.attributes.isEmpty()) {
           Text(
-            text = "Sin atributos definidos. Pulsa Añadir para crear uno.",
+            text = com.example.ui.localizedUiText("Sin atributos definidos. Pulsa Añadir para crear uno."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -530,7 +530,7 @@ fun ElementDetailView(
                 ) {
                   Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                   Spacer(Modifier.width(6.dp))
-                  Text("Aplicar HTML")
+                  Text(com.example.ui.localizedUiText("Aplicar HTML"))
                 }
               }
             }
@@ -576,7 +576,7 @@ fun ElementDetailView(
           OutlinedTextField(
             value = valueDraft,
             onValueChange = { valueDraft = it },
-            label = { Text("Valor CSS") },
+            label = { Text(com.example.ui.localizedUiText("Valor CSS")) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -607,7 +607,7 @@ fun ElementDetailView(
                 ) {
                   if (preset == "transparent") {
                     Box(contentAlignment = Alignment.Center) {
-                      Text("Ø", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                      Text(com.example.ui.localizedUiText("Ø"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
                     }
                   }
                 }
@@ -623,7 +623,7 @@ fun ElementDetailView(
             ) {
               Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(4.dp))
-              Text("Quitar estilo en línea")
+              Text(com.example.ui.localizedUiText("Quitar estilo en línea"))
             }
           }
         }
@@ -635,11 +635,11 @@ fun ElementDetailView(
             editingStyleProp = null
           },
         ) {
-          Text("Aplicar")
+          Text(com.example.ui.localizedUiText("Aplicar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { editingStyleProp = null }) { Text("Cancelar") }
+        TextButton(onClick = { editingStyleProp = null }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -650,13 +650,13 @@ fun ElementDetailView(
     var propVal by remember { mutableStateOf("") }
     AlertDialog(
       onDismissRequest = { showAddStyleDialog = false },
-      title = { Text("Añadir propiedad CSS") },
+      title = { Text(com.example.ui.localizedUiText("Añadir propiedad CSS")) },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           OutlinedTextField(
             value = propName,
             onValueChange = { propName = it },
-            label = { Text("Propiedad (ej: background-color)") },
+            label = { Text(com.example.ui.localizedUiText("Propiedad (ej: background-color)")) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
@@ -664,7 +664,7 @@ fun ElementDetailView(
           OutlinedTextField(
             value = propVal,
             onValueChange = { propVal = it },
-            label = { Text("Valor (ej: #ff0055)") },
+            label = { Text(com.example.ui.localizedUiText("Valor (ej: #ff0055)")) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
@@ -679,11 +679,11 @@ fun ElementDetailView(
             showAddStyleDialog = false
           },
         ) {
-          Text("Aplicar")
+          Text(com.example.ui.localizedUiText("Aplicar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showAddStyleDialog = false }) { Text("Cancelar") }
+        TextButton(onClick = { showAddStyleDialog = false }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -695,7 +695,7 @@ fun ElementDetailView(
       onDismissRequest = { editingAttr = null },
       title = {
         Text(
-          text = "Atributo: $name",
+          text = com.example.ui.localizedUiText("Atributo: $name"),
           fontFamily = FontFamily.Monospace,
           style = MaterialTheme.typography.titleMedium,
         )
@@ -705,7 +705,7 @@ fun ElementDetailView(
           OutlinedTextField(
             value = valueDraft,
             onValueChange = { valueDraft = it },
-            label = { Text("Valor") },
+            label = { Text(com.example.ui.localizedUiText("Valor")) },
             maxLines = 4,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
@@ -718,7 +718,7 @@ fun ElementDetailView(
           ) {
             Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Eliminar atributo", color = MaterialTheme.colorScheme.error)
+            Text(com.example.ui.localizedUiText("Eliminar atributo"), color = MaterialTheme.colorScheme.error)
           }
         }
       },
@@ -729,11 +729,11 @@ fun ElementDetailView(
             editingAttr = null
           },
         ) {
-          Text("Guardar")
+          Text(com.example.ui.localizedUiText("Guardar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { editingAttr = null }) { Text("Cancelar") }
+        TextButton(onClick = { editingAttr = null }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -744,13 +744,13 @@ fun ElementDetailView(
     var attrVal by remember { mutableStateOf("") }
     AlertDialog(
       onDismissRequest = { showAddAttrDialog = false },
-      title = { Text("Añadir atributo HTML") },
+      title = { Text(com.example.ui.localizedUiText("Añadir atributo HTML")) },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           OutlinedTextField(
             value = attrName,
             onValueChange = { attrName = it },
-            label = { Text("Nombre (ej: class, data-test)") },
+            label = { Text(com.example.ui.localizedUiText("Nombre (ej: class, data-test)")) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
@@ -758,7 +758,7 @@ fun ElementDetailView(
           OutlinedTextField(
             value = attrVal,
             onValueChange = { attrVal = it },
-            label = { Text("Valor") },
+            label = { Text(com.example.ui.localizedUiText("Valor")) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
@@ -773,11 +773,11 @@ fun ElementDetailView(
             showAddAttrDialog = false
           },
         ) {
-          Text("Añadir")
+          Text(com.example.ui.localizedUiText("Añadir"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showAddAttrDialog = false }) { Text("Cancelar") }
+        TextButton(onClick = { showAddAttrDialog = false }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -878,12 +878,12 @@ private fun BoxModelDiagram(
   ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("margin", style = labelStyle, color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f))
-        Text("${box.marginTop}", style = labelStyle, color = MaterialTheme.colorScheme.onTertiaryContainer)
+        Text(com.example.ui.localizedUiText("margin"), style = labelStyle, color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f))
+        Text(com.example.ui.localizedUiText("${box.marginTop}"), style = labelStyle, color = MaterialTheme.colorScheme.onTertiaryContainer)
         Spacer(Modifier.width(28.dp))
       }
       Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text("${box.marginLeft}", style = labelStyle, modifier = Modifier.width(26.dp), color = MaterialTheme.colorScheme.onTertiaryContainer)
+        Text(com.example.ui.localizedUiText("${box.marginLeft}"), style = labelStyle, modifier = Modifier.width(26.dp), color = MaterialTheme.colorScheme.onTertiaryContainer)
         Box(
           modifier = Modifier
             .weight(1f)
@@ -893,7 +893,7 @@ private fun BoxModelDiagram(
             .padding(horizontal = 6.dp, vertical = 4.dp),
         ) {
           Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text("border ${box.borderTop}", style = labelStyle, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text(com.example.ui.localizedUiText("border ${box.borderTop}"), style = labelStyle, color = MaterialTheme.colorScheme.onSecondaryContainer)
             Box(
               modifier = Modifier
                 .fillMaxWidth()
@@ -903,7 +903,7 @@ private fun BoxModelDiagram(
                 .padding(horizontal = 6.dp, vertical = 4.dp),
             ) {
               Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text("padding ${box.paddingTop}", style = labelStyle, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(com.example.ui.localizedUiText("padding ${box.paddingTop}"), style = labelStyle, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Box(
                   modifier = Modifier
                     .fillMaxWidth()
@@ -913,22 +913,22 @@ private fun BoxModelDiagram(
                   contentAlignment = Alignment.Center,
                 ) {
                   Text(
-                    text = "${box.width} × ${box.height}",
+                    text = com.example.ui.localizedUiText("${box.width} × ${box.height}"),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                   )
                 }
-                Text("${box.paddingBottom}", style = labelStyle, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(com.example.ui.localizedUiText("${box.paddingBottom}"), style = labelStyle, color = MaterialTheme.colorScheme.onPrimaryContainer)
               }
             }
-            Text("${box.borderBottom}", style = labelStyle, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text(com.example.ui.localizedUiText("${box.borderBottom}"), style = labelStyle, color = MaterialTheme.colorScheme.onSecondaryContainer)
           }
         }
-        Text("${box.marginRight}", style = labelStyle, modifier = Modifier.width(26.dp), color = MaterialTheme.colorScheme.onTertiaryContainer)
+        Text(com.example.ui.localizedUiText("${box.marginRight}"), style = labelStyle, modifier = Modifier.width(26.dp), color = MaterialTheme.colorScheme.onTertiaryContainer)
       }
-      Text("${box.marginBottom}", style = labelStyle, color = MaterialTheme.colorScheme.onTertiaryContainer)
+      Text(com.example.ui.localizedUiText("${box.marginBottom}"), style = labelStyle, color = MaterialTheme.colorScheme.onTertiaryContainer)
     }
   }
 }

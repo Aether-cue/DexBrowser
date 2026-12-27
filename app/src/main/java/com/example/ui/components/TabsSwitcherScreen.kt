@@ -170,7 +170,7 @@ fun TabsSwitcherScreen(
         title = {
           Column {
             Text(
-              text = "Pestañas",
+              text = com.example.ui.localizedUiText("Pestañas"),
               style = MaterialTheme.typography.titleLarge,
             )
             Text(
@@ -244,7 +244,7 @@ fun TabsSwitcherScreen(
         FilterChip(
           selected = !showPrivate,
           onClick = { showPrivate = false },
-          label = { Text("Normales (${normalTabs.size})") },
+          label = { Text(com.example.ui.localizedUiText("Normales (${normalTabs.size})")) },
           leadingIcon = {
             Icon(Icons.Filled.Public, contentDescription = null, modifier = Modifier.size(18.dp))
           },
@@ -256,7 +256,7 @@ fun TabsSwitcherScreen(
             showPrivate = true
             selectedGroupId = null
           },
-          label = { Text("Privadas (${privateTabs.size})") },
+          label = { Text(com.example.ui.localizedUiText("Privadas (${privateTabs.size})")) },
           leadingIcon = {
             Icon(Icons.Filled.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
           },
@@ -268,7 +268,7 @@ fun TabsSwitcherScreen(
         OutlinedTextField(
           value = searchQuery,
           onValueChange = { searchQuery = it },
-          placeholder = { Text("Buscar pestañas por título o URL…") },
+          placeholder = { Text(com.example.ui.localizedUiText("Buscar pestañas por título o URL…")) },
           leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
           trailingIcon = if (searchQuery.isNotBlank()) {
             {
@@ -319,7 +319,7 @@ fun TabsSwitcherScreen(
               modifier = Modifier.size(16.dp),
             )
             Text(
-              text = "$duplicateCount pestaña(s) duplicada(s) · Toca para limpiar",
+              text = com.example.ui.localizedUiText("$duplicateCount pestaña(s) duplicada(s) · Toca para limpiar"),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSecondaryContainer,
               modifier = Modifier.weight(1f),
@@ -337,7 +337,7 @@ fun TabsSwitcherScreen(
             FilterChip(
               selected = selectedSpaceFilter == null,
               onClick = { selectedSpaceFilter = null },
-              label = { Text("Todos los espacios", style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText("Todos los espacios"), style = MaterialTheme.typography.labelSmall) },
             )
           }
           items(spaces, key = { it.id }) { space ->
@@ -348,7 +348,7 @@ fun TabsSwitcherScreen(
                 selectedSpaceFilter = if (selectedSpaceFilter == space.id) null else space.id
                 onSelectSpace(space.id)
               },
-              label = { Text("${space.name} ($count)", style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText("${space.name} ($count)"), style = MaterialTheme.typography.labelSmall) },
             )
           }
         }
@@ -402,7 +402,7 @@ fun TabsSwitcherScreen(
               )
               Spacer(Modifier.height(4.dp))
               Text(
-                text = "Pulsa el botón para abrir una nueva.",
+                text = com.example.ui.localizedUiText("Pulsa el botón para abrir una nueva."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -421,7 +421,7 @@ fun TabsSwitcherScreen(
             if (pinnedTabs.isNotEmpty()) {
               item(key = "grp_hdr_pinned", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                  text = "Fijadas (${pinnedTabs.size})",
+                  text = com.example.ui.localizedUiText("Fijadas (${pinnedTabs.size})"),
                   style = MaterialTheme.typography.labelLarge,
                   color = MaterialTheme.colorScheme.primary,
                   modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
@@ -486,7 +486,7 @@ fun TabsSwitcherScreen(
               if (ungrouped.isNotEmpty()) {
                 item(key = "grp_hdr_ungrouped", span = { GridItemSpan(maxLineSpan) }) {
                   Text(
-                    text = "Sin grupo (${ungrouped.size})",
+                    text = com.example.ui.localizedUiText("Sin grupo (${ungrouped.size})"),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
@@ -653,7 +653,7 @@ private fun GroupSectionHeader(
         modifier = Modifier.padding(end = 2.dp),
       ) {
         Text(
-          text = "$count",
+          text = com.example.ui.localizedUiText("$count"),
           style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
           color = accent,
           modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
@@ -897,7 +897,7 @@ internal fun TabThumbnailVisual(
                 color = MaterialTheme.colorScheme.primary,
               ) {
                 Text(
-                  text = "Actual",
+                  text = com.example.ui.localizedUiText("Actual"),
                   style = MaterialTheme.typography.labelSmall,
                   color = MaterialTheme.colorScheme.onPrimary,
                   modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -921,7 +921,7 @@ internal fun TabThumbnailVisual(
                   )
                   Spacer(Modifier.width(3.dp))
                   Text(
-                    text = "${tab.trackersBlocked}",
+                    text = com.example.ui.localizedUiText("${tab.trackersBlocked}"),
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White,
                   )
@@ -1055,7 +1055,7 @@ internal fun TabThumbnailVisual(
         if (tab.trackersBlocked > 0) {
           Spacer(Modifier.height(6.dp))
           Text(
-            text = "${tab.trackersBlocked} bloqueados",
+            text = com.example.ui.localizedUiText("${tab.trackersBlocked} bloqueados"),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
           )

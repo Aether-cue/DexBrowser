@@ -187,7 +187,7 @@ fun ExtensionPopupSheet(
                 overflow = TextOverflow.Ellipsis,
               )
               Text(
-                text = "Menú flotante",
+                text = com.example.ui.localizedUiText("Menú flotante"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -287,7 +287,7 @@ fun BitwardenAutofillBar(
       Spacer(Modifier.width(10.dp))
       Column(modifier = Modifier.weight(1f, fill = false)) {
         Text(
-          text = "Rellenar con Bitwarden",
+          text = com.example.ui.localizedUiText("Rellenar con Bitwarden"),
           style = MaterialTheme.typography.labelLarge,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
@@ -415,18 +415,18 @@ fun ChoicePromptDialog(prompt: PendingChoicePrompt) {
     confirmButton = {
       if (prompt.isMultiple) {
         Button(onClick = { prompt.onSelectMultiple(selectedSet.toList()) }) {
-          Text("Aceptar")
+          Text(com.example.ui.localizedUiText("Aceptar"))
         }
       } else {
         TextButton(onClick = prompt.onCancel) {
-          Text("Cerrar")
+          Text(com.example.ui.localizedUiText("Cerrar"))
         }
       }
     },
     dismissButton = if (prompt.isMultiple) {
       {
         TextButton(onClick = prompt.onCancel) {
-          Text("Cancelar")
+          Text(com.example.ui.localizedUiText("Cancelar"))
         }
       }
     } else null,
@@ -493,7 +493,7 @@ fun WebContextMenuDialog(
     },
     confirmButton = {
       TextButton(onClick = menu.onDismiss) {
-        Text("Cerrar")
+        Text(com.example.ui.localizedUiText("Cerrar"))
       }
     },
   )
@@ -543,28 +543,28 @@ fun ExtensionInstallPromptDialog(prompt: PendingExtensionPrompt) {
     icon = {
       Icon(Icons.Filled.Extension, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     },
-    title = { Text("¿Instalar ${prompt.name}?") },
+    title = { Text(com.example.ui.localizedUiText("¿Instalar ${prompt.name}?")) },
     text = {
       Column {
         if (prompt.version.isNotBlank()) {
           Text(
-            text = "Versión ${prompt.version}",
+            text = com.example.ui.localizedUiText("Versión ${prompt.version}"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Spacer(Modifier.height(8.dp))
         }
         if (prompt.permissions.isEmpty()) {
-          Text("Esta extensión no solicita permisos especiales.")
+          Text(com.example.ui.localizedUiText("Esta extensión no solicita permisos especiales."))
         } else {
           Text(
-            text = "Permisos solicitados:",
+            text = com.example.ui.localizedUiText("Permisos solicitados:"),
             style = MaterialTheme.typography.labelLarge,
           )
           Spacer(Modifier.height(6.dp))
           prompt.permissions.take(6).forEach { perm ->
             Text(
-              text = "• $perm",
+              text = com.example.ui.localizedUiText("• $perm"),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -577,7 +577,7 @@ fun ExtensionInstallPromptDialog(prompt: PendingExtensionPrompt) {
         onClick = { prompt.onDecision(true) },
         modifier = Modifier.testTag("extension_prompt_allow"),
       ) {
-        Text("Instalar")
+        Text(com.example.ui.localizedUiText("Instalar"))
       }
     },
     dismissButton = {
@@ -585,7 +585,7 @@ fun ExtensionInstallPromptDialog(prompt: PendingExtensionPrompt) {
         onClick = { prompt.onDecision(false) },
         modifier = Modifier.testTag("extension_prompt_deny"),
       ) {
-        Text("Cancelar")
+        Text(com.example.ui.localizedUiText("Cancelar"))
       }
     },
   )
@@ -631,7 +631,7 @@ fun SiteSecurityDialog(
         if (securityInfo.issuer.isNotBlank()) {
           Spacer(Modifier.height(10.dp))
           Text(
-            text = "Certificado emitido por:",
+            text = com.example.ui.localizedUiText("Certificado emitido por:"),
             style = MaterialTheme.typography.labelMedium,
           )
           Text(
@@ -658,7 +658,7 @@ fun SiteSecurityDialog(
             )
             Spacer(Modifier.width(10.dp))
             Text(
-              text = "Rastreadores bloqueados en esta página: $trackersBlocked",
+              text = com.example.ui.localizedUiText("Rastreadores bloqueados en esta página: $trackersBlocked"),
               style = MaterialTheme.typography.bodySmall,
             )
           }
@@ -666,7 +666,7 @@ fun SiteSecurityDialog(
         if (siteRule != null && siteRule.hasCustomOverrides()) {
           Spacer(Modifier.height(8.dp))
           Text(
-            text = "Este dominio tiene reglas personalizadas activas.",
+            text = com.example.ui.localizedUiText("Este dominio tiene reglas personalizadas activas."),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
           )
@@ -682,10 +682,10 @@ fun SiteSecurityDialog(
               onEditSiteRules()
             },
           ) {
-            Text("Permisos y reglas")
+            Text(com.example.ui.localizedUiText("Permisos y reglas"))
           }
         }
-        TextButton(onClick = onDismiss) { Text("Cerrar") }
+        TextButton(onClick = onDismiss) { Text(com.example.ui.localizedUiText("Cerrar")) }
       }
     },
   )

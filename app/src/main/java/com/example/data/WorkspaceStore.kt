@@ -16,6 +16,9 @@ class WorkspaceStore(context: Context) {
     const val MAX_RECENT_SEARCHES = 25
     const val MAX_SPACES = 6
     const val WORKSPACE_FILE_NAME = "koma_workspace.json"
+    const val DEX_STORE_EXTENSIONS_URL = "koma://dex-store/extensions"
+    private const val LEGACY_ADDONS_FAVORITE_ID = "fav_amo"
+    private const val LEGACY_ADDONS_FAVORITE_URL = "https://addons.mozilla.org/es/firefox/"
 
     val defaultSpaces: List<KomaSpace> = listOf(
       KomaSpace(id = KomaSpace.DEFAULT_SPACE_ID, name = "Personal", iconKey = "home", seed = MaterialYouSeed.SYSTEM),
@@ -23,13 +26,27 @@ class WorkspaceStore(context: Context) {
 
     val defaultFavorites: List<FavoriteSite> = listOf(
       FavoriteSite(id = "fav_bitwarden", title = "Bitwarden", url = "koma://bitwarden", isBitwarden = true),
-      FavoriteSite(id = "fav_amo", title = "Add-ons", url = "https://addons.mozilla.org/es/firefox/"),
+      FavoriteSite(id = "fav_dex_store", title = "Dex Store", url = DEX_STORE_EXTENSIONS_URL),
       FavoriteSite(id = "fav_wiki", title = "Wikipedia", url = "https://es.wikipedia.org"),
       FavoriteSite(id = "fav_ddg", title = "DuckDuckGo", url = "https://duckduckgo.com"),
       FavoriteSite(id = "fav_github", title = "GitHub", url = "https://github.com"),
     )
 
     fun defaultFavoritesForSpace(spaceId: String): List<FavoriteSite> = defaultFavorites
+
+    private fun migrateLegacyAddonsFavorite(favorites: List<FavoriteSite>): List<FavoriteSite> =
+      favorites.map { favorite ->
+        if (favorite.id == LEGACY_ADDONS_FAVORITE_ID && favorite.url == LEGACY_ADDONS_FAVORITE_URL) {
+          favorite.copy(
+            id = "fav_dex_store",
+            title = "Dex Store",
+            url = DEX_STORE_EXTENSIONS_URL,
+            isBitwarden = false,
+          )
+        } else {
+          favorite
+        }
+      }
   }
 
   private val file = File(context.filesDir, WORKSPACE_FILE_NAME)
@@ -144,18 +161,23 @@ class WorkspaceStore(context: Context) {
         defaultSpaces
       }
 
-      val legacyFavs = if (root.has("favorites")) {
+      val decodedLegacyFavs = if (root.has("favorites")) {
         decodeFavList(root.optJSONArray("favorites"))
       } else {
         defaultFavorites
       }
+      val legacyFavs = migrateLegacyAddonsFavorite(decodedLegacyFavs)
+      var defaultFavoriteMigrated = legacyFavs != decodedLegacyFavs
 
       val perSpaceFavs = linkedMapOf<String, List<FavoriteSite>>()
       root.optJSONObject("spaceFavorites")?.let { sfObj ->
         val iter = sfObj.keys()
         while (iter.hasNext()) {
           val sid = iter.next()
-          perSpaceFavs[sid] = decodeFavList(sfObj.optJSONArray(sid))
+          val decodedFavorites = decodeFavList(sfObj.optJSONArray(sid))
+          val migratedFavorites = migrateLegacyAddonsFavorite(decodedFavorites)
+          if (migratedFavorites != decodedFavorites) defaultFavoriteMigrated = true
+          perSpaceFavs[sid] = migratedFavorites
         }
       }
       if (perSpaceFavs.isEmpty()) {
@@ -343,7 +365,7 @@ class WorkspaceStore(context: Context) {
       _installedWebApps.value = webApps
       _siteRules.value = rules
       _desktopWindows.value = finalWindows
-      if (!alreadyMigrated) saveToDisk()
+      if (!alreadyMigrated || defaultFavoriteMigrated) saveToDisk()
     }
   }
 

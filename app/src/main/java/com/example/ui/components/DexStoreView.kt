@@ -125,6 +125,7 @@ fun DexStoreView(
   onOpenExtensionOptions: (String) -> Unit = {},
   onUninstallExtension: (InstalledExtensionState) -> Unit = {},
   onOpenAmoPage: (String) -> Unit = {},
+  extensionOpenRequest: Int = 0,
 ) {
   var selectedTab by remember { mutableStateOf(DexStoreTab.APPS) }
   var selectedCategory by remember { mutableStateOf("Todas") }
@@ -133,6 +134,15 @@ fun DexStoreView(
   var selectedItemId by remember { mutableStateOf<String?>(null) }
   var selectedAddon by remember { mutableStateOf<AmoAddonItem?>(null) }
   val storeLogos = remember { mutableStateMapOf<String, Bitmap>() }
+
+  LaunchedEffect(extensionOpenRequest) {
+    if (extensionOpenRequest > 0) {
+      selectedTab = DexStoreTab.EXTENSIONS
+      selectedItemId = null
+      selectedAddon = null
+      extQuery = ""
+    }
+  }
 
   LaunchedEffect(Unit) {
     coroutineScope {
@@ -335,15 +345,15 @@ private fun DexStoreCatalogHome(
             }
             Column {
               Text(
-                text = "Dex Store",
+                text = com.example.ui.localizedUiText("Dex Store"),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
               )
               Text(
-                text = if (selectedTab == DexStoreTab.APPS) {
+                text = com.example.ui.localizedUiText(if (selectedTab == DexStoreTab.APPS) {
                   "Apps web listas para tu escritorio horizontal"
                 } else {
                   "Extensiones oficiales de Mozilla Add-ons"
-                },
+                }),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -353,7 +363,7 @@ private fun DexStoreCatalogHome(
             value = query,
             onValueChange = onQueryChange,
             placeholder = {
-              Text(if (selectedTab == DexStoreTab.APPS) "Buscar apps…" else "Buscar extensiones…")
+              Text(com.example.ui.localizedUiText(if (selectedTab == DexStoreTab.APPS) "Buscar apps…" else "Buscar extensiones…"))
             },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true,
@@ -366,14 +376,14 @@ private fun DexStoreCatalogHome(
       } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(
-            text = "Dex Store",
+            text = com.example.ui.localizedUiText("Dex Store"),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
           )
           OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
             placeholder = {
-              Text(if (selectedTab == DexStoreTab.APPS) "Buscar apps…" else "Buscar extensiones de Firefox…")
+              Text(com.example.ui.localizedUiText(if (selectedTab == DexStoreTab.APPS) "Buscar apps…" else "Buscar extensiones de Firefox…"))
             },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true,
@@ -400,7 +410,7 @@ private fun DexStoreCatalogHome(
               Icon(Icons.Filled.Storefront, contentDescription = null, modifier = Modifier.size(16.dp))
             }
           },
-          label = { Text("Apps", maxLines = 1) },
+          label = { Text(com.example.ui.localizedUiText("Apps"), maxLines = 1) },
         )
         SegmentedButton(
           selected = selectedTab == DexStoreTab.EXTENSIONS,
@@ -413,7 +423,7 @@ private fun DexStoreCatalogHome(
           },
           label = {
             Text(
-              text = if (readyExtCount > 0) "Extensiones ($readyExtCount)" else "Extensiones",
+              text = com.example.ui.localizedUiText(if (readyExtCount > 0) "Extensiones ($readyExtCount)" else "Extensiones"),
               maxLines = 1,
             )
           },
@@ -447,7 +457,7 @@ private fun DexStoreCatalogHome(
             FilterChip(
               selected = selectedCategory == cat,
               onClick = { onCategoryChange(cat) },
-              label = { Text(cat) },
+              label = { Text(com.example.ui.localizedUiText(cat)) },
             )
           }
         }
@@ -461,7 +471,7 @@ private fun DexStoreCatalogHome(
           item(key = "featured_section") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
               Text(
-                text = "Destacadas",
+                text = com.example.ui.localizedUiText("Destacadas"),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
               )
               LazyRow(
@@ -484,7 +494,7 @@ private fun DexStoreCatalogHome(
 
         item(key = "catalog_header") {
           Text(
-            text = if (selectedCategory == "Todas") "Todas las aplicaciones" else selectedCategory,
+            text = com.example.ui.localizedUiText(if (selectedCategory == "Todas") "Todas las aplicaciones" else selectedCategory),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
           )
         }
@@ -497,7 +507,7 @@ private fun DexStoreCatalogHome(
               modifier = Modifier.fillMaxWidth(),
             ) {
               Text(
-                text = "No se encontraron apps para «$query».",
+                text = com.example.ui.localizedUiText("No se encontraron apps para «$query»."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(20.dp),
@@ -588,7 +598,7 @@ private fun DexStoreFeaturedCard(
             .padding(10.dp),
         ) {
           Text(
-            text = item.category,
+            text = com.example.ui.localizedUiText(item.category),
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
             color = Color.White,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -623,7 +633,7 @@ private fun DexStoreFeaturedCard(
           onClick = onPrimaryAction,
           contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
         ) {
-          Text(if (isInstalled) "Abrir" else "Instalar", maxLines = 1)
+          Text(com.example.ui.localizedUiText(if (isInstalled) "Abrir" else "Instalar"), maxLines = 1)
         }
       }
     }
@@ -672,14 +682,14 @@ private fun DexStoreCatalogCard(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = "${item.developer} · ${item.category}",
+          text = "${item.developer} · ${com.example.ui.localizedUiText(item.category)}",
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.primary,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = item.description,
+          text = com.example.ui.localizedUiText(item.description),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 2,
@@ -697,9 +707,9 @@ private fun DexStoreCatalogCard(
               tint = MaterialTheme.colorScheme.primary,
               modifier = Modifier.size(13.dp),
             )
-            Text(
-              text = if (isPinnedBar) "Instalada · En barra" else "Instalada",
-              style = MaterialTheme.typography.labelSmall,
+      Text(
+        text = com.example.ui.localizedUiText(if (isPinnedBar) "Instalada · En barra" else "Instalada"),
+        style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
@@ -714,21 +724,21 @@ private fun DexStoreCatalogCard(
             onClick = onInstallOrOpen,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
           ) {
-            Text("Instalar", maxLines = 1)
+            Text(com.example.ui.localizedUiText("Instalar"), maxLines = 1)
           }
         } else {
           FilledTonalButton(
             onClick = onInstallOrOpen,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
           ) {
-            Text("Abrir", maxLines = 1)
+            Text(com.example.ui.localizedUiText("Abrir"), maxLines = 1)
           }
           TextButton(
             onClick = onTogglePinTaskbar,
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
           ) {
             Text(
-              text = if (isPinnedBar) "En barra" else "Fijar",
+              text = com.example.ui.localizedUiText(if (isPinnedBar) "En barra" else "Fijar"),
               style = MaterialTheme.typography.labelSmall,
               maxLines = 1,
             )
@@ -782,10 +792,10 @@ private fun DexStoreAppDetailPage(
         onClick = onBack,
         modifier = Modifier.testTag("store_detail_back"),
       ) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver a Dex Store")
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver a Dex Store"))
       }
       Text(
-        text = "Dex Store",
+        text = com.example.ui.localizedUiText("Dex Store"),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.weight(1f),
@@ -794,11 +804,11 @@ private fun DexStoreAppDetailPage(
         onClick = {
           val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
           cm.setPrimaryClip(ClipData.newPlainText("url", item.url))
-          onNotify("Enlace copiado: ${UrlUtils.displayHost(item.url)}")
+          onNotify(com.example.ui.localizedUiText("Enlace copiado: ${UrlUtils.displayHost(item.url)}"))
         },
         modifier = Modifier.testTag("store_detail_share"),
       ) {
-        Icon(Icons.Filled.Share, contentDescription = "Copiar enlace de ${item.title}")
+        Icon(Icons.Filled.Share, contentDescription = com.example.ui.localizedUiText("Copiar enlace de ${item.title}"))
       }
     }
 
@@ -845,14 +855,14 @@ private fun DexStoreAppDetailPage(
               color = MaterialTheme.colorScheme.secondaryContainer,
             ) {
               Text(
-                text = item.category,
+                text = com.example.ui.localizedUiText(item.category),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
               )
             }
             Text(
-              text = "App Web · Ventana Dex",
+              text = com.example.ui.localizedUiText("App Web · Ventana Dex"),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -875,7 +885,7 @@ private fun DexStoreAppDetailPage(
           ) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Instalar en Dex")
+            Text(com.example.ui.localizedUiText("Instalar en Dex"))
           }
           FilledTonalButton(
             onClick = { onInstallItem(item, true, false) },
@@ -883,7 +893,7 @@ private fun DexStoreAppDetailPage(
           ) {
             Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Abrir ahora")
+            Text(com.example.ui.localizedUiText("Abrir ahora"))
           }
         } else {
           Button(
@@ -892,7 +902,7 @@ private fun DexStoreAppDetailPage(
           ) {
             Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Abrir")
+            Text(com.example.ui.localizedUiText("Abrir"))
           }
           FilledTonalButton(
             onClick = { onTogglePinTaskbar(installedApp.id) },
@@ -904,7 +914,7 @@ private fun DexStoreAppDetailPage(
               modifier = Modifier.size(16.dp),
             )
             Spacer(Modifier.width(6.dp))
-            Text(if (isPinnedTaskbar) "En la barra" else "Fijar en barra")
+            Text(com.example.ui.localizedUiText(if (isPinnedTaskbar) "En la barra" else "Fijar en barra"))
           }
           OutlinedButton(
             onClick = { onTogglePinDesktop(installedApp.id) },
@@ -912,7 +922,7 @@ private fun DexStoreAppDetailPage(
           ) {
             Icon(Icons.Filled.DesktopWindows, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(if (isPinnedDesktop) "En escritorio" else "Poner en escritorio")
+            Text(com.example.ui.localizedUiText(if (isPinnedDesktop) "En escritorio" else "Poner en escritorio"))
           }
           TextButton(
             onClick = { onUninstallWebApp(installedApp) },
@@ -925,7 +935,7 @@ private fun DexStoreAppDetailPage(
               modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(4.dp))
-            Text("Desinstalar", color = MaterialTheme.colorScheme.error)
+            Text(com.example.ui.localizedUiText("Desinstalar"), color = MaterialTheme.colorScheme.error)
           }
         }
       }
@@ -942,11 +952,23 @@ private fun DexStoreAppDetailPage(
             .padding(vertical = 12.dp, horizontal = 8.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          DetailMetaCell("Categoría", item.category, Modifier.weight(1f))
+          DetailMetaCell(
+            com.example.ui.localizedUiText("Categoría"),
+            com.example.ui.localizedUiText(item.category),
+            Modifier.weight(1f),
+          )
           VerticalDivider(modifier = Modifier.height(28.dp))
-          DetailMetaCell("Formato", "App Web", Modifier.weight(1f))
+          DetailMetaCell(
+            com.example.ui.localizedUiText("Formato"),
+            com.example.ui.localizedUiText("App Web"),
+            Modifier.weight(1f),
+          )
           VerticalDivider(modifier = Modifier.height(28.dp))
-          DetailMetaCell("Dominio", UrlUtils.displayHost(item.url), Modifier.weight(1.2f))
+          DetailMetaCell(
+            com.example.ui.localizedUiText("Dominio"),
+            UrlUtils.displayHost(item.url),
+            Modifier.weight(1.2f),
+          )
         }
       }
 
@@ -958,11 +980,11 @@ private fun DexStoreAppDetailPage(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
-            text = "Capturas de pantalla",
+            text = com.example.ui.localizedUiText("Capturas de pantalla"),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
           )
           Text(
-            text = "Toca para ampliar",
+            text = com.example.ui.localizedUiText("Toca para ampliar"),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -986,11 +1008,11 @@ private fun DexStoreAppDetailPage(
       // About this app
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-          text = "Acerca de esta app",
+          text = com.example.ui.localizedUiText("Acerca de esta app"),
           style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         )
         Text(
-          text = item.longDescription,
+          text = com.example.ui.localizedUiText(item.longDescription),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1007,7 +1029,7 @@ private fun DexStoreAppDetailPage(
                 modifier = Modifier.size(16.dp),
               )
               Text(
-                text = bullet,
+                text = com.example.ui.localizedUiText(bullet),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
               )
@@ -1020,7 +1042,7 @@ private fun DexStoreAppDetailPage(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Text(
-            text = "Apps similares",
+            text = com.example.ui.localizedUiText("Apps similares"),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
           )
           LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

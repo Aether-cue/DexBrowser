@@ -180,6 +180,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     workspaceStore.desktopShortcutPositions
   val activeDownloadProgress: StateFlow<Map<Long, ActiveDownloadProgress>> = downloadController.activeProgress
 
+  private val _dexStoreExtensionsOpenRequest = MutableStateFlow(0)
+  val dexStoreExtensionsOpenRequest: StateFlow<Int> = _dexStoreExtensionsOpenRequest.asStateFlow()
+
   private val _webAppIcons = MutableStateFlow<Map<String, Bitmap>>(emptyMap())
   val webAppIcons: StateFlow<Map<String, Bitmap>> = _webAppIcons.asStateFlow()
 
@@ -486,10 +489,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         _activeScreen.value = ActiveScreen.Browser
         _isOmniboxFocused.value = false
       }
-      val newSession = ensureSession(newTab)
-      if (active) {
-        notifyActiveSessionChanged(newSession)
-      }
+      val newSession = ensureSession(newTab, openImmediately = false)
       persistNormalTabs()
       result.complete(newSession)
     }
@@ -587,11 +587,12 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     return ensureSession(tab)
   }
 
-  private fun ensureSession(tab: TabState): GeckoSession {
+  private fun ensureSession(tab: TabState, openImmediately: Boolean = true): GeckoSession {
     sessions[tab.id]?.let { return it }
     val session = geckoEngine.createSession(
       isPrivate = tab.isPrivate,
       desktopMode = tab.isDesktopMode,
+      openImmediately = openImmediately,
     )
     attachSessionDelegates(tab.id, tab.isPrivate, session)
     sessions[tab.id] = session
@@ -601,7 +602,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     if (tab.zoomPercent != 100) {
       geckoEngine.inspectorBridge.setSessionZoom(session, tab.zoomPercent)
     }
-    if (tab.id == _activeTabId.value) {
+    if (openImmediately && tab.id == _activeTabId.value) {
       notifyActiveSessionChanged(session)
     }
     return session
@@ -698,6 +699,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       ) {
         val resolvedUrl = url.orEmpty()
         val currentTab = _tabs.value.find { it.id == tabId }
+        if (_activeTabId.value == tabId && lastActiveSession !== s) {
+          notifyActiveSessionChanged(s)
+        }
         val prevHost = UrlUtils.displayHost(currentTab?.url.orEmpty())
         val nextHost = UrlUtils.displayHost(resolvedUrl)
         val hostChanged = prevHost.isNotBlank() && nextHost.isNotBlank() && prevHost != nextHost
@@ -793,8 +797,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         )
         _tabs.update { it + newTab }
         _activeTabId.value = newTabId
-        val newSession = ensureSession(newTab)
-        notifyActiveSessionChanged(newSession)
+        val newSession = ensureSession(newTab, openImmediately = false)
         persistNormalTabs()
         return GeckoResult.fromValue(newSession)
       }
@@ -1922,6 +1925,15 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     _activeScreen.value = screen
   }
 
+  fun openDexStoreExtensions() {
+    _dexStoreExtensionsOpenRequest.value += 1
+    if (settings.value.desktopModeEnabled) {
+      openToolInDesktop(DesktopToolType.STORE)
+    } else {
+      setActiveScreen(ActiveScreen.Store)
+    }
+  }
+
   fun setShowMenuSheet(show: Boolean) {
     if (show) _showExtensionsMenu.value = false
     _showMenuSheet.value = show
@@ -2681,6 +2693,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     wallpaper: DesktopWallpaperPreset,
     searchEngineId: String,
     blockExternalInDex: Boolean,
+    appLanguage: String,
   ) {
     viewModelScope.launch {
       settingsRepo.updateDesktopModeEnabled(useDexMode)
@@ -2688,6 +2701,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       settingsRepo.updateDesktopWallpaper(wallpaper)
       settingsRepo.updateSearchEngine(searchEngineId)
       settingsRepo.updateBlockExternalAppsInDesktopMode(blockExternalInDex)
+      settingsRepo.updateAppLanguage(appLanguage)
       settingsRepo.updateOnboardingCompleted(true)
     }
     if (useDexMode && desktopWindows.value.isEmpty()) {

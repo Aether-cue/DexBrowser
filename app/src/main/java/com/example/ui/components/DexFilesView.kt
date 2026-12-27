@@ -641,7 +641,7 @@ fun DexFilesView(
           }
           DropdownMenu(expanded = showCreateMenu, onDismissRequest = { showCreateMenu = false }) {
             DropdownMenuItem(
-              text = { Text("Nueva carpeta") },
+              text = { Text(com.example.ui.localizedUiText("Nueva carpeta")) },
               leadingIcon = { Icon(Icons.Filled.CreateNewFolder, contentDescription = null) },
               onClick = {
                 showCreateMenu = false
@@ -650,7 +650,7 @@ fun DexFilesView(
               },
             )
             DropdownMenuItem(
-              text = { Text("Nuevo archivo de texto") },
+              text = { Text(com.example.ui.localizedUiText("Nuevo archivo de texto")) },
               leadingIcon = { Icon(Icons.Filled.NoteAdd, contentDescription = null) },
               onClick = {
                 showCreateMenu = false
@@ -696,13 +696,13 @@ fun DexFilesView(
       }
       if (!permissionGranted) {
         TextButton(onClick = { openFileLauncher.launch(arrayOf("*/*")) }) {
-          Text("Abrir")
+          Text(com.example.ui.localizedUiText("Abrir"))
         }
         Button(
           onClick = { requestAllFilesAccess() },
           modifier = Modifier.testTag("files_request_all_access_button"),
         ) {
-          Text("Permitir")
+          Text(com.example.ui.localizedUiText("Permitir"))
         }
       }
     }
@@ -741,7 +741,7 @@ fun DexFilesView(
             ) {
               Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(4.dp))
-              Text("Copiar")
+              Text(com.example.ui.localizedUiText("Copiar"))
             }
             TextButton(
               onClick = {
@@ -751,7 +751,7 @@ fun DexFilesView(
             ) {
               Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(4.dp))
-              Text("Mover")
+              Text(com.example.ui.localizedUiText("Mover"))
             }
             TextButton(
               onClick = {
@@ -762,7 +762,7 @@ fun DexFilesView(
             ) {
               Icon(Icons.Filled.Archive, contentDescription = null, modifier = Modifier.size(16.dp))
               Spacer(Modifier.width(4.dp))
-              Text("ZIP")
+              Text(com.example.ui.localizedUiText("ZIP"))
             }
             if (selectedFiles.any { !it.isDirectory }) {
               TextButton(
@@ -773,13 +773,13 @@ fun DexFilesView(
               ) {
                 Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Compartir")
+                Text(com.example.ui.localizedUiText("Compartir"))
               }
             }
             TextButton(onClick = { deletingFiles = selectedFiles }) {
               Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
               Spacer(Modifier.width(4.dp))
-              Text("Eliminar", color = MaterialTheme.colorScheme.error)
+              Text(com.example.ui.localizedUiText("Eliminar"), color = MaterialTheme.colorScheme.error)
             }
           }
         }
@@ -797,9 +797,9 @@ fun DexFilesView(
       ) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Almacenamiento interno", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
+            Text(com.example.ui.localizedUiText("Almacenamiento interno"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
             Text(
-              text = "${formatFileSize(free)} libres de ${formatFileSize(total)}",
+              text = com.example.ui.localizedUiText("${formatFileSize(free)} libres de ${formatFileSize(total)}"),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -873,14 +873,14 @@ fun DexFilesView(
               .padding(horizontal = 6.dp, vertical = 4.dp),
           )
           if (!isLast) {
-            Text("/", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(com.example.ui.localizedUiText("/"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
           }
         }
       }
       OutlinedTextField(
         value = searchQuery,
         onValueChange = { searchQuery = it },
-        placeholder = { Text("Filtrar en esta carpeta…") },
+        placeholder = { Text(com.example.ui.localizedUiText("Filtrar en esta carpeta…")) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
         trailingIcon = if (searchQuery.isNotEmpty()) {
           {
@@ -941,7 +941,7 @@ fun DexFilesView(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
           )
-          TextButton(onClick = { clipboard = null }) { Text("Cancelar") }
+          TextButton(onClick = { clipboard = null }) { Text(com.example.ui.localizedUiText("Cancelar")) }
           Button(
             enabled = permissionGranted && selectedSection != DexFilesSection.APP_DOWNLOADS,
             onClick = {
@@ -976,7 +976,7 @@ fun DexFilesView(
           ) {
             Icon(Icons.Filled.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Pegar")
+            Text(com.example.ui.localizedUiText("Pegar"))
           }
         }
       }
@@ -1003,16 +1003,16 @@ fun DexFilesView(
                 modifier = Modifier.fillMaxWidth(),
               ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                  Text("Acceso a todos los archivos", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                  Text(com.example.ui.localizedUiText("Acceso a todos los archivos"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                   Text(
-                    "Activa el permiso para navegar todo el almacenamiento, crear carpetas o notas, mover, copiar, comprimir/extraer ZIP y compartir.",
+                    com.example.ui.localizedUiText("Activa el permiso para navegar todo el almacenamiento, crear carpetas o notas, mover, copiar, comprimir/extraer ZIP y compartir."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                   Button(onClick = { requestAllFilesAccess() }) {
                     Icon(Icons.Filled.SdStorage, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Conceder permiso")
+                    Text(com.example.ui.localizedUiText("Conceder permiso"))
                   }
                 }
               }
@@ -1026,7 +1026,7 @@ fun DexFilesView(
                 modifier = Modifier.fillMaxWidth(),
               ) {
                 Text(
-                  text = "No hay descargas recientes en DexBrowser.",
+                  text = com.example.ui.localizedUiText("No hay descargas recientes en DexBrowser."),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                   modifier = Modifier.padding(18.dp),
@@ -1173,15 +1173,15 @@ fun DexFilesView(
     AlertDialog(
       onDismissRequest = { showPermissionDialog = false },
       icon = { Icon(Icons.Filled.SdStorage, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-      title = { Text("Acceso a todos los archivos") },
-      text = { Text("Concede el permiso de acceso a todos los archivos para explorar, crear carpetas o notas, mover, renombrar, comprimir/extraer ZIP y abrir documentos.") },
+      title = { Text(com.example.ui.localizedUiText("Acceso a todos los archivos")) },
+      text = { Text(com.example.ui.localizedUiText("Concede el permiso de acceso a todos los archivos para explorar, crear carpetas o notas, mover, renombrar, comprimir/extraer ZIP y abrir documentos.")) },
       confirmButton = {
         Button(onClick = { showPermissionDialog = false; requestAllFilesAccess() }) {
-          Text("Conceder permiso")
+          Text(com.example.ui.localizedUiText("Conceder permiso"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showPermissionDialog = false }) { Text("Ahora no") }
+        TextButton(onClick = { showPermissionDialog = false }) { Text(com.example.ui.localizedUiText("Ahora no")) }
       },
     )
   }
@@ -1190,12 +1190,12 @@ fun DexFilesView(
   if (showNewFolderDialog) {
     AlertDialog(
       onDismissRequest = { showNewFolderDialog = false },
-      title = { Text("Nueva carpeta") },
+      title = { Text(com.example.ui.localizedUiText("Nueva carpeta")) },
       text = {
         OutlinedTextField(
           value = newFolderName,
           onValueChange = { newFolderName = it },
-          label = { Text("Nombre de la carpeta") },
+          label = { Text(com.example.ui.localizedUiText("Nombre de la carpeta")) },
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
@@ -1211,11 +1211,11 @@ fun DexFilesView(
             refreshTick++
           },
         ) {
-          Text("Crear")
+          Text(com.example.ui.localizedUiText("Crear"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showNewFolderDialog = false }) { Text("Cancelar") }
+        TextButton(onClick = { showNewFolderDialog = false }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -1224,20 +1224,20 @@ fun DexFilesView(
   if (showNewFileDialog) {
     AlertDialog(
       onDismissRequest = { showNewFileDialog = false },
-      title = { Text("Nuevo archivo de texto") },
+      title = { Text(com.example.ui.localizedUiText("Nuevo archivo de texto")) },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           OutlinedTextField(
             value = newFileName,
             onValueChange = { newFileName = it },
-            label = { Text("Nombre (ej. notas.txt)") },
+            label = { Text(com.example.ui.localizedUiText("Nombre (ej. notas.txt)")) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
           )
           OutlinedTextField(
             value = newFileContent,
             onValueChange = { newFileContent = it },
-            label = { Text("Contenido") },
+            label = { Text(com.example.ui.localizedUiText("Contenido")) },
             minLines = 3,
             maxLines = 6,
             modifier = Modifier.fillMaxWidth(),
@@ -1259,11 +1259,11 @@ fun DexFilesView(
             refreshTick++
           },
         ) {
-          Text("Guardar")
+          Text(com.example.ui.localizedUiText("Guardar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showNewFileDialog = false }) { Text("Cancelar") }
+        TextButton(onClick = { showNewFileDialog = false }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -1272,12 +1272,12 @@ fun DexFilesView(
   showZipNameDialog?.let { targets ->
     AlertDialog(
       onDismissRequest = { showZipNameDialog = null },
-      title = { Text("Comprimir en ZIP") },
+      title = { Text(com.example.ui.localizedUiText("Comprimir en ZIP")) },
       text = {
         OutlinedTextField(
           value = zipOutputName,
           onValueChange = { zipOutputName = it },
-          label = { Text("Nombre del archivo .zip") },
+          label = { Text(com.example.ui.localizedUiText("Nombre del archivo .zip")) },
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
@@ -1298,11 +1298,11 @@ fun DexFilesView(
             }
           },
         ) {
-          Text("Comprimir")
+          Text(com.example.ui.localizedUiText("Comprimir"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showZipNameDialog = null }) { Text("Cancelar") }
+        TextButton(onClick = { showZipNameDialog = null }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -1311,12 +1311,12 @@ fun DexFilesView(
   renamingEntry?.let { entry ->
     AlertDialog(
       onDismissRequest = { renamingEntry = null },
-      title = { Text("Renombrar") },
+      title = { Text(com.example.ui.localizedUiText("Renombrar")) },
       text = {
         OutlinedTextField(
           value = renameInput,
           onValueChange = { renameInput = it },
-          label = { Text("Nuevo nombre") },
+          label = { Text(com.example.ui.localizedUiText("Nuevo nombre")) },
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
@@ -1333,11 +1333,11 @@ fun DexFilesView(
             refreshTick++
           },
         ) {
-          Text("Guardar")
+          Text(com.example.ui.localizedUiText("Guardar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { renamingEntry = null }) { Text("Cancelar") }
+        TextButton(onClick = { renamingEntry = null }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -1347,9 +1347,9 @@ fun DexFilesView(
     val label = if (deletingFiles.size == 1) "«${deletingFiles.first().name}»" else "${deletingFiles.size} elementos"
     AlertDialog(
       onDismissRequest = { deletingFiles = emptyList() },
-      title = { Text("Eliminar $label") },
+      title = { Text(com.example.ui.localizedUiText("Eliminar $label")) },
       text = {
-        Text("Se eliminarán de forma permanente los elementos seleccionados y su contenido.")
+        Text(com.example.ui.localizedUiText("Se eliminarán de forma permanente los elementos seleccionados y su contenido."))
       },
       confirmButton = {
         Button(
@@ -1366,11 +1366,11 @@ fun DexFilesView(
             }
           },
         ) {
-          Text("Eliminar")
+          Text(com.example.ui.localizedUiText("Eliminar"))
         }
       },
       dismissButton = {
-        TextButton(onClick = { deletingFiles = emptyList() }) { Text("Cancelar") }
+        TextButton(onClick = { deletingFiles = emptyList() }) { Text(com.example.ui.localizedUiText("Cancelar")) }
       },
     )
   }
@@ -1388,12 +1388,12 @@ fun DexFilesView(
             text = if (entry.isDirectory) "Contenido: ${entry.childCount} elementos" else "Tamaño: ${formatFileSize(entry.sizeBytes)}",
             style = MaterialTheme.typography.bodySmall,
           )
-          Text("Modificado: ${formatFileDate(entry.lastModified)}", style = MaterialTheme.typography.bodySmall)
-          Text("Ruta: ${entry.file.absolutePath}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text(com.example.ui.localizedUiText("Modificado: ${formatFileDate(entry.lastModified)}"), style = MaterialTheme.typography.bodySmall)
+          Text(com.example.ui.localizedUiText("Ruta: ${entry.file.absolutePath}"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
       },
       confirmButton = {
-        Button(onClick = { infoEntry = null }) { Text("Cerrar") }
+        Button(onClick = { infoEntry = null }) { Text(com.example.ui.localizedUiText("Cerrar")) }
       },
     )
   }
@@ -1515,7 +1515,7 @@ fun DexFilesView(
                 modifier = Modifier.fillMaxSize().padding(8.dp),
               )
             } else {
-              Text("Cargando imagen…", style = MaterialTheme.typography.bodySmall)
+              Text(com.example.ui.localizedUiText("Cargando imagen…"), style = MaterialTheme.typography.bodySmall)
             }
           }
         }
@@ -1575,21 +1575,21 @@ private fun FileActionsMenu(
   onDelete: () -> Unit,
 ) {
   DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-    DropdownMenuItem(text = { Text("Abrir") }, leadingIcon = { Icon(Icons.Filled.FolderOpen, contentDescription = null) }, onClick = { onDismiss(); onOpen() })
+    DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Abrir")) }, leadingIcon = { Icon(Icons.Filled.FolderOpen, contentDescription = null) }, onClick = { onDismiss(); onOpen() })
     if (!entry.isDirectory) {
-      DropdownMenuItem(text = { Text("Abrir con…") }, leadingIcon = { Icon(Icons.Filled.OpenInNew, contentDescription = null) }, onClick = { onDismiss(); onOpenExternal() })
-      DropdownMenuItem(text = { Text("Compartir") }, leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) }, onClick = { onDismiss(); onShare() })
+      DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Abrir con…")) }, leadingIcon = { Icon(Icons.Filled.OpenInNew, contentDescription = null) }, onClick = { onDismiss(); onOpenExternal() })
+      DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Compartir")) }, leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) }, onClick = { onDismiss(); onShare() })
     }
     if (!entry.isDirectory && isZipFileName(entry.name)) {
-      DropdownMenuItem(text = { Text("Extraer aquí") }, leadingIcon = { Icon(Icons.Filled.Unarchive, contentDescription = null) }, onClick = { onDismiss(); onExtract() })
+      DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Extraer aquí")) }, leadingIcon = { Icon(Icons.Filled.Unarchive, contentDescription = null) }, onClick = { onDismiss(); onExtract() })
     }
-    DropdownMenuItem(text = { Text("Comprimir (.zip)") }, leadingIcon = { Icon(Icons.Filled.Archive, contentDescription = null) }, onClick = { onDismiss(); onCompress() })
-    DropdownMenuItem(text = { Text("Copiar") }, leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) }, onClick = { onDismiss(); onCopy() })
-    DropdownMenuItem(text = { Text("Mover") }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null) }, onClick = { onDismiss(); onMove() })
-    DropdownMenuItem(text = { Text("Renombrar") }, leadingIcon = { Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null) }, onClick = { onDismiss(); onRename() })
-    DropdownMenuItem(text = { Text("Detalles") }, leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) }, onClick = { onDismiss(); onDetails() })
+    DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Comprimir (.zip)")) }, leadingIcon = { Icon(Icons.Filled.Archive, contentDescription = null) }, onClick = { onDismiss(); onCompress() })
+    DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Copiar")) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) }, onClick = { onDismiss(); onCopy() })
+    DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Mover")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null) }, onClick = { onDismiss(); onMove() })
+    DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Renombrar")) }, leadingIcon = { Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null) }, onClick = { onDismiss(); onRename() })
+    DropdownMenuItem(text = { Text(com.example.ui.localizedUiText("Detalles")) }, leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) }, onClick = { onDismiss(); onDetails() })
     DropdownMenuItem(
-      text = { Text("Eliminar", color = MaterialTheme.colorScheme.error) },
+      text = { Text(com.example.ui.localizedUiText("Eliminar"), color = MaterialTheme.colorScheme.error) },
       leadingIcon = { Icon(Icons.Filled.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
       onClick = { onDismiss(); onDelete() },
     )

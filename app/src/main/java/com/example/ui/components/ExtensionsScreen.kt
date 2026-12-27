@@ -107,10 +107,10 @@ fun ExtensionsScreen(
       TopAppBar(
         title = {
           Column {
-            Text("Extensiones", style = MaterialTheme.typography.titleLarge)
+            Text(com.example.ui.localizedUiText("Extensiones"), style = MaterialTheme.typography.titleLarge)
             val activeCount = installed.count { it.installStatus == ExtensionInstallStatus.READY && it.enabled }
             Text(
-              text = "${readyIds.size} instaladas · $activeCount activas",
+              text = com.example.ui.localizedUiText("${readyIds.size} instaladas · $activeCount activas"),
               style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -148,12 +148,12 @@ fun ExtensionsScreen(
         ) {
           Column(modifier = Modifier.padding(16.dp)) {
             Text(
-              text = "Instalar extensión de Firefox",
+              text = com.example.ui.localizedUiText("Instalar extensión de Firefox"),
               style = MaterialTheme.typography.titleMedium,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-              text = "Pega un enlace de addons.mozilla.org o archivo .xpi, o importa un .xpi local.",
+              text = com.example.ui.localizedUiText("Pega un enlace de addons.mozilla.org o archivo .xpi, o importa un .xpi local."),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -161,7 +161,7 @@ fun ExtensionsScreen(
             OutlinedTextField(
               value = customUrl,
               onValueChange = { customUrl = it },
-              placeholder = { Text("https://addons.mozilla.org/...") },
+              placeholder = { Text(com.example.ui.localizedUiText("https://addons.mozilla.org/...")) },
               leadingIcon = { Icon(Icons.Filled.AddLink, contentDescription = null, modifier = Modifier.size(18.dp)) },
               singleLine = true,
               shape = RoundedCornerShape(16.dp),
@@ -198,7 +198,7 @@ fun ExtensionsScreen(
               ) {
                 Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Archivo .xpi")
+                Text(com.example.ui.localizedUiText("Archivo .xpi"))
               }
             }
           }
@@ -217,7 +217,7 @@ fun ExtensionsScreen(
               verticalAlignment = Alignment.CenterVertically,
             ) {
               Text(
-                text = "Faltan extensiones por defecto por error de red.",
+                text = com.example.ui.localizedUiText("Faltan extensiones por defecto por error de red."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.weight(1f),
@@ -226,7 +226,7 @@ fun ExtensionsScreen(
               FilledTonalButton(onClick = onRetryDefaults) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Reintentar")
+                Text(com.example.ui.localizedUiText("Reintentar"))
               }
             }
           }
@@ -237,7 +237,7 @@ fun ExtensionsScreen(
       if (installed.isNotEmpty()) {
         item(key = "hdr_installed") {
           Text(
-            text = "Instaladas",
+            text = com.example.ui.localizedUiText("Instaladas"),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = 6.dp, start = 4.dp),
@@ -262,7 +262,7 @@ fun ExtensionsScreen(
       // Catalog section
       item(key = "hdr_catalog") {
         Text(
-          text = "Catálogo recomendado (un toque)",
+          text = com.example.ui.localizedUiText("Catálogo recomendado (un toque)"),
           style = MaterialTheme.typography.titleSmall,
           color = MaterialTheme.colorScheme.primary,
           modifier = Modifier.padding(top = 8.dp, start = 4.dp),
@@ -323,7 +323,7 @@ fun ExtensionsScreen(
                   color = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                   Text(
-                    text = "Instalada",
+                    text = com.example.ui.localizedUiText("Instalada"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -338,7 +338,7 @@ fun ExtensionsScreen(
                   onClick = { onInstallCatalogItem(item) },
                   modifier = Modifier.testTag("catalog_install_${item.name.lowercase().replace(' ', '_')}"),
                 ) {
-                  Text("Instalar")
+                  Text(com.example.ui.localizedUiText("Instalar"))
                 }
               }
             }
@@ -353,8 +353,8 @@ fun ExtensionsScreen(
       onDismissRequest = { pendingUninstall = null },
       shape = RoundedCornerShape(28.dp),
       containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-      title = { Text("Desinstalar ${target.name}", style = MaterialTheme.typography.titleLarge) },
-      text = { Text("Se eliminará esta extensión y sus datos locales en DexBrowser.") },
+      title = { Text(com.example.ui.localizedUiText("Desinstalar ${target.name}"), style = MaterialTheme.typography.titleLarge) },
+      text = { Text(com.example.ui.localizedUiText("Se eliminará esta extensión y sus datos locales en DexBrowser.")) },
       confirmButton = {
         Button(
           onClick = {
@@ -362,12 +362,12 @@ fun ExtensionsScreen(
             pendingUninstall = null
           },
         ) {
-          Text("Desinstalar")
+          Text(com.example.ui.localizedUiText("Desinstalar"))
         }
       },
       dismissButton = {
         TextButton(onClick = { pendingUninstall = null }) {
-          Text("Cancelar")
+          Text(com.example.ui.localizedUiText("Cancelar"))
         }
       },
     )
@@ -423,7 +423,7 @@ private fun InstalledExtensionCard(
             CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
           }
           ExtensionInstallStatus.ERROR -> {
-            TextButton(onClick = onRetry) { Text("Reintentar") }
+            TextButton(onClick = onRetry) { Text(com.example.ui.localizedUiText("Reintentar")) }
           }
           else -> {
             Switch(checked = ext.enabled, onCheckedChange = onToggleEnabled)
@@ -440,7 +440,7 @@ private fun InstalledExtensionCard(
         ) {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-              text = "Modo privado",
+              text = com.example.ui.localizedUiText("Modo privado"),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -470,20 +470,20 @@ private fun InstalledExtensionCard(
                 onClick = onOpenPopup,
                 modifier = Modifier.weight(1f),
               ) {
-                Text("Flotante")
+                Text(com.example.ui.localizedUiText("Flotante"))
               }
               OutlinedButton(
                 onClick = onOpenAsPage,
                 modifier = Modifier.weight(1f),
               ) {
-                Text("Página")
+                Text(com.example.ui.localizedUiText("Página"))
               }
               if (!ext.optionsPageUrl.isNullOrBlank()) {
                 OutlinedButton(
                   onClick = onOpenOptions,
                   modifier = Modifier.weight(1f),
                 ) {
-                  Text("Opciones")
+                  Text(com.example.ui.localizedUiText("Opciones"))
                 }
               }
             }

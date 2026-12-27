@@ -1,5 +1,10 @@
 # Siguientes Pasos Priorizados — DexBrowser
 
+## Diagnóstico pendiente
+- Reproducir el cierre en el APK instalado y anotar su versión, el modelo del dispositivo y la versión/API de Android.
+- Anotar la URL inicial, los pasos de reproducción y la cadena de redirecciones observada.
+- Guardar el logcat completo desde antes del fallo, con `FATAL EXCEPTION` y los registros relacionados de Gecko, ActivityTaskManager y libc; el stack disponible corresponde a un build anterior y no confirma la causa vigente.
+
 ## Prioridad Alta (Seguridad / Privacidad restante)
 1. **`assets/koma_inspector/content.js` & `manifest.json`**:
    - Migrar `__koma_m3_state` fuera de `window.sessionStorage` (evitar fingerprinting e inyección de CSS desde la página).
