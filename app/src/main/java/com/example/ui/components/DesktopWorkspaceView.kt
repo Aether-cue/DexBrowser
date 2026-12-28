@@ -270,12 +270,17 @@ fun DesktopWorkspaceView(
   var currentTime by remember { mutableStateOf("") }
   var isLandscapeLayout by remember { mutableStateOf(true) }
 
-  LaunchedEffect(isLandscapeLayout) {
-    val fmtLandscape = SimpleDateFormat("EEE d MMM · HH:mm", Locale.getDefault())
-    val fmtPortrait = SimpleDateFormat("HH:mm", Locale.getDefault())
+  val configLocales = androidx.compose.ui.platform.LocalConfiguration.current.locales
+  val activeClockLocale = remember(configLocales) {
+    if (configLocales.isEmpty) Locale.getDefault() else configLocales[0] ?: Locale.getDefault()
+  }
+
+  LaunchedEffect(isLandscapeLayout, activeClockLocale) {
+    val fmtLandscape = SimpleDateFormat("EEE d MMM · HH:mm", activeClockLocale)
+    val fmtPortrait = SimpleDateFormat("HH:mm", activeClockLocale)
     while (true) {
       val raw = (if (isLandscapeLayout) fmtLandscape else fmtPortrait).format(Date())
-      currentTime = raw.replaceFirstChar { it.uppercase() }
+      currentTime = raw.replaceFirstChar { it.uppercase(activeClockLocale) }
       delay(15_000L)
     }
   }

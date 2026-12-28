@@ -268,7 +268,7 @@ fun SettingsScreen(
           Column {
             Text(com.example.ui.localizedUiText("Ajustes"), style = MaterialTheme.typography.titleLarge)
             Text(
-              text = com.example.ui.localizedUiText("${settings.activeSearchEngine().displayName} · ETP ${settings.trackingLevel.label} · ${installedWebApps.size} apps"),
+              text = "${settings.activeSearchEngine().displayName} · ${com.example.ui.localizedUiText("ETP ${settings.trackingLevel.label}")} · ${installedWebApps.size} apps",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -509,7 +509,7 @@ fun SettingsScreen(
                 FilterChip(
                   selected = settings.themeMode == mode,
                   onClick = { onThemeModeChange(mode) },
-                  label = { Text(mode.label) },
+                  label = { Text(com.example.ui.localizedUiText(mode.label)) },
                 )
               }
             }
@@ -1521,7 +1521,7 @@ private fun SettingsSectionCard(
           )
         }
         Text(
-          text = title,
+          text = com.example.ui.localizedUiText(title),
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.onSurface,
         )
@@ -1548,9 +1548,9 @@ private fun ToggleRow(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
-      Text(title, style = MaterialTheme.typography.bodyLarge)
+      Text(com.example.ui.localizedUiText(title), style = MaterialTheme.typography.bodyLarge)
       Text(
-        subtitle,
+        com.example.ui.localizedUiText(subtitle),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -1659,9 +1659,9 @@ private fun MaterialYouPreviewCard(
           )
           AnimatedContent(
             targetState = buildString {
-              append(activeSeed.label)
+              append(com.example.ui.localizedUiText(activeSeed.label))
               if (amoledBlack) append(" · AMOLED")
-              if (webThemeEnabled) append(" · Web ${webIntensity.label}")
+              if (webThemeEnabled) append(" · Web ${com.example.ui.localizedUiText(webIntensity.label)}")
             },
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = "preview_title",
