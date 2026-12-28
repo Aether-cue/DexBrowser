@@ -1,0 +1,5 @@
+- Complete English UI localization across menus, dialogs, Settings, New Tab page, file picker, and catalog
+- Locale-aware date formatting across New Tab and desktop views
+- Improved Bitwarden vault launching in both mobile and Dex desktop modes
+- Cleaner New Tab page layout without redundant extension status chips
+- Removed unused Google Services plugin and added MIT license and F-Droid metadata

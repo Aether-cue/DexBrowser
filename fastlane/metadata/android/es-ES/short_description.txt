@@ -1,0 +1,1 @@
+Navegador GeckoView con ventanas, escritorios virtuales y extensiones Firefox.

@@ -31,7 +31,7 @@ The CI artifact is a debug build intended for testing, not a production release.
 ### Requirements
 
 - Android 7.0 (API 24) or later to install the app.
-- JDK 17.
+- JDK 21.
 - Android SDK configured on your machine. The project compiles against Android SDK 37.
 
 The Gradle wrapper is included in the repository.
@@ -76,4 +76,4 @@ The website source is in [`docs/`](docs/) and is deployed to [GitHub Pages](http
 
 ## License
 
-This repository does not currently include a `LICENSE` file. No additional license terms are implied by this README.
+This project is licensed under the [MIT License](LICENSE).

@@ -1,0 +1,12 @@
+DexBrowser is a customizable Android browser built on Mozilla GeckoView that combines traditional mobile browsing with an optional desktop-style multitasking workspace for phones, tablets, foldables, and external displays.
+
+Key features:
+- Desktop-style workspace with movable, resizable, and snap-to-edge browser windows across virtual desktops
+- Classic mobile tab mode available at any time from Settings
+- Mozilla GeckoView 144 engine with Enhanced Tracking Protection, Safe Browsing, HTTPS-only mode, and private tabs
+- Support for Firefox WebExtensions from Mozilla Add-ons and local .xpi files
+- Dex Store for saving web apps as dedicated window shortcuts
+- Built-in download manager, file browser, media previewers, and ZIP archive support
+- Material You theming, custom color palettes, wallpapers, and launcher icon styles
+- English and Spanish interface language selector inside Settings
+- Local storage for bookmarks, history, workspaces, and settings on your device

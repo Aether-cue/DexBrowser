@@ -1,0 +1,5 @@
+- Traducción completa al inglés en menús, diálogos, Ajustes, Nueva pestaña, selector de archivos y catálogo
+- Formato de fecha adaptado al idioma activo en Nueva pestaña y vistas de escritorio
+- Corregida la apertura de la bóveda de Bitwarden en modo normal y modo escritorio Dex
+- Eliminada la etiqueta redundante de estado de extensiones en Nueva pestaña
+- Eliminado el plugin Google Services sin uso y añadidos licencia MIT y metadatos para F-Droid
