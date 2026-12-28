@@ -7,12 +7,12 @@
   <title>DexBrowser — Multitasking Android browser</title>
   <meta name="description" content="Browse on Android with Mozilla GeckoView, Dex desktop-style windows, classic browser mode, Firefox extensions, and local privacy controls." />
   <link rel="icon" type="image/png" href="assets/icon-orbit.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body data-site-mode="browser">
 
   <!-- =========================================================
-       MODE 1: BROWSER MODE (mirrors DexBrowser browser UI)
+       MODE 1: BROWSER MODE (mirrors real DexBrowser New Tab UI)
        ========================================================= -->
   <div id="browserModeView">
     <header class="browser-toolbar" aria-label="DexBrowser toolbar">
@@ -35,26 +35,30 @@
         </button>
 
         <div class="toolbar-actions">
-          <button class="icon-btn" type="button" data-jump-section="privacidad" aria-label="Privacy controls" title="Privacy &amp; protections">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <button class="icon-btn" type="button" data-jump-section="privacidad" aria-label="Privacy protections" title="Privacy &amp; protections (5)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"></path></svg>
             <span class="badge-count" aria-hidden="true">5</span>
           </button>
 
-          <button class="icon-btn" type="button" data-jump-section="funciones" aria-label="Extensions and features" title="Firefox extensions">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"></path></svg>
+          <button class="icon-btn toolbar-extra" type="button" data-open-desktop-app="store" data-store-open-tab="extensions" aria-label="Bitwarden password vault" title="Extensions &amp; Bitwarden">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>
+          </button>
+
+          <button class="icon-btn" type="button" data-jump-section="funciones" aria-label="Extensions and features" title="Firefox extensions (2)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"></path></svg>
             <span class="badge-count" aria-hidden="true">2</span>
           </button>
 
           <div class="browser-popover-anchor">
-            <button id="browserTabsBtn" class="icon-btn" type="button" aria-label="Open section tabs" title="Tabs">
+            <button id="browserTabsBtn" class="icon-btn" type="button" aria-label="Open section tabs" title="Tabs (6)">
               <span class="tab-count-box">6</span>
             </button>
             <div id="browserTabsPopover" class="browser-popover" hidden>
               <div class="popover-title">Open sections</div>
               <button class="popover-item" type="button" data-jump-section="inicio">New Tab · Home</button>
-              <button class="popover-item" type="button" data-jump-section="capturas">Screenshots (8)</button>
+              <button class="popover-item" type="button" data-jump-section="capturas">Screenshots (7)</button>
               <button class="popover-item" type="button" data-jump-section="iconos">Adaptive Icons</button>
-              <button class="popover-item" type="button" data-jump-section="funciones">Features &amp; Add-ons</button>
+              <button class="popover-item" type="button" data-jump-section="funciones">Features (6)</button>
               <button class="popover-item" type="button" data-jump-section="instalar">Install &amp; Build</button>
               <button class="popover-item" type="button" data-jump-section="privacidad">Privacy &amp; Permissions</button>
               <div class="popover-divider"></div>
@@ -62,10 +66,14 @@
                 <span>Switch to Dex Desktop</span>
                 <span aria-hidden="true">→</span>
               </button>
+              <a class="popover-item" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">
+                <span>View on GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
 
-          <button class="mode-pill-btn" type="button" data-set-site-mode="desktop" aria-pressed="false" title="Switch entire site to computer desktop mode">
+          <button class="mode-pill-btn" type="button" data-set-site-mode="desktop" aria-pressed="false" title="Switch entire site to Dex Desktop mode">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
             <span class="mode-pill-label">Desktop Mode</span>
           </button>
@@ -74,7 +82,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
           </button>
 
-          <a class="icon-btn bordered" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub">
+          <a class="icon-btn bordered github-icon-btn" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="Open on GitHub">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
           </a>
 
@@ -87,7 +95,9 @@
               <button class="popover-item" type="button" data-set-site-mode="desktop">Open Dex Desktop mode</button>
               <button class="popover-item" type="button" data-open-desktop-app="store">Open Dex Store window</button>
               <button class="popover-item" type="button" data-open-desktop-app="files">Open Files window</button>
+              <button class="popover-item" type="button" data-open-desktop-app="settings">Open Settings window</button>
               <div class="popover-divider"></div>
+              <a class="popover-item" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">GitHub repository</a>
               <a class="popover-item" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">Download APK (Releases)</a>
               <a class="popover-item" data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">F-Droid RFP #5168</a>
             </div>
@@ -97,18 +107,19 @@
     </header>
 
     <main>
-      <!-- New Tab Style Hero -->
+      <!-- New Tab Style Hero matching screenshot new-tab.jpg -->
       <section id="inicio" class="ntp-hero">
         <div class="container">
           <div class="ntp-center">
             <img class="ntp-logo" src="assets/icon-orbit.png" alt="DexBrowser logo" />
             <h1 class="ntp-title">DexBrowser</h1>
+            <p class="ntp-date" data-live-date>Monday, December 28</p>
             <p class="ntp-subtitle">
-              An open-source Android browser powered by <strong>Mozilla GeckoView 144</strong> with an optional <strong>Dex Desktop</strong> windowing workspace, Firefox add-ons, and built-in file tools.
+              Open-source Android browser powered by <strong>Mozilla GeckoView 144</strong> with an optional <strong>Dex Desktop</strong> workspace, Firefox add-ons, and built-in file tools.
             </p>
 
-            <form id="browserJumpForm" class="ntp-search-bar" role="search" aria-label="Jump to section or switch mode">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <form id="browserJumpForm" class="ntp-search-bar" role="search" aria-label="Search sections or switch mode">
+              <svg class="ntp-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
               <input id="browserJumpInput" type="search" placeholder="Search sections (screenshots, install, privacy) or type 'desktop'..." />
               <button class="ntp-search-chip" type="submit">Go</button>
             </form>
@@ -122,61 +133,88 @@
                 Try Desktop Mode
               </button>
               <a class="btn" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">
-                Source Code
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+                GitHub
               </a>
             </div>
 
+            <!-- 3x2 pastel squircle favorites grid matching real app screenshot -->
             <div class="ntp-favorites-wrap">
               <div class="ntp-favorites-head">
-                <span>Quick favorites</span>
-                <span>Browser view</span>
+                <span class="ntp-fav-title">Favorites <span class="ntp-fav-count">5/9</span></span>
+                <button class="icon-btn" type="button" data-open-desktop-app="settings" title="Customize mode &amp; theme" aria-label="Customize mode and theme">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>
+                </button>
               </div>
               <div class="ntp-favorites-grid">
-                <button class="fav-tile" type="button" data-set-site-mode="desktop">
-                  <span class="fav-tile-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+                <button class="fav-tile" type="button" data-open-desktop-app="store" data-store-open-tab="extensions">
+                  <span class="fav-tile-icon tint-blue">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>
                   </span>
-                  <span class="fav-tile-label">Desktop</span>
+                  <span class="fav-tile-label">Bitwarden</span>
                 </button>
                 <button class="fav-tile" type="button" data-open-desktop-app="store">
-                  <span class="fav-tile-icon muted">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                  <span class="fav-tile-icon tint-mauve">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"></path><path d="M9 21v-7h6v7"></path></svg>
                   </span>
                   <span class="fav-tile-label">Dex Store</span>
                 </button>
                 <button class="fav-tile" type="button" data-jump-section="capturas">
-                  <span class="fav-tile-icon muted">
+                  <span class="fav-tile-icon tint-lilac">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"></path></svg>
                   </span>
                   <span class="fav-tile-label">Screenshots</span>
                 </button>
                 <button class="fav-tile" type="button" data-open-desktop-app="files">
-                  <span class="fav-tile-icon muted">
+                  <span class="fav-tile-icon tint-sky">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
                   </span>
                   <span class="fav-tile-label">Files</span>
                 </button>
-                <button class="fav-tile" type="button" data-jump-section="iconos">
-                  <span class="fav-tile-icon muted">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"></path></svg>
-                  </span>
-                  <span class="fav-tile-label">Icons</span>
-                </button>
                 <a class="fav-tile" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">
-                  <span class="fav-tile-icon muted">
+                  <span class="fav-tile-icon tint-slate">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
                   </span>
                   <span class="fav-tile-label">GitHub</span>
                 </a>
+                <button class="fav-tile" type="button" data-set-site-mode="desktop">
+                  <span class="fav-tile-icon tint-add">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+                  </span>
+                  <span class="fav-tile-label">Desktop</span>
+                </button>
               </div>
             </div>
 
+            <!-- Bottom shortcut pills matching real app -->
             <div class="ntp-quick-chips">
-              <button class="quick-chip" type="button" data-jump-section="capturas">Screenshots</button>
-              <button class="quick-chip" type="button" data-jump-section="funciones">Features</button>
-              <button class="quick-chip" type="button" data-jump-section="instalar">Installation</button>
-              <button class="quick-chip" type="button" data-jump-section="privacidad">Privacy</button>
-              <a class="quick-chip" data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">F-Droid RFP</a>
+              <button class="quick-chip" type="button" data-open-desktop-app="store">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"></path></svg>
+                Dex Store
+              </button>
+              <button class="quick-chip" type="button" data-jump-section="capturas">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle></svg>
+                Screenshots
+              </button>
+              <button class="quick-chip" type="button" data-jump-section="iconos">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path></svg>
+                Icons
+              </button>
+              <button class="quick-chip" type="button" data-jump-section="funciones">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+                Features
+              </button>
+              <button class="quick-chip" type="button" data-jump-section="instalar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Install
+              </button>
+              <button class="quick-chip" type="button" data-jump-section="privacidad">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                Privacy
+              </button>
+              <a class="quick-chip" data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">
+                F-Droid RFP
+              </a>
             </div>
           </div>
         </div>
@@ -188,7 +226,7 @@
           <div class="section-head">
             <p class="section-eyebrow">Real screenshots</p>
             <h2>See DexBrowser in action</h2>
-            <p>Captured directly on an Android tablet. Click any screenshot to inspect it full size.</p>
+            <p>Captured directly on an Android tablet. Click any screenshot to inspect it full size, swipe or use arrow keys to browse.</p>
           </div>
           <div class="screenshots-grid">
             <figure class="shot-card">
@@ -196,12 +234,6 @@
                 <img src="assets/screenshots/desktop-new-tab.jpg" alt="Dex Desktop mode with floating New Tab window" loading="lazy" />
               </button>
               <figcaption>Dex Desktop · New Tab window</figcaption>
-            </figure>
-            <figure class="shot-card">
-              <button type="button" class="shot-trigger" data-shot="assets/screenshots/desktop-store.jpg" data-caption="Dex Desktop mode with Dex Store in a floating window">
-                <img src="assets/screenshots/desktop-store.jpg" alt="Dex Desktop mode with Dex Store window" loading="lazy" />
-              </button>
-              <figcaption>Dex Desktop · Store window</figcaption>
             </figure>
             <figure class="shot-card">
               <button type="button" class="shot-trigger" data-shot="assets/screenshots/new-tab.jpg" data-caption="Clean New Tab page with quick favorites and shortcuts">
@@ -392,11 +424,11 @@
                 Requires <strong>JDK 21</strong> and the Android SDK configured with <span class="inline-code">ANDROID_SDK_ROOT</span>.
               </p>
               <div class="code-box">
-                <button id="copyBuildCmd" class="copy-btn" type="button">Copy</button>
-                <pre id="buildCmdText" style="margin: 0;">./gradlew :app:testDebugUnitTest
+                <button class="copy-btn" type="button" data-copy-target="browserBuildCmd" data-copy-feedback="browserCopyFeedback">Copy</button>
+                <pre id="browserBuildCmd" style="margin: 0;">./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug</pre>
               </div>
-              <p id="copyFeedback" class="note-line" role="status" aria-live="polite"></p>
+              <p id="browserCopyFeedback" class="note-line" role="status" aria-live="polite"></p>
               <p class="note-line">Licensed under the MIT License. CI runs via <span class="inline-code">.github/workflows/</span>.</p>
             </div>
           </div>
@@ -443,6 +475,7 @@
         <span>DexBrowser · Kotlin, Jetpack Compose, and Mozilla GeckoView 144 · MIT License</span>
         <div class="footer-links">
           <button type="button" data-set-site-mode="desktop">Switch to Desktop Mode</button>
+          <a data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">F-Droid RFP #5168</a>
           <a class="footer-github-link" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
             <span>GitHub</span>
@@ -454,10 +487,12 @@
   </div>
 
   <!-- =========================================================
-       MODE 2: DEX DESKTOP MODE (computer workspace like the app)
+       MODE 2: DEX DESKTOP MODE (faithful to real DexBrowser app)
        ========================================================= -->
   <div id="desktopModeView" class="desktop-mode-view" hidden>
     <div id="desktopSurface" class="desktop-surface">
+      <div id="dexSnapGhost" class="dex-snap-ghost" hidden aria-hidden="true"></div>
+
       <!-- Left Desktop Icon Rail -->
       <nav class="desktop-icon-rail" aria-label="Desktop apps">
         <button class="desktop-icon-btn" type="button" data-launch-app="browser">
@@ -469,37 +504,37 @@
 
         <button class="desktop-icon-btn" type="button" data-launch-app="store">
           <span class="desktop-icon-tile">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"></path><path d="M9 21v-7h6v7"></path></svg>
           </span>
           <span class="desktop-icon-label">Dex Store</span>
         </button>
 
         <button class="desktop-icon-btn" type="button" data-launch-app="files">
           <span class="desktop-icon-tile">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
           </span>
           <span class="desktop-icon-label">Files</span>
         </button>
 
+        <button class="desktop-icon-btn" type="button" data-launch-app="settings">
+          <span class="desktop-icon-tile">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.06 7.06 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.43 7.43 0 0 0-.05.94c0 .32.02.64.05.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.3.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"></path></svg>
+          </span>
+          <span class="desktop-icon-label">Settings</span>
+        </button>
+
         <button class="desktop-icon-btn" type="button" data-launch-app="screenshots">
           <span class="desktop-icon-tile">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"></path></svg>
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"></path></svg>
           </span>
           <span class="desktop-icon-label">Screenshots</span>
         </button>
 
         <button class="desktop-icon-btn" type="button" data-launch-app="icons">
           <span class="desktop-icon-tile">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path></svg>
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path></svg>
           </span>
           <span class="desktop-icon-label">Icons</span>
-        </button>
-
-        <button class="desktop-icon-btn" type="button" data-launch-app="settings">
-          <span class="desktop-icon-tile">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-          </span>
-          <span class="desktop-icon-label">Settings</span>
         </button>
 
         <a class="desktop-icon-btn" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">
@@ -510,7 +545,7 @@
         </a>
       </nav>
 
-      <!-- Window 1: Browser (New tab) -->
+      <!-- Window 1: Browser (New tab) — 100% parity with Browser Mode -->
       <section id="win-browser" class="dex-window" data-win-id="browser" hidden aria-label="DexBrowser window">
         <div class="dex-win-titlebar">
           <span class="dex-win-title">
@@ -518,6 +553,9 @@
             New tab
           </span>
           <div class="dex-win-controls">
+            <span class="win-ctrl-btn spaces-dots" title="Virtual space: Personal" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="2.2"></circle><circle cx="7.5" cy="15.5" r="2.2"></circle><circle cx="16.5" cy="15.5" r="2.2"></circle></svg>
+            </span>
             <button class="win-ctrl-btn" type="button" data-win-action="snap-left" title="Snap left" aria-label="Snap left">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><rect x="3" y="4" width="9" height="16" fill="currentColor"></rect></svg>
             </button>
@@ -530,81 +568,300 @@
           </div>
         </div>
         <div class="dex-win-body flush">
+          <!-- Authentic inner Dex window browser bar from desktop-new-tab.jpg -->
           <div class="mini-browser-bar">
-            <div class="mini-browser-url">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-              dexbrowser://new-tab
+            <div class="mini-nav-btns">
+              <button class="mini-ico-btn" type="button" data-win-tab-switch="browser:bw-home" title="Back / Home" aria-label="Back to Home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+              </button>
+              <button class="mini-ico-btn" type="button" data-win-tab-switch="browser:bw-features" title="Features" aria-label="Go to Features">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+              </button>
+              <button class="mini-ico-btn" id="dexBrowserReloadBtn" type="button" title="Reload tab" aria-label="Reload tab">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><path d="M21 3v5h-5"></path></svg>
+              </button>
+              <button class="mini-ico-btn" type="button" data-win-tab-switch="browser:bw-home" title="Home tab" aria-label="Home">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+              </button>
             </div>
+            <div class="mini-browser-url">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <span id="dexBrowserUrlText">dexbrowser://new-tab</span>
+            </div>
+            <a class="mini-ico-btn" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer" title="GitHub repository" aria-label="GitHub repository">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+            </a>
             <button class="btn compact" type="button" data-set-site-mode="browser">Browser view</button>
           </div>
-          <div class="win-tabs">
-            <button class="win-tab active" type="button" data-win-tab-group="browser" data-win-tab-target="bw-home">Home</button>
-            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-features">Features</button>
-            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-install">Install</button>
-            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-privacy">Privacy</button>
+
+          <!-- Full parity section tabs -->
+          <div class="win-tabs" role="tablist" aria-label="DexBrowser sections">
+            <button class="win-tab active" type="button" data-win-tab-group="browser" data-win-tab-target="bw-home" data-win-url="dexbrowser://new-tab">Home</button>
+            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-screenshots" data-win-url="dexbrowser://screenshots">Screenshots (7)</button>
+            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-icons" data-win-url="dexbrowser://icons">Icons</button>
+            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-features" data-win-url="dexbrowser://features">Features (6)</button>
+            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-install" data-win-url="dexbrowser://install">Install &amp; Build</button>
+            <button class="win-tab" type="button" data-win-tab-group="browser" data-win-tab-target="bw-privacy" data-win-url="dexbrowser://privacy">Privacy</button>
           </div>
+
+          <!-- Tab 1: Home (mirrors desktop-new-tab.jpg) -->
           <div id="bw-home" class="win-pane" data-win-pane-group="browser">
             <div class="dex-ntp-hero">
               <div class="dex-ntp-hero-top">
                 <img src="assets/icon-orbit.png" alt="DexBrowser icon" />
                 <div>
                   <h2>DexBrowser Search</h2>
-                  <p>GeckoView 144 · Floating windows &amp; Firefox add-ons</p>
+                  <p><span data-live-date>Monday, December 28</span> · GeckoView 144 &amp; floating windows</p>
                 </div>
               </div>
-              <p style="margin: 4px 0 6px; font-size: 13.5px; color: var(--text-muted); max-width: 500px;">
-                Drag this window by its top bar, snap windows side-by-side, or open <strong>Dex Store</strong>, <strong>Files</strong>, <strong>Screenshots</strong>, and <strong>Settings</strong> from the desktop or taskbar.
-              </p>
+
+              <form id="dexJumpForm" class="dex-search-bar" role="search" aria-label="Search DexBrowser info">
+                <svg class="ntp-search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                <input id="dexJumpInput" type="search" placeholder="Search features, screenshots, install, privacy, or github..." />
+                <button class="dex-search-go" type="submit" aria-label="Search" title="Go">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </button>
+              </form>
+
               <div class="dex-quick-row">
+                <button class="quick-chip compact-chip" type="button" data-launch-app="store">Dex Store</button>
+                <button class="quick-chip compact-chip" type="button" data-win-tab-switch="browser:bw-screenshots">Screenshots (7)</button>
+                <button class="quick-chip compact-chip" type="button" data-win-tab-switch="browser:bw-features">Features (6)</button>
+                <button class="quick-chip compact-chip" type="button" data-win-tab-switch="browser:bw-install">Install &amp; Build</button>
+                <button class="quick-chip compact-chip" type="button" data-win-tab-switch="browser:bw-privacy">Privacy</button>
+                <a class="quick-chip compact-chip" data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">F-Droid RFP</a>
+              </div>
+
+              <div class="dex-fav-section">
+                <div class="dex-fav-heading">Quick favorites</div>
+                <div class="dex-fav-row">
+                  <button class="dex-fav-card" type="button" data-launch-app="store" data-store-open-tab="extensions"><span class="dex-fav-letter">B</span><span>Bitwarden</span></button>
+                  <button class="dex-fav-card" type="button" data-launch-app="store"><span class="dex-fav-letter">D</span><span>Dex Store</span></button>
+                  <button class="dex-fav-card" type="button" data-launch-app="files"><span class="dex-fav-letter">F</span><span>Files</span></button>
+                  <button class="dex-fav-card" type="button" data-win-tab-switch="browser:bw-icons"><span class="dex-fav-letter">I</span><span>Icons</span></button>
+                  <a class="dex-fav-card" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer"><span class="dex-fav-letter">G</span><span>GitHub</span></a>
+                </div>
+              </div>
+
+              <div class="dex-home-cta-line">
                 <a class="btn primary compact" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">Download APK</a>
-                <button class="btn compact" type="button" data-launch-app="store">Open Dex Store</button>
-                <button class="btn compact" type="button" data-launch-app="screenshots">View Screenshots</button>
                 <button class="btn compact" type="button" data-desktop-action="tile">Snap Side-by-Side</button>
-              </div>
-              <div class="dex-fav-row">
-                <button class="dex-fav-card" type="button" data-launch-app="store"><span class="dex-fav-letter">D</span>Dex Store</button>
-                <button class="dex-fav-card" type="button" data-launch-app="files"><span class="dex-fav-letter">F</span>Files</button>
-                <button class="dex-fav-card" type="button" data-launch-app="screenshots"><span class="dex-fav-letter">S</span>Gallery</button>
-                <button class="dex-fav-card" type="button" data-launch-app="settings"><span class="dex-fav-letter">⚙</span>Settings</button>
-                <a class="dex-fav-card" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer"><span class="dex-fav-letter">G</span>GitHub</a>
+                <a class="btn compact" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+                  Source Code
+                </a>
+                <span class="dex-meta-note">MIT License · Kotlin &amp; Compose</span>
               </div>
             </div>
           </div>
+
+          <!-- Tab 2: Screenshots (all 7 real tablet screenshots) -->
+          <div id="bw-screenshots" class="win-pane" data-win-pane-group="browser" hidden>
+            <div class="win-section-lead">
+              <h3>Real screenshots (7)</h3>
+              <p>Captured directly on an Android tablet. Click any capture to open the full-screen viewer with swipe &amp; arrow navigation.</p>
+            </div>
+            <div class="screenshots-grid compact-grid">
+              <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/desktop-new-tab.jpg" data-caption="Dex Desktop mode with floating New Tab window and taskbar"><img src="assets/screenshots/desktop-new-tab.jpg" alt="Dex Desktop New Tab" loading="lazy" /></button><figcaption>Dex Desktop · New Tab window</figcaption></figure>
+              <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/new-tab.jpg" data-caption="Clean New Tab page with quick favorites and shortcuts"><img src="assets/screenshots/new-tab.jpg" alt="Browser New Tab" loading="lazy" /></button><figcaption>Browser · New Tab page</figcaption></figure>
+              <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/tabs.jpg" data-caption="Tabs switcher with normal, private, and grouped tabs"><img src="assets/screenshots/tabs.jpg" alt="Tabs switcher" loading="lazy" /></button><figcaption>Tabs · Groups &amp; private mode</figcaption></figure>
+              <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-apps.jpg" data-caption="Dex Store catalog of curated web apps"><img src="assets/screenshots/dex-store-apps.jpg" alt="Dex Store apps" loading="lazy" /></button><figcaption>Dex Store · Web apps</figcaption></figure>
+              <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-extensions.jpg" data-caption="Mozilla Add-ons browser inside Dex Store"><img src="assets/screenshots/dex-store-extensions.jpg" alt="Dex Store add-ons" loading="lazy" /></button><figcaption>Dex Store · Firefox add-ons</figcaption></figure>
+              <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/file-manager.jpg" data-caption="Built-in file manager with storage stats and categories"><img src="assets/screenshots/file-manager.jpg" alt="File manager" loading="lazy" /></button><figcaption>Built-in File Manager</figcaption></figure>
+              <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/extensions-panel.jpg" data-caption="Floating extensions panel for Bitwarden and uBlock Origin"><img src="assets/screenshots/extensions-panel.jpg" alt="Extensions panel" loading="lazy" /></button><figcaption>Extensions · Floating panel</figcaption></figure>
+            </div>
+          </div>
+
+          <!-- Tab 3: Adaptive Icons (synced with Browser Mode) -->
+          <div id="bw-icons" class="win-pane" data-win-pane-group="browser" hidden>
+            <div class="win-section-lead">
+              <h3>A dedicated icon for each mode</h3>
+              <p>The DexBrowser launcher icon updates automatically when you leave the app, based on the mode you last used.</p>
+            </div>
+            <div class="icon-studio compact">
+              <div class="logo-options">
+                <button class="logo-card selected" type="button" data-icon-sim-mode="dex" aria-pressed="true">
+                  <img src="assets/icon-orbit.png" alt="Dex Monitor logo" />
+                  <h3>Dex Monitor</h3>
+                  <p>Shown when you leave with <strong>Dex Mode</strong> enabled.</p>
+                  <span class="badge active" data-mode-badge="dex">Dex Mode (Active)</span>
+                </button>
+                <button class="logo-card" type="button" data-icon-sim-mode="normal" aria-pressed="false">
+                  <img src="assets/icon-compass.png" alt="Orbital Planet logo" />
+                  <h3>Orbital Planet</h3>
+                  <p>Shown when you leave using <strong>Normal Mode</strong>.</p>
+                  <span class="badge" data-mode-badge="normal">Normal Mode</span>
+                </button>
+              </div>
+              <div class="launcher-sim">
+                <div class="launcher-dock">
+                  <img data-sim-img src="assets/icon-orbit.png" alt="Dex Monitor" />
+                  <div class="launcher-meta">
+                    <strong data-sim-title>Dex Monitor</strong>
+                    <span data-sim-subtitle>Visible on Android when you last used Dex Mode</span>
+                  </div>
+                </div>
+                <div class="state-toggle">
+                  <span data-sim-state>Mode on exit: Dex Mode enabled</span>
+                  <button class="btn compact" type="button" data-icon-sim-toggle>Switch</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: ALL 6 Features (identical parity to Browser Mode) -->
           <div id="bw-features" class="win-pane" data-win-pane-group="browser" hidden>
-            <div class="feature-columns" style="grid-template-columns: 1fr;">
-              <div class="feature-row"><div><h3>Dex desktop &amp; virtual spaces</h3><p>Movable, resizable, snap-to-edge windows across virtual desktops with a persistent taskbar.</p></div></div>
-              <div class="feature-row"><div><h3>Mozilla GeckoView 144 + WebExtensions</h3><p>Enhanced Tracking Protection, Safe Browsing, HTTPS-Only mode, private tabs, and Firefox add-ons (.xpi).</p></div></div>
-              <div class="feature-row"><div><h3>Built-in file manager</h3><p>Thumbnails, multi-select, ZIP compression/extraction, and media previews.</p></div></div>
-              <div class="feature-row"><div><h3>Material You studio</h3><p>Custom seed palettes, AMOLED black mode, adaptive icons, and English/Spanish selector.</p></div></div>
+            <div class="win-section-lead">
+              <h3>Built-in capabilities</h3>
+              <p>Everything included in DexBrowser — whether you browse in Dex Desktop Mode or Classic Browser Mode.</p>
+            </div>
+            <div class="feature-columns compact-cols">
+              <article class="feature-row">
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 20h8M12 18v2"></path></svg>
+                </span>
+                <div>
+                  <h3>Dex desktop mode</h3>
+                  <p>Drag, resize, minimize, or snap windows to half the screen. Desktop shortcuts and taskbar items can be moved or unpinned.</p>
+                </div>
+              </article>
+              <article class="feature-row">
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
+                </span>
+                <div>
+                  <h3>Classic mobile browser mode</h3>
+                  <p>Switch between Dex and the classic browser from Settings or Start. Includes tab groups, private mode, and quick shortcuts.</p>
+                </div>
+              </article>
+              <article class="feature-row">
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path></svg>
+                </span>
+                <div>
+                  <h3>Dex Store and Firefox add-ons</h3>
+                  <p>Save web apps as dedicated window shortcuts and browse Mozilla Add-ons or install local <span class="inline-code">.xpi</span> files.</p>
+                </div>
+              </article>
+              <article class="feature-row">
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                </span>
+                <div>
+                  <h3>Full file manager and ZIP tools</h3>
+                  <p>List or grid views with thumbnails, multi-select, ZIP compression/extraction, media previews, and optional Android SAF fallback.</p>
+                </div>
+              </article>
+              <article class="feature-row">
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+                </span>
+                <div>
+                  <h3>Virtual spaces &amp; extension tray</h3>
+                  <p>Organize windows across virtual spaces and access active extensions quickly from the taskbar tray.</p>
+                </div>
+              </article>
+              <article class="feature-row">
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </span>
+                <div>
+                  <h3>Privacy &amp; Material You</h3>
+                  <p>Enhanced Tracking Protection, Safe Browsing, HTTPS-Only mode, custom color palettes, AMOLED black, and English/Spanish selector.</p>
+                </div>
+              </article>
             </div>
           </div>
+
+          <!-- Tab 5: Full Install & JDK 21 Build Box (identical parity) -->
           <div id="bw-install" class="win-pane" data-win-pane-group="browser" hidden>
-            <ol class="step-list">
-              <li><span class="step-num">1</span><span>Download from <a data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> or track F-Droid packaging at <a data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">RFP #5168</a>.</span></li>
-              <li><span class="step-num">2</span><span>Install the <span class="inline-code">.apk</span> on Android 7.0+ (allow unknown apps if asked).</span></li>
-              <li><span class="step-num">3</span><span>Build locally with JDK 21: <span class="inline-code">./gradlew :app:assembleDebug</span>.</span></li>
-            </ol>
+            <div class="win-section-lead">
+              <h3>Download from GitHub or build from source</h3>
+            </div>
+            <div class="win-stack">
+              <div class="panel">
+                <h3>Install the APK</h3>
+                <ol class="step-list">
+                  <li>
+                    <span class="step-num">1</span>
+                    <span>Download the latest APK from <a data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> (or grab a build artifact from <a data-actions-link href="https://github.com/Aether-cue/DexBrowser/actions/workflows/android-build.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a>).</span>
+                  </li>
+                  <li>
+                    <span class="step-num">2</span>
+                    <span>Open the downloaded <span class="inline-code">.apk</span> file on your Android 7.0+ phone or tablet.</span>
+                  </li>
+                  <li>
+                    <span class="step-num">3</span>
+                    <span>If prompted, allow your browser or file manager to install unknown apps.</span>
+                  </li>
+                  <li>
+                    <span class="step-num">4</span>
+                    <span>Follow F-Droid packaging progress on <a data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">F-Droid RFP #5168</a>.</span>
+                  </li>
+                </ol>
+              </div>
+              <div class="panel">
+                <h3>Build locally</h3>
+                <p style="margin: 0 0 10px; font-size: 13.5px; color: var(--text-muted);">
+                  Requires <strong>JDK 21</strong> and the Android SDK configured with <span class="inline-code">ANDROID_SDK_ROOT</span>.
+                </p>
+                <div class="code-box">
+                  <button class="copy-btn" type="button" data-copy-target="desktopBuildCmd" data-copy-feedback="desktopCopyFeedback">Copy</button>
+                  <pre id="desktopBuildCmd" style="margin: 0;">./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug</pre>
+                </div>
+                <p id="desktopCopyFeedback" class="note-line" role="status" aria-live="polite"></p>
+                <p class="note-line">Licensed under the MIT License. CI runs via <span class="inline-code">.github/workflows/</span> · <a data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">View GitHub Repository ↗</a></p>
+              </div>
+            </div>
           </div>
+
+          <!-- Tab 6: Full 5-row Privacy & Permissions table (identical parity) -->
           <div id="bw-privacy" class="win-pane" data-win-pane-group="browser" hidden>
-            <table class="spec-table">
+            <div class="win-section-lead">
+              <h3>Permissions and data</h3>
+              <p>Transparency on what DexBrowser accesses and where your data lives.</p>
+            </div>
+            <table class="spec-table compact-table">
               <tbody>
-                <tr><th scope="row">Engine</th><td>Mozilla GeckoView 144 with ETP &amp; HTTPS-Only.</td></tr>
-                <tr><th scope="row">Storage</th><td>Optional All files access; Android picker works without it.</td></tr>
-                <tr><th scope="row">Data</th><td>All bookmarks, history, and workspaces stay local on device.</td></tr>
+                <tr>
+                  <th scope="row">Browser engine</th>
+                  <td>Mozilla GeckoView 144. Tracking protection, Safe Browsing, and HTTPS-Only mode are configurable in Settings.</td>
+                </tr>
+                <tr>
+                  <th scope="row">File access</th>
+                  <td><span class="pill-inline">Optional</span> The built-in file manager may request <strong>All files access</strong> on Android 11+. It is optional for browsing; Android’s system picker works too.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Notifications</th>
+                  <td>Used to display download status notifications on supported Android versions.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stored data</th>
+                  <td>Bookmarks, history, spaces, and preferences remain local on your device.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Web redirects</th>
+                  <td>HTTP/HTTPS navigation stays inside GeckoView. External app schemes follow your external-app rules.</td>
+                </tr>
               </tbody>
             </table>
+            <p class="note-line" style="margin-top: 14px;">DexBrowser · Kotlin, Jetpack Compose, and Mozilla GeckoView 144 · MIT License · <a data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
           </div>
         </div>
       </section>
 
-      <!-- Window 2: Dex Store -->
+      <!-- Window 2: Dex Store (mirrors real dex-store-apps.jpg UI) -->
       <section id="win-store" class="dex-window" data-win-id="store" hidden aria-label="Dex Store window">
         <div class="dex-win-titlebar">
           <span class="dex-win-title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"></path></svg>
             Dex Store
           </span>
           <div class="dex-win-controls">
+            <span class="win-ctrl-btn spaces-dots" title="Virtual space: Personal" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="2.2"></circle><circle cx="7.5" cy="15.5" r="2.2"></circle><circle cx="16.5" cy="15.5" r="2.2"></circle></svg>
+            </span>
             <button class="win-ctrl-btn" type="button" data-win-action="snap-left" title="Snap left" aria-label="Snap left">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><rect x="3" y="4" width="9" height="16" fill="currentColor"></rect></svg>
             </button>
@@ -620,46 +877,144 @@
           <div class="store-header">
             <div class="store-brand">
               <span class="store-brand-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"></path><path d="M9 21v-7h6v7"></path></svg>
               </span>
               <div>
                 <h3>Dex Store</h3>
-                <p>Web apps, releases &amp; Firefox add-ons</p>
+                <p>Web apps ready for your landscape desktop</p>
               </div>
             </div>
-            <a class="btn primary compact" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">Get APK</a>
+            <label class="store-search-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <input id="storeSearchInput" type="search" placeholder="Search apps..." aria-label="Search Dex Store" />
+            </label>
           </div>
-          <div class="store-cards">
-            <div class="store-item-card">
-              <div class="store-item-head"><strong>DexBrowser APK</strong><span class="store-tag">Release</span></div>
-              <p>Latest automated build published directly from GitHub Actions.</p>
-              <a class="btn compact" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">Open Releases</a>
+
+          <!-- Segmented pill toggle matching dex-store-apps.jpg -->
+          <div class="store-segmented" role="tablist" aria-label="Dex Store section">
+            <button class="store-seg-btn active" type="button" data-store-tab="apps" aria-pressed="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Apps
+            </button>
+            <button class="store-seg-btn" type="button" data-store-tab="extensions" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"></path></svg>
+              Extensions (2)
+            </button>
+          </div>
+
+          <!-- Apps Panel -->
+          <div id="storeAppsPanel">
+            <div class="filter-chip-row" aria-label="Store categories">
+              <button class="filter-chip active" type="button" data-store-cat="all">All</button>
+              <button class="filter-chip" type="button" data-store-cat="release">Releases</button>
+              <button class="filter-chip" type="button" data-store-cat="source">Open Source</button>
+              <button class="filter-chip" type="button" data-store-cat="ai">AI</button>
+              <button class="filter-chip" type="button" data-store-cat="design">Design</button>
+              <button class="filter-chip" type="button" data-store-cat="productivity">Productivity</button>
             </div>
-            <div class="store-item-card">
-              <div class="store-item-head"><strong>F-Droid Listing</strong><span class="store-tag">RFP #5168</span></div>
-              <p>Track open-source reproducible build packaging on F-Droid GitLab.</p>
-              <a class="btn compact" data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">View RFP</a>
+
+            <div class="store-section-label">Featured</div>
+            <div class="store-featured-row">
+              <article class="store-feat-card" data-store-item data-cat="release source" data-keywords="dexbrowser apk release download github android">
+                <div class="feat-banner grad-indigo">
+                  <span class="feat-cat-pill">Release</span>
+                  <div class="feat-mock-ui" aria-hidden="true"><span></span><span></span><span></span></div>
+                </div>
+                <div class="feat-footer">
+                  <img class="feat-app-ico" src="assets/icon-orbit.png" alt="DexBrowser" />
+                  <div class="feat-app-meta"><strong>DexBrowser APK</strong><span>GitHub Releases</span></div>
+                  <a class="store-install-btn primary" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">Get APK</a>
+                </div>
+              </article>
+
+              <article class="store-feat-card" data-store-item data-cat="release source" data-keywords="fdroid rfp listing gitlab open source reproducible">
+                <div class="feat-banner grad-teal">
+                  <span class="feat-cat-pill">Open Source</span>
+                  <div class="feat-mock-ui" aria-hidden="true"><span></span><span></span><span></span></div>
+                </div>
+                <div class="feat-footer">
+                  <span class="feat-app-ico badge-ico">F</span>
+                  <div class="feat-app-meta"><strong>F-Droid Listing</strong><span>RFP #5168 · GitLab</span></div>
+                  <a class="store-install-btn" data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">View</a>
+                </div>
+              </article>
+
+              <article class="store-feat-card" data-store-item data-cat="source productivity" data-keywords="github repo source code mit license kotlin compose">
+                <div class="feat-banner grad-dark">
+                  <span class="feat-cat-pill">MIT</span>
+                  <div class="feat-mock-ui dark" aria-hidden="true"><span></span><span></span><span></span></div>
+                </div>
+                <div class="feat-footer">
+                  <span class="feat-app-ico badge-ico dark">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+                  </span>
+                  <div class="feat-app-meta"><strong>GitHub Source</strong><span>Aether-cue · Main</span></div>
+                  <a class="store-install-btn" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">Open</a>
+                </div>
+              </article>
             </div>
-            <div class="store-item-card">
-              <div class="store-item-head"><strong>uBlock Origin</strong><span class="store-tag">Extension</span></div>
-              <p>Compatible Firefox WebExtension supported directly in DexBrowser.</p>
+
+            <div class="store-section-label">All apps</div>
+            <div class="store-cards">
+              <div class="store-app-row" data-store-item data-cat="ai productivity" data-keywords="google ai studio web app">
+                <span class="store-row-ico tint-blue">✦</span>
+                <div class="store-row-meta"><strong>Google AI Studio</strong><span>Google · AI</span></div>
+                <span class="store-tag">Web app</span>
+              </div>
+              <div class="store-app-row" data-store-item data-cat="design" data-keywords="photopea editor design web app">
+                <span class="store-row-ico tint-teal">P</span>
+                <div class="store-row-meta"><strong>Photopea</strong><span>Ivan Kutskir · Design</span></div>
+                <span class="store-tag">Web app</span>
+              </div>
+              <div class="store-app-row" data-store-item data-cat="productivity source" data-keywords="wikipedia reference encyclopedia">
+                <span class="store-row-ico tint-slate">W</span>
+                <div class="store-row-meta"><strong>Wikipedia</strong><span>Wikimedia · Open Source</span></div>
+                <span class="store-tag">Web app</span>
+              </div>
+              <div class="store-app-row" data-store-item data-cat="release source" data-keywords="github actions ci build artifact">
+                <span class="store-row-ico tint-mauve">CI</span>
+                <div class="store-row-meta"><strong>GitHub Actions</strong><span>Automated APK Builds</span></div>
+                <a class="store-install-btn primary" data-actions-link href="https://github.com/Aether-cue/DexBrowser/actions/workflows/android-build.yml" target="_blank" rel="noopener noreferrer">Open</a>
+              </div>
             </div>
-            <div class="store-item-card">
-              <div class="store-item-head"><strong>Bitwarden</strong><span class="store-tag">Extension</span></div>
-              <p>Open-source password vault integration via GeckoView add-ons.</p>
+          </div>
+
+          <!-- Extensions (2) Panel -->
+          <div id="storeExtPanel" hidden>
+            <p class="note-line" style="margin: 0 0 12px;">Install directly from Mozilla Add-ons or load local <span class="inline-code">.xpi</span> files inside DexBrowser.</p>
+            <div class="store-cards">
+              <div class="store-item-card" data-store-item data-cat="all" data-keywords="ublock origin adblock privacy extension firefox">
+                <div class="store-item-head"><strong>uBlock Origin</strong><span class="store-tag">Active</span></div>
+                <p>Wide-spectrum content blocker running natively via GeckoView WebExtensions.</p>
+              </div>
+              <div class="store-item-card" data-store-item data-cat="all" data-keywords="bitwarden password vault extension firefox">
+                <div class="store-item-head"><strong>Bitwarden</strong><span class="store-tag">Active</span></div>
+                <p>Open-source password manager accessible from the toolbar vault button &amp; extension tray.</p>
+              </div>
+              <div class="store-item-card" data-store-item data-cat="all" data-keywords="dark reader theme extension firefox">
+                <div class="store-item-head"><strong>Dark Reader</strong><span class="store-tag">Compatible</span></div>
+                <p>Apply dark themes across any website in both Desktop and Mobile modes.</p>
+              </div>
+              <div class="store-item-card" data-store-item data-cat="all" data-keywords="local xpi mozilla addons sideload">
+                <div class="store-item-head"><strong>Local .xpi Install</strong><span class="store-tag">GeckoView</span></div>
+                <p>Browse addons.mozilla.org or pick a signed <span class="inline-code">.xpi</span> file directly from Files.</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Window 3: Files -->
+      <!-- Window 3: Files (mirrors real file-manager.jpg UI) -->
       <section id="win-files" class="dex-window" data-win-id="files" hidden aria-label="Files window">
         <div class="dex-win-titlebar">
           <span class="dex-win-title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
             Files
           </span>
           <div class="dex-win-controls">
+            <span class="win-ctrl-btn spaces-dots" title="Virtual space: Personal" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="2.2"></circle><circle cx="7.5" cy="15.5" r="2.2"></circle><circle cx="16.5" cy="15.5" r="2.2"></circle></svg>
+            </span>
             <button class="win-ctrl-btn" type="button" data-win-action="snap-left" title="Snap left" aria-label="Snap left">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><rect x="3" y="4" width="9" height="16" fill="currentColor"></rect></svg>
             </button>
@@ -672,29 +1027,80 @@
           </div>
         </div>
         <div class="dex-win-body">
+          <div class="files-header-row">
+            <div>
+              <h3 class="files-title">Files</h3>
+              <span id="filesCountLabel" class="files-sub">7 items · GitHub main</span>
+            </div>
+            <div class="files-action-icons">
+              <button id="filesToggleViewBtn" class="icon-btn" type="button" title="Toggle grid / list view" aria-label="Toggle grid or list view">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+              </button>
+              <a class="icon-btn" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer" title="Open repository on GitHub" aria-label="Open repository on GitHub">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+              </a>
+            </div>
+          </div>
+
           <div class="files-bar-card">
             <div style="display:flex;justify-content:space-between;font-weight:600;">
-              <span>Repository files · main</span>
-              <span>MIT License</span>
+              <span>Repository storage · main</span>
+              <span>MIT License · Open-source</span>
             </div>
             <div class="files-progress"><div class="files-progress-fill"></div></div>
           </div>
-          <div class="files-list">
-            <a class="file-row" data-repo-path="README.md" href="https://github.com/Aether-cue/DexBrowser/blob/main/README.md" target="_blank" rel="noopener noreferrer">
-              <svg class="file-row-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-              <div class="file-row-meta"><strong>README.md</strong><span>Overview, features &amp; JDK 21 build steps</span></div>
+
+          <div class="filter-chip-row" aria-label="File categories">
+            <button class="filter-chip active" type="button" data-file-cat="all">Storage</button>
+            <button class="filter-chip" type="button" data-file-cat="docs">Documents</button>
+            <button class="filter-chip" type="button" data-file-cat="metadata">Metadata</button>
+            <button class="filter-chip" type="button" data-file-cat="ci">CI / Build</button>
+            <button class="filter-chip" type="button" data-file-cat="web">Website</button>
+            <button class="filter-chip" type="button" data-file-cat="releases">Releases</button>
+          </div>
+
+          <div class="files-breadcrumb">Internal / Aether-cue / DexBrowser</div>
+
+          <label class="files-filter-input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="filesFilterInput" type="search" placeholder="Filter this folder..." aria-label="Filter repository files" />
+          </label>
+
+          <div id="filesList" class="files-list">
+            <a class="file-row" data-file-cat="docs" data-repo-path="README.md" href="https://github.com/Aether-cue/DexBrowser/blob/main/README.md" target="_blank" rel="noopener noreferrer">
+              <svg class="file-row-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"></path></svg>
+              <div class="file-row-meta"><strong>README.md</strong><span>Overview, features &amp; JDK 21 build steps · Docs</span></div>
+              <span class="file-row-more" aria-hidden="true">⋮</span>
             </a>
-            <a class="file-row" data-repo-path="LICENSE" href="https://github.com/Aether-cue/DexBrowser/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
-              <svg class="file-row-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <a class="file-row" data-file-cat="docs" data-repo-path="LICENSE" href="https://github.com/Aether-cue/DexBrowser/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+              <svg class="file-row-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"></path></svg>
               <div class="file-row-meta"><strong>LICENSE</strong><span>MIT License · Open-source</span></div>
+              <span class="file-row-more" aria-hidden="true">⋮</span>
             </a>
-            <a class="file-row" data-repo-path="fastlane/metadata/android" href="https://github.com/Aether-cue/DexBrowser/tree/main/fastlane/metadata/android" target="_blank" rel="noopener noreferrer">
-              <svg class="file-row-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-              <div class="file-row-meta"><strong>fastlane/metadata/android/</strong><span>en-US &amp; es-ES descriptions, icons &amp; screenshots</span></div>
+            <a class="file-row" data-file-cat="metadata" data-repo-tree="fastlane/metadata/android" href="https://github.com/Aether-cue/DexBrowser/tree/main/fastlane/metadata/android" target="_blank" rel="noopener noreferrer">
+              <svg class="file-row-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
+              <div class="file-row-meta"><strong>fastlane/metadata/android/</strong><span>en-US &amp; es-ES descriptions, icons &amp; 7 screenshots</span></div>
+              <span class="file-row-more" aria-hidden="true">⋮</span>
             </a>
-            <a class="file-row" data-repo-path=".github/workflows/release.yml" href="https://github.com/Aether-cue/DexBrowser/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">
-              <svg class="file-row-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-              <div class="file-row-meta"><strong>.github/workflows/release.yml</strong><span>Automated APK release workflow</span></div>
+            <a class="file-row" data-file-cat="ci" data-repo-path=".github/workflows/release.yml" href="https://github.com/Aether-cue/DexBrowser/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">
+              <svg class="file-row-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
+              <div class="file-row-meta"><strong>.github/workflows/release.yml</strong><span>Automated APK release workflow · CI</span></div>
+              <span class="file-row-more" aria-hidden="true">⋮</span>
+            </a>
+            <a class="file-row" data-file-cat="ci" data-repo-path="app/build.gradle.kts" href="https://github.com/Aether-cue/DexBrowser/blob/main/app/build.gradle.kts" target="_blank" rel="noopener noreferrer">
+              <svg class="file-row-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"></path></svg>
+              <div class="file-row-meta"><strong>app/build.gradle.kts</strong><span>Android Gradle config, GeckoView 144 &amp; Compose</span></div>
+              <span class="file-row-more" aria-hidden="true">⋮</span>
+            </a>
+            <a class="file-row" data-file-cat="web" data-repo-tree="docs" href="https://github.com/Aether-cue/DexBrowser/tree/main/docs" target="_blank" rel="noopener noreferrer">
+              <svg class="file-row-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
+              <div class="file-row-meta"><strong>docs/</strong><span>This dual-mode GitHub Pages website</span></div>
+              <span class="file-row-more" aria-hidden="true">⋮</span>
+            </a>
+            <a class="file-row" data-file-cat="releases" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">
+              <svg class="file-row-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"></path></svg>
+              <div class="file-row-meta"><strong>Releases (APK downloads)</strong><span>Latest compiled DexBrowser Android packages</span></div>
+              <span class="file-row-more" aria-hidden="true">⋮</span>
             </a>
           </div>
         </div>
@@ -705,7 +1111,7 @@
         <div class="dex-win-titlebar">
           <span class="dex-win-title">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"></path></svg>
-            Screenshots (8)
+            Screenshots (7)
           </span>
           <div class="dex-win-controls">
             <button class="win-ctrl-btn" type="button" data-win-action="snap-left" title="Snap left" aria-label="Snap left">
@@ -721,14 +1127,13 @@
         </div>
         <div class="dex-win-body">
           <div class="screenshots-grid compact-grid">
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/desktop-new-tab.jpg" data-caption="Dex Desktop mode with floating New Tab window"><img src="assets/screenshots/desktop-new-tab.jpg" alt="Dex Desktop New Tab" loading="lazy" /></button><figcaption>Dex Desktop · New Tab</figcaption></figure>
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/desktop-store.jpg" data-caption="Dex Desktop mode with Dex Store window"><img src="assets/screenshots/desktop-store.jpg" alt="Dex Desktop Store" loading="lazy" /></button><figcaption>Dex Desktop · Store</figcaption></figure>
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/new-tab.jpg" data-caption="Browser New Tab page"><img src="assets/screenshots/new-tab.jpg" alt="Browser New Tab" loading="lazy" /></button><figcaption>Browser · New Tab</figcaption></figure>
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/tabs.jpg" data-caption="Tabs switcher"><img src="assets/screenshots/tabs.jpg" alt="Tabs switcher" loading="lazy" /></button><figcaption>Tabs Switcher</figcaption></figure>
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-apps.jpg" data-caption="Dex Store web apps"><img src="assets/screenshots/dex-store-apps.jpg" alt="Dex Store apps" loading="lazy" /></button><figcaption>Dex Store · Apps</figcaption></figure>
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-extensions.jpg" data-caption="Dex Store Firefox add-ons"><img src="assets/screenshots/dex-store-extensions.jpg" alt="Dex Store add-ons" loading="lazy" /></button><figcaption>Dex Store · Add-ons</figcaption></figure>
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/file-manager.jpg" data-caption="Built-in file manager"><img src="assets/screenshots/file-manager.jpg" alt="File manager" loading="lazy" /></button><figcaption>File Manager</figcaption></figure>
-            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/extensions-panel.jpg" data-caption="Floating extensions panel"><img src="assets/screenshots/extensions-panel.jpg" alt="Extensions panel" loading="lazy" /></button><figcaption>Extensions Panel</figcaption></figure>
+            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/desktop-new-tab.jpg" data-caption="Dex Desktop mode with floating New Tab window and taskbar"><img src="assets/screenshots/desktop-new-tab.jpg" alt="Dex Desktop New Tab" loading="lazy" /></button><figcaption>Dex Desktop · New Tab</figcaption></figure>
+            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/new-tab.jpg" data-caption="Clean New Tab page with quick favorites and shortcuts"><img src="assets/screenshots/new-tab.jpg" alt="Browser New Tab" loading="lazy" /></button><figcaption>Browser · New Tab</figcaption></figure>
+            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/tabs.jpg" data-caption="Tabs switcher with normal, private, and grouped tabs"><img src="assets/screenshots/tabs.jpg" alt="Tabs switcher" loading="lazy" /></button><figcaption>Tabs Switcher</figcaption></figure>
+            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-apps.jpg" data-caption="Dex Store catalog of curated web apps"><img src="assets/screenshots/dex-store-apps.jpg" alt="Dex Store apps" loading="lazy" /></button><figcaption>Dex Store · Apps</figcaption></figure>
+            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-extensions.jpg" data-caption="Mozilla Add-ons browser inside Dex Store"><img src="assets/screenshots/dex-store-extensions.jpg" alt="Dex Store add-ons" loading="lazy" /></button><figcaption>Dex Store · Add-ons</figcaption></figure>
+            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/file-manager.jpg" data-caption="Built-in file manager with storage stats and categories"><img src="assets/screenshots/file-manager.jpg" alt="File manager" loading="lazy" /></button><figcaption>File Manager</figcaption></figure>
+            <figure class="shot-card"><button type="button" class="shot-trigger" data-shot="assets/screenshots/extensions-panel.jpg" data-caption="Floating extensions panel for Bitwarden and uBlock Origin"><img src="assets/screenshots/extensions-panel.jpg" alt="Extensions panel" loading="lazy" /></button><figcaption>Extensions Panel</figcaption></figure>
           </div>
         </div>
       </section>
@@ -781,7 +1186,7 @@
       <section id="win-settings" class="dex-window" data-win-id="settings" hidden aria-label="Settings window">
         <div class="dex-win-titlebar">
           <span class="dex-win-title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.06 7.06 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.43 7.43 0 0 0-.05.94c0 .32.02.64.05.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.3.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"></path></svg>
             Settings
           </span>
           <div class="dex-win-controls">
@@ -822,6 +1227,14 @@
                 <button class="btn compact" type="button" data-desktop-action="reset">Reset windows</button>
               </div>
             </div>
+            <div class="settings-card">
+              <h4>Project links</h4>
+              <div class="slot-tabs">
+                <a class="btn compact" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+                <a class="btn compact" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">Releases APK</a>
+                <a class="btn compact" data-rfp-link href="https://gitlab.com/fdroid/rfp/-/work_items/5168" target="_blank" rel="noopener noreferrer">F-Droid RFP #5168</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -835,7 +1248,7 @@
             Browser
           </button>
           <button class="start-app-item" type="button" data-launch-app="store">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"></path></svg>
             Dex Store
           </button>
           <button class="start-app-item" type="button" data-launch-app="files">
@@ -856,7 +1269,11 @@
           </button>
         </div>
         <div class="start-footer-row">
-          <button class="btn compact" type="button" style="flex:1;" data-set-site-mode="browser">Switch to Browser</button>
+          <button class="btn compact" type="button" style="flex:1;" data-set-site-mode="browser">Browser Mode</button>
+          <a class="btn compact" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+            GitHub
+          </a>
           <a class="btn primary compact" style="flex:1;" data-releases-link href="https://github.com/Aether-cue/DexBrowser/releases" target="_blank" rel="noopener noreferrer">Get APK</a>
         </div>
       </div>
@@ -867,36 +1284,40 @@
           <div class="file-row"><strong style="font-size:13px;">uBlock Origin</strong><span style="margin-left:auto;" class="store-tag">Supported</span></div>
           <div class="file-row"><strong style="font-size:13px;">Bitwarden</strong><span style="margin-left:auto;" class="store-tag">Supported</span></div>
         </div>
+        <button class="btn compact" type="button" style="width:100%;margin-top:8px;" data-launch-app="store" data-store-open-tab="extensions">Open Extensions in Dex Store</button>
       </div>
     </div>
 
-    <!-- Bottom Dex Taskbar -->
+    <!-- Bottom Dex Taskbar matching desktop-new-tab.jpg -->
     <footer class="dex-taskbar" aria-label="Dex taskbar">
       <div class="taskbar-left">
         <button id="dexStartBtn" class="task-pill home" type="button" aria-expanded="false" aria-controls="dexStartPopup">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"></rect><rect x="9.5" y="3" width="5" height="5" rx="1"></rect><rect x="16" y="3" width="5" height="5" rx="1"></rect><rect x="3" y="9.5" width="5" height="5" rx="1"></rect><rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect><rect x="16" y="9.5" width="5" height="5" rx="1"></rect><rect x="3" y="16" width="5" height="5" rx="1"></rect><rect x="9.5" y="16" width="5" height="5" rx="1"></rect><rect x="16" y="16" width="5" height="5" rx="1"></rect></svg>
           Home
         </button>
-        <span id="taskbarSpaceCount" class="task-pill">Personal (1)</span>
+        <span id="taskbarSpaceCount" class="task-pill">Personal (1) ^</span>
         <div id="taskbarWindows" class="taskbar-windows"></div>
       </div>
       <div class="taskbar-right">
         <button id="dexArrangeBtn" class="icon-btn" type="button" title="Arrange windows side-by-side" aria-label="Arrange windows">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="16" rx="1.5"></rect><rect x="13" y="4" width="8" height="16" rx="1.5"></rect></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="8" height="7" rx="1.5"></rect><rect x="13" y="4" width="8" height="7" rx="1.5"></rect><rect x="3" y="13" width="8" height="7" rx="1.5"></rect><rect x="13" y="13" width="8" height="7" rx="1.5"></rect></svg>
         </button>
         <button id="dexExtBtn" class="icon-btn" type="button" title="Extensions tray" aria-label="Extensions tray" aria-expanded="false" aria-controls="dexExtPopup">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"></polyline></svg>
         </button>
         <div class="task-status-pill">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>
           <span class="task-status-text" id="dexClock">--:--</span>
         </div>
+        <a class="icon-btn bordered github-icon-btn" data-repo-link href="https://github.com/Aether-cue/DexBrowser" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="Open on GitHub">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path></svg>
+        </a>
         <button class="mode-pill-btn" type="button" data-set-site-mode="browser" title="Switch back to Browser Mode" aria-label="Switch back to Browser Mode">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
           <span class="mode-pill-label">Browser</span>
         </button>
-        <button id="dexShowDesktopBtn" class="icon-btn" type="button" title="Show desktop / restore windows" aria-label="Show desktop">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+        <button id="dexShowDesktopBtn" class="icon-btn taskbar-monitor-btn" type="button" title="Show desktop / restore windows" aria-label="Show desktop">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="3" width="20" height="14" rx="2.5"></rect><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2" fill="none"></path></svg>
         </button>
       </div>
     </footer>
@@ -904,13 +1325,21 @@
 
   <!-- Shared Screenshot Lightbox -->
   <div id="shotLightbox" class="shot-lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
-    <button id="shotLightboxClose" class="shot-lightbox-close" type="button" aria-label="Close preview">✕</button>
-    <figure class="shot-lightbox-figure">
-      <img id="shotLightboxImg" src="" alt="" />
-      <figcaption id="shotLightboxCaption"></figcaption>
-    </figure>
+    <div class="shot-lightbox-topbar">
+      <span id="shotLightboxCounter" class="shot-lightbox-counter">1 / 7</span>
+      <button id="shotLightboxClose" class="shot-lightbox-close" type="button" aria-label="Close preview">✕</button>
+    </div>
+    <div class="shot-lightbox-stage">
+      <button id="shotLightboxPrev" class="shot-lightbox-nav prev" type="button" aria-label="Previous screenshot">‹</button>
+      <figure class="shot-lightbox-figure">
+        <img id="shotLightboxImg" src="" alt="" draggable="false" />
+        <figcaption id="shotLightboxCaption"></figcaption>
+      </figure>
+      <button id="shotLightboxNext" class="shot-lightbox-nav next" type="button" aria-label="Next screenshot">›</button>
+    </div>
+    <div id="shotLightboxThumbs" class="shot-lightbox-thumbs" aria-label="All screenshots"></div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
