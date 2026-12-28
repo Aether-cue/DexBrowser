@@ -708,7 +708,7 @@ fun AddressBarPill(
 ) {
   val label = when {
     tab.isHomePage -> com.example.ui.localizedUiText("Buscar o escribir dirección")
-    tab.isExtensionPage -> com.example.ui.localizedUiText("Extensión") + " • ${tab.title}"
+    tab.isExtensionPage -> com.example.ui.localizedUiText("Extensión") + " • " + com.example.ui.localizedUiText(tab.title)
     tab.isBitwardenVault -> "Bitwarden • ${UrlUtils.displayHost(tab.url)}"
     else -> UrlUtils.displayHost(tab.url).ifBlank { tab.url }
   }

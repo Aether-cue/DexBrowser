@@ -742,7 +742,7 @@ private fun TabGridCard(
         TabFaviconBadge(tab = tab, favicon = favicon, size = 16)
         Spacer(Modifier.width(6.dp))
         Text(
-          text = tab.title.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") },
+          text = com.example.ui.localizedUiText(tab.title.ifBlank { "Nueva pestaña" }),
           style = MaterialTheme.typography.labelLarge,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,

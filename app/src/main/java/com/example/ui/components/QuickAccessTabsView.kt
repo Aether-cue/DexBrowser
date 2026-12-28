@@ -440,7 +440,7 @@ fun QuickAccessCarouselTabs(
                   Spacer(Modifier.width(8.dp))
                   Column(modifier = Modifier.weight(1f)) {
                     Text(
-                      text = tab.title.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") },
+                      text = com.example.ui.localizedUiText(tab.title.ifBlank { "Nueva pestaña" }),
                       style = MaterialTheme.typography.titleMedium,
                       maxLines = 1,
                       overflow = TextOverflow.Ellipsis,

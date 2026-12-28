@@ -623,7 +623,7 @@ private fun DexStoreFeaturedCard(
         DexStoreAppIcon(item = item, iconBitmap = iconBitmap, size = 44.dp, cornerRadius = 12.dp)
         Column(modifier = Modifier.weight(1f)) {
           Text(
-            text = item.title,
+            text = com.example.ui.localizedUiText(item.title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -683,7 +683,7 @@ private fun DexStoreCatalogCard(
         verticalArrangement = Arrangement.spacedBy(2.dp),
       ) {
         Text(
-          text = item.title,
+          text = com.example.ui.localizedUiText(item.title),
           style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
@@ -844,7 +844,7 @@ private fun DexStoreAppDetailPage(
           verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           Text(
-            text = item.title,
+            text = com.example.ui.localizedUiText(item.title),
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

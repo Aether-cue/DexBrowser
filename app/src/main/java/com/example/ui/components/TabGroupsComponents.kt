@@ -243,7 +243,7 @@ fun AssignTabGroupDialog(
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-          text = tab.title.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") },
+          text = com.example.ui.localizedUiText(tab.title.ifBlank { "Nueva pestaña" }),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,

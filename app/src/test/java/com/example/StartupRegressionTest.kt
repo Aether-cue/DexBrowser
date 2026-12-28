@@ -50,6 +50,14 @@ class StartupRegressionTest {
     assertEquals("Chinese · Coming soon", EnglishUiTranslations.translate("Chino · Próximamente"))
     assertEquals("Open", EnglishUiTranslations.translate("Abrir"))
     assertEquals("Link copied: example.com", EnglishUiTranslations.translate("Enlace copiado: example.com"))
+    assertEquals("New tab", EnglishUiTranslations.translate("Nueva pestaña"))
+    assertEquals("Bitwarden Vault", EnglishUiTranslations.translate("Bóveda Bitwarden"))
+    assertEquals("Google Search", EnglishUiTranslations.translate("Google Búsqueda"))
+    assertEquals("Bookmarks", EnglishUiTranslations.translate("Marcadores"))
+    assertEquals("History", EnglishUiTranslations.translate("Historial"))
+    assertEquals("Downloads", EnglishUiTranslations.translate("Descargas"))
+    assertEquals("Settings", EnglishUiTranslations.translate("Ajustes"))
+    assertEquals("Could not translate: network error", EnglishUiTranslations.translate("No se pudo traducir: error de red"))
   }
 
   @Test

@@ -18,6 +18,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Page sections">
+        <a href="#capturas">Screenshots</a>
         <a href="#iconos">Icons</a>
         <a href="#funciones">Features</a>
         <a href="#instalar">Installation</a>
@@ -31,7 +32,11 @@
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
         </button>
-        <a id="navRepoLink" class="btn compact" href="https://github.com/Aether-cue/DexBrowser">GitHub</a>
+        <a id="navRepoLink" class="icon-btn" href="https://github.com/Aether-cue/DexBrowser" aria-label="GitHub repository" title="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+          </svg>
+        </a>
       </div>
     </div>
   </header>
@@ -169,6 +174,62 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capturas" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow">Real screenshots</p>
+          <h2>See DexBrowser in action</h2>
+          <p>
+            Captured directly on an Android tablet. Click any screenshot to view it full size.
+          </p>
+        </div>
+
+        <div class="screenshots-grid">
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot="assets/screenshots/desktop-store.jpg" data-caption="Dex Desktop mode with Dex Store in a floating window">
+              <img src="assets/screenshots/desktop-store.jpg" alt="Dex Desktop mode with Dex Store in a floating window" loading="lazy" />
+            </button>
+            <figcaption>Dex Desktop Mode · Floating Store window</figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot="assets/screenshots/new-tab.jpg" data-caption="Clean New Tab page with quick favorites and shortcuts">
+              <img src="assets/screenshots/new-tab.jpg" alt="DexBrowser New Tab page" loading="lazy" />
+            </button>
+            <figcaption>New Tab Page · Favorites &amp; shortcuts</figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-apps.jpg" data-caption="Dex Store catalog of curated web apps">
+              <img src="assets/screenshots/dex-store-apps.jpg" alt="Dex Store web apps catalog" loading="lazy" />
+            </button>
+            <figcaption>Dex Store · Web apps catalog</figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot="assets/screenshots/dex-store-extensions.jpg" data-caption="Mozilla Add-ons browser inside Dex Store">
+              <img src="assets/screenshots/dex-store-extensions.jpg" alt="Dex Store Firefox extensions" loading="lazy" />
+            </button>
+            <figcaption>Dex Store · Firefox extensions</figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot="assets/screenshots/file-manager.jpg" data-caption="Built-in file manager with storage stats and categories">
+              <img src="assets/screenshots/file-manager.jpg" alt="Built-in DexBrowser file manager" loading="lazy" />
+            </button>
+            <figcaption>Built-in File Manager</figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot="assets/screenshots/extensions-panel.jpg" data-caption="Floating extensions panel for Bitwarden and uBlock Origin">
+              <img src="assets/screenshots/extensions-panel.jpg" alt="Extensions floating panel" loading="lazy" />
+            </button>
+            <figcaption>Extensions · Floating panel &amp; vault</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -354,7 +415,7 @@
           <div id="compilar" class="panel">
             <h3>Build locally</h3>
             <p style="margin: 0 0 10px; font-size: 14px; color: var(--text-muted);">
-              Requires JDK 17 and the Android SDK configured with <span class="inline-code">ANDROID_SDK_ROOT</span>.
+              Requires JDK 21 and the Android SDK configured with <span class="inline-code">ANDROID_SDK_ROOT</span>.
             </p>
             <div class="code-box">
               <button id="copyBuildCmd" class="copy-btn" type="button">Copy</button>
@@ -409,13 +470,27 @@
     <div class="container footer-inner">
       <span>DexBrowser · Kotlin, Jetpack Compose, and Mozilla GeckoView 144</span>
       <div class="footer-links">
-        <a id="footerRepoLink" href="https://github.com/Aether-cue/DexBrowser">GitHub</a>
+        <a id="footerRepoLink" class="footer-github-link" href="https://github.com/Aether-cue/DexBrowser" aria-label="GitHub repository">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#capturas">Screenshots</a>
         <a href="#iconos">Icons</a>
         <a href="#funciones">Features</a>
         <a href="#inicio">Back to top</a>
       </div>
     </div>
   </footer>
+
+  <div id="shotLightbox" class="shot-lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
+    <button id="shotLightboxClose" class="shot-lightbox-close" type="button" aria-label="Close preview">✕</button>
+    <figure class="shot-lightbox-figure">
+      <img id="shotLightboxImg" src="" alt="" />
+      <figcaption id="shotLightboxCaption"></figcaption>
+    </figure>
+  </div>
 
   <script>
     (function () {
@@ -582,6 +657,36 @@
           });
         });
       }
+      // 6. Screenshot lightbox
+      var lightbox = document.getElementById("shotLightbox");
+      var lightboxImg = document.getElementById("shotLightboxImg");
+      var lightboxCaption = document.getElementById("shotLightboxCaption");
+      var lightboxClose = document.getElementById("shotLightboxClose");
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.hidden = true;
+        if (lightboxImg) lightboxImg.src = "";
+      }
+      document.querySelectorAll(".shot-trigger").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (!lightbox || !lightboxImg || !lightboxCaption) return;
+          var src = btn.getAttribute("data-shot") || "";
+          var cap = btn.getAttribute("data-caption") || "";
+          lightboxImg.src = src;
+          lightboxImg.alt = cap;
+          lightboxCaption.textContent = cap;
+          lightbox.hidden = false;
+        });
+      });
+      if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener("click", function (ev) {
+          if (ev.target === lightbox) closeLightbox();
+        });
+      }
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") closeLightbox();
+      });
     })();
   </script>
 </body>

@@ -702,8 +702,7 @@ fun DesktopWorkspaceView(
             val heightDp = maxHeight * rh
 
             val windowTitle = when (win.kind) {
-              DesktopWindowKind.TAB -> tabMap[win.tabId]?.title?.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") }
-                ?: com.example.ui.localizedUiText(win.title)
+              DesktopWindowKind.TAB -> com.example.ui.localizedUiText(tabMap[win.tabId]?.title?.ifBlank { "Nueva pestaña" } ?: win.title)
               DesktopWindowKind.WEB_APP -> appMap[win.webAppId]?.title ?: win.title
               DesktopWindowKind.TOOL -> com.example.ui.localizedUiText(win.toolType?.label ?: win.title)
               DesktopWindowKind.MEDIA -> win.title
@@ -1506,8 +1505,7 @@ fun DesktopWorkspaceView(
               currentDesktopWindows.forEach { w ->
                 val pillActive = !w.isMinimized && w.id == topWindowId
                 val label = when (w.kind) {
-                  DesktopWindowKind.TAB -> tabMap[w.tabId]?.title?.ifBlank { com.example.ui.localizedUiText("Pestaña") }
-                    ?: com.example.ui.localizedUiText(w.title)
+                  DesktopWindowKind.TAB -> com.example.ui.localizedUiText(tabMap[w.tabId]?.title?.ifBlank { "Pestaña" } ?: w.title)
                   DesktopWindowKind.WEB_APP -> appMap[w.webAppId]?.title ?: w.title
                   DesktopWindowKind.TOOL -> com.example.ui.localizedUiText(w.toolType?.label ?: w.title)
                   DesktopWindowKind.MEDIA -> w.title
@@ -2462,7 +2460,7 @@ fun DesktopWorkspaceView(
                     ) {
                       Icon(Icons.Filled.Public, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                       Text(
-                        text = t.title.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") },
+                        text = com.example.ui.localizedUiText(t.title.ifBlank { "Nueva pestaña" }),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

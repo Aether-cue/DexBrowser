@@ -464,7 +464,7 @@ private fun AmoAddonGridCard(
       }
 
       Text(
-        text = item.summary.ifBlank { com.example.ui.localizedUiText("Extensión de Firefox compatible con DexBrowser.") },
+        text = com.example.ui.localizedUiText(item.summary.ifBlank { "Extensión de Firefox compatible con DexBrowser." }),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 2,
@@ -533,7 +533,7 @@ private fun StoreInstalledExtensionRow(
             overflow = TextOverflow.Ellipsis,
           )
           Text(
-            text = ext.description.ifBlank { com.example.ui.localizedUiText("Extensión instalada") },
+            text = com.example.ui.localizedUiText(ext.description.ifBlank { "Extensión instalada" }),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -839,7 +839,7 @@ fun DexStoreExtensionDetailPage(
       style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     )
     Text(
-      text = item.description.ifBlank { com.example.ui.localizedUiText("Extensión oficial alojada en Mozilla Add-ons.") },
+      text = com.example.ui.localizedUiText(item.description.ifBlank { "Extensión oficial alojada en Mozilla Add-ons." }),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
