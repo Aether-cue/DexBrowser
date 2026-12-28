@@ -277,7 +277,7 @@ fun SettingsScreen(
         navigationIcon = {
           if (!embeddedInWindow) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("settings_back_button")) {
-              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver"))
             }
           }
         },
@@ -318,7 +318,7 @@ fun SettingsScreen(
                 trailingIcon = if (searchQuery.isNotBlank()) {
                   {
                     IconButton(onClick = { searchQuery = "" }) {
-                      Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda", modifier = Modifier.size(16.dp))
+                      Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"), modifier = Modifier.size(16.dp))
                     }
                   }
                 } else null,
@@ -415,7 +415,7 @@ fun SettingsScreen(
                   trailingIcon = if (searchQuery.isNotBlank()) {
                     {
                       IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda")
+                        Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"))
                       }
                     }
                   } else null,
@@ -615,7 +615,7 @@ fun SettingsScreen(
                     ) {
                       Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = "${seed.label} seleccionado",
+                        contentDescription = com.example.ui.localizedUiText("${seed.label} seleccionado"),
                         tint = checkTint,
                         modifier = Modifier.size(18.dp),
                       )
@@ -623,7 +623,7 @@ fun SettingsScreen(
                   }
                   Spacer(Modifier.height(4.dp))
                   Text(
-                    text = seed.label,
+                    text = com.example.ui.localizedUiText(seed.label),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isSelected) {
                       MaterialTheme.colorScheme.primary
@@ -672,7 +672,7 @@ fun SettingsScreen(
                     FilterChip(
                       selected = settings.webThemeIntensity == level,
                       onClick = { onWebThemeIntensityChange(level) },
-                      label = { Text(level.label) },
+                      label = { Text(com.example.ui.localizedUiText(level.label)) },
                       modifier = Modifier.testTag("settings_web_intensity_${level.wireValue}"),
                     )
                   }
@@ -683,11 +683,13 @@ fun SettingsScreen(
                   label = "intensity_desc",
                 ) { intensity ->
                   Text(
-                    text = when (intensity) {
-                      WebThemeIntensity.SUBTLE -> "Solo superficies neutras, variables CSS y contraste de texto."
-                      WebThemeIntensity.BALANCED -> "Incluye barras translúcidas, pestañas activas, iconos SVG y botones."
-                      WebThemeIntensity.FULL -> "Adapta botones principales CTA, tarjetas y tintes claros/oscuros al máximo."
-                    },
+                    text = com.example.ui.localizedUiText(
+                      when (intensity) {
+                        WebThemeIntensity.SUBTLE -> "Solo superficies neutras, variables CSS y contraste de texto."
+                        WebThemeIntensity.BALANCED -> "Incluye barras translúcidas, pestañas activas, iconos SVG y botones."
+                        WebThemeIntensity.FULL -> "Adapta botones principales CTA, tarjetas y tintes claros/oscuros al máximo."
+                      },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -827,7 +829,7 @@ fun SettingsScreen(
                         )
                         Text(
                           text = (runCatching { Uri.parse(app.url).host?.removePrefix("www.") }.getOrNull() ?: app.url) +
-                            if (app.isFullscreen) " · Pantalla completa" else "",
+                            if (app.isFullscreen) com.example.ui.localizedUiText(" · Pantalla completa") else "",
                           style = MaterialTheme.typography.bodySmall,
                           color = MaterialTheme.colorScheme.onSurfaceVariant,
                           maxLines = 1,
@@ -835,15 +837,15 @@ fun SettingsScreen(
                         )
                       }
                       IconButton(onClick = { onRepinWebApp(app) }) {
-                        Icon(Icons.Filled.PushPin, contentDescription = "Fijar en inicio", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.PushPin, contentDescription = com.example.ui.localizedUiText("Fijar en inicio"), modifier = Modifier.size(18.dp))
                       }
                       IconButton(onClick = { onEditWebApp(app) }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Editar", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Edit, contentDescription = com.example.ui.localizedUiText("Editar"), modifier = Modifier.size(18.dp))
                       }
                       IconButton(onClick = { onDeleteWebApp(app) }) {
                         Icon(
                           Icons.Filled.DeleteOutline,
-                          contentDescription = "Eliminar",
+                          contentDescription = com.example.ui.localizedUiText("Eliminar"),
                           tint = MaterialTheme.colorScheme.error,
                           modifier = Modifier.size(18.dp),
                         )

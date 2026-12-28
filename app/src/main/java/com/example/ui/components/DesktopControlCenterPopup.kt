@@ -198,7 +198,8 @@ internal fun DesktopControlCenterPopup(
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
-  val currentLocale = Locale.getDefault()
+  val configLocales = androidx.compose.ui.platform.LocalConfiguration.current.locales
+  val currentLocale = if (configLocales.isEmpty) Locale.getDefault() else configLocales[0] ?: Locale.getDefault()
   val dateSummary = remember(currentLocale) {
     val pattern = if (currentLocale.language == "en") "EEEE, MMMM d · HH:mm" else "EEEE d 'de' MMMM · HH:mm"
     SimpleDateFormat(pattern, currentLocale)

@@ -1193,7 +1193,8 @@ private fun DesktopStartPage(
       MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.18f),
     ),
   )
-  val currentLocale = Locale.getDefault()
+  val configLocales = androidx.compose.ui.platform.LocalConfiguration.current.locales
+  val currentLocale = if (configLocales.isEmpty) Locale.getDefault() else configLocales[0] ?: Locale.getDefault()
   val formattedDate = remember(currentLocale) {
     val pattern = if (currentLocale.language == "en") "EEEE, MMMM d" else "EEEE d 'de' MMMM"
     SimpleDateFormat(pattern, currentLocale)

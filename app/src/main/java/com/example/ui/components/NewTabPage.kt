@@ -231,8 +231,11 @@ fun NewTabPage(
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
           )
-          val dateSubtitle = remember {
-            SimpleDateFormat("EEEE d 'de' MMMM", Locale.getDefault())
+          val configLocales = androidx.compose.ui.platform.LocalConfiguration.current.locales
+          val currentLocale = if (configLocales.isEmpty) Locale.getDefault() else configLocales[0] ?: Locale.getDefault()
+          val dateSubtitle = remember(currentLocale) {
+            val pattern = if (currentLocale.language == "en") "EEEE, MMMM d" else "EEEE d 'de' MMMM"
+            SimpleDateFormat(pattern, currentLocale)
               .format(Date())
               .replaceFirstChar { it.uppercase() }
           }
