@@ -96,7 +96,7 @@ fun ModeIconOverviewRow(
             modifier = Modifier.size(56.dp),
           )
           Text(
-            text = style.label,
+            text = com.example.ui.localizedUiText(style.label),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = if (isActive) {
               MaterialTheme.colorScheme.onPrimaryContainer
@@ -115,8 +115,9 @@ fun ModeIconOverviewRow(
               MaterialTheme.colorScheme.surfaceContainerHighest
             },
           ) {
+            val localizedMode = com.example.ui.localizedUiText(modeLabel)
             Text(
-              text = if (isActive) "$modeLabel (Activo)" else modeLabel,
+              text = com.example.ui.localizedUiText(if (isActive) "$localizedMode (Activo)" else localizedMode),
               style = MaterialTheme.typography.labelSmall,
               color = if (isActive) {
                 MaterialTheme.colorScheme.primary

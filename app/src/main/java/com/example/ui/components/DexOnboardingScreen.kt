@@ -453,11 +453,22 @@ private fun OnboardingChoiceCard(
         tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Column(modifier = Modifier.weight(1f)) {
-        Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+          com.example.ui.localizedUiText(title),
+          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        )
+        Text(
+          com.example.ui.localizedUiText(subtitle),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
       if (selected) {
-        Icon(Icons.Filled.Check, contentDescription = "Seleccionado", tint = MaterialTheme.colorScheme.primary)
+        Icon(
+          Icons.Filled.Check,
+          contentDescription = com.example.ui.localizedUiText("Seleccionado"),
+          tint = MaterialTheme.colorScheme.primary,
+        )
       }
     }
   }
@@ -475,8 +486,16 @@ private fun SummaryBullet(label: String, value: String) {
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-      Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+      Text(
+        com.example.ui.localizedUiText(label),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        com.example.ui.localizedUiText(value),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
     }
   }
 }

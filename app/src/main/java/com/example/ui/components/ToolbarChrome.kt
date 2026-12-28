@@ -160,7 +160,7 @@ fun CompactTopChrome(
             ) {
               Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Atrás",
+                contentDescription = com.example.ui.localizedUiText("Atrás"),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -171,7 +171,7 @@ fun CompactTopChrome(
             ) {
               Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = "Adelante",
+                contentDescription = com.example.ui.localizedUiText("Adelante"),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -182,7 +182,7 @@ fun CompactTopChrome(
             ) {
               Icon(
                 imageVector = if (activeTab.isLoading) Icons.Filled.Close else Icons.Filled.Refresh,
-                contentDescription = if (activeTab.isLoading) "Detener" else "Recargar",
+                contentDescription = com.example.ui.localizedUiText(if (activeTab.isLoading) "Detener" else "Recargar"),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -207,7 +207,7 @@ fun CompactTopChrome(
             ) {
               Icon(
                 imageVector = Icons.Filled.VpnKey,
-                contentDescription = "Extensión Bitwarden",
+                contentDescription = com.example.ui.localizedUiText("Extensión Bitwarden"),
                 modifier = Modifier.size(20.dp),
                 tint = if (activeTab.isBitwardenVault) {
                   MaterialTheme.colorScheme.primary
@@ -232,7 +232,7 @@ fun CompactTopChrome(
             ) {
               Icon(
                 imageVector = Icons.Filled.MoreVert,
-                contentDescription = "Menú",
+                contentDescription = com.example.ui.localizedUiText("Menú"),
                 modifier = Modifier.size(21.dp),
               )
             }
@@ -264,7 +264,7 @@ fun CompactTopChrome(
             ) {
               Icon(
                 imageVector = Icons.Filled.MoreVert,
-                contentDescription = "Menú",
+                contentDescription = com.example.ui.localizedUiText("Menú"),
                 modifier = Modifier.size(21.dp),
               )
             }
@@ -284,7 +284,7 @@ fun CompactTopChrome(
               ) {
                 Icon(
                   imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                  contentDescription = "Atrás",
+                  contentDescription = com.example.ui.localizedUiText("Atrás"),
                   modifier = Modifier.size(20.dp),
                 )
               }
@@ -295,7 +295,7 @@ fun CompactTopChrome(
               ) {
                 Icon(
                   imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                  contentDescription = "Adelante",
+                  contentDescription = com.example.ui.localizedUiText("Adelante"),
                   modifier = Modifier.size(20.dp),
                 )
               }
@@ -306,7 +306,7 @@ fun CompactTopChrome(
               ) {
                 Icon(
                   imageVector = if (activeTab.isLoading) Icons.Filled.Close else Icons.Filled.Refresh,
-                  contentDescription = if (activeTab.isLoading) "Detener" else "Recargar",
+                  contentDescription = com.example.ui.localizedUiText(if (activeTab.isLoading) "Detener" else "Recargar"),
                   modifier = Modifier.size(20.dp),
                 )
               }
@@ -322,7 +322,7 @@ fun CompactTopChrome(
               ) {
                 Icon(
                   imageVector = Icons.Filled.VpnKey,
-                  contentDescription = "Extensión Bitwarden",
+                  contentDescription = com.example.ui.localizedUiText("Extensión Bitwarden"),
                   modifier = Modifier.size(20.dp),
                   tint = if (activeTab.isBitwardenVault) {
                     MaterialTheme.colorScheme.primary
@@ -399,7 +399,7 @@ fun LeftRailChrome(
           Box(contentAlignment = Alignment.Center) {
             Icon(
               imageVector = if (activeTab.isHomePage) Icons.Filled.Search else Icons.Outlined.Lock,
-              contentDescription = "Buscar o escribir dirección",
+              contentDescription = com.example.ui.localizedUiText("Buscar o escribir dirección"),
               modifier = Modifier.size(20.dp),
               tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -413,7 +413,7 @@ fun LeftRailChrome(
         ) {
           Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Atrás",
+            contentDescription = com.example.ui.localizedUiText("Atrás"),
             modifier = Modifier.size(20.dp),
           )
         }
@@ -424,7 +424,7 @@ fun LeftRailChrome(
         ) {
           Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-            contentDescription = "Adelante",
+            contentDescription = com.example.ui.localizedUiText("Adelante"),
             modifier = Modifier.size(20.dp),
           )
         }
@@ -435,7 +435,7 @@ fun LeftRailChrome(
         ) {
           Icon(
             imageVector = if (activeTab.isLoading) Icons.Filled.Close else Icons.Filled.Refresh,
-            contentDescription = if (activeTab.isLoading) "Detener" else "Recargar",
+            contentDescription = com.example.ui.localizedUiText(if (activeTab.isLoading) "Detener" else "Recargar"),
             modifier = Modifier.size(20.dp),
           )
         }
@@ -449,7 +449,7 @@ fun LeftRailChrome(
         ) {
           Icon(
             imageVector = Icons.Filled.VpnKey,
-            contentDescription = "Extensión Bitwarden",
+            contentDescription = com.example.ui.localizedUiText("Extensión Bitwarden"),
             modifier = Modifier.size(20.dp),
             tint = if (activeTab.isBitwardenVault) {
               MaterialTheme.colorScheme.primary
@@ -474,7 +474,7 @@ fun LeftRailChrome(
         ) {
           Icon(
             imageVector = Icons.Filled.MoreVert,
-            contentDescription = "Menú",
+            contentDescription = com.example.ui.localizedUiText("Menú"),
             modifier = Modifier.size(20.dp),
           )
         }
@@ -550,7 +550,7 @@ fun QuickAccessBottomChrome(
             Box(contentAlignment = Alignment.Center) {
               Icon(
                 imageVector = if (activeTab.isHomePage) Icons.Filled.Search else Icons.Outlined.Lock,
-                contentDescription = "Buscar o escribir dirección",
+                contentDescription = com.example.ui.localizedUiText("Buscar o escribir dirección"),
                 modifier = Modifier.size(19.dp),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
               )
@@ -564,7 +564,7 @@ fun QuickAccessBottomChrome(
           ) {
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = "Atrás",
+              contentDescription = com.example.ui.localizedUiText("Atrás"),
               modifier = Modifier.size(20.dp),
             )
           }
@@ -576,7 +576,7 @@ fun QuickAccessBottomChrome(
           ) {
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-              contentDescription = "Adelante",
+              contentDescription = com.example.ui.localizedUiText("Adelante"),
               modifier = Modifier.size(20.dp),
             )
           }
@@ -664,7 +664,7 @@ fun QuickAccessBottomChrome(
           ) {
             Icon(
               imageVector = Icons.Filled.VpnKey,
-              contentDescription = "Extensión Bitwarden",
+              contentDescription = com.example.ui.localizedUiText("Extensión Bitwarden"),
               modifier = Modifier.size(20.dp),
               tint = if (activeTab.isBitwardenVault) {
                 MaterialTheme.colorScheme.primary
@@ -686,7 +686,7 @@ fun QuickAccessBottomChrome(
           ) {
             Icon(
               imageVector = Icons.Filled.MoreVert,
-              contentDescription = "Menú",
+              contentDescription = com.example.ui.localizedUiText("Menú"),
               modifier = Modifier.size(20.dp),
             )
           }
@@ -707,8 +707,8 @@ fun AddressBarPill(
   modifier: Modifier = Modifier,
 ) {
   val label = when {
-    tab.isHomePage -> "Buscar o escribir dirección"
-    tab.isExtensionPage -> "Extensión • ${tab.title}"
+    tab.isHomePage -> com.example.ui.localizedUiText("Buscar o escribir dirección")
+    tab.isExtensionPage -> com.example.ui.localizedUiText("Extensión") + " • ${tab.title}"
     tab.isBitwardenVault -> "Bitwarden • ${UrlUtils.displayHost(tab.url)}"
     else -> UrlUtils.displayHost(tab.url).ifBlank { tab.url }
   }
@@ -767,12 +767,14 @@ fun AddressBarPill(
               3 -> Icons.Filled.Lock
               else -> Icons.Filled.LockOpen
             },
-            contentDescription = when (state) {
-              0 -> "Buscar"
-              1 -> "Página de extensión"
-              3 -> "Conexión segura HTTPS"
-              else -> "Conexión no cifrada"
-            },
+            contentDescription = com.example.ui.localizedUiText(
+              when (state) {
+                0 -> "Buscar"
+                1 -> "Página de extensión"
+                3 -> "Conexión segura HTTPS"
+                else -> "Conexión no cifrada"
+              },
+            ),
             modifier = Modifier.size(18.dp),
             tint = when (state) {
               1, 2, 3 -> MaterialTheme.colorScheme.primary
@@ -813,7 +815,7 @@ fun AddressBarPill(
         IconButton(onClick = onRestoreTranslation) {
           Icon(
             imageVector = Icons.Filled.Translate,
-            contentDescription = "Página traducida · Toca para restaurar original",
+            contentDescription = com.example.ui.localizedUiText("Página traducida · Toca para restaurar original"),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(17.dp),
           )
@@ -823,7 +825,7 @@ fun AddressBarPill(
         IconButton(onClick = onToggleMute) {
           Icon(
             imageVector = if (tab.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-            contentDescription = if (tab.isMuted) "Activar sonido" else "Silenciar pestaña",
+            contentDescription = com.example.ui.localizedUiText(if (tab.isMuted) "Activar sonido" else "Silenciar pestaña"),
             tint = if (tab.isMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(17.dp),
           )
@@ -846,7 +848,7 @@ private fun ExtensionsActionButton(
     ) {
       Icon(
         imageVector = Icons.Filled.Extension,
-        contentDescription = "Menú flotante de extensiones",
+        contentDescription = com.example.ui.localizedUiText("Menú flotante de extensiones"),
         modifier = Modifier.size(20.dp),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -888,7 +890,7 @@ private fun ShieldActionButton(
     ) {
       Icon(
         imageVector = if (badgeText != null) Icons.Filled.Shield else Icons.Outlined.Shield,
-        contentDescription = "uBlock Origin",
+        contentDescription = com.example.ui.localizedUiText("Bloqueador de contenido"),
         modifier = Modifier.size(20.dp),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -1032,11 +1034,13 @@ fun AmoInstallBanner(
       Spacer(Modifier.width(12.dp))
       Column(modifier = Modifier.weight(1f)) {
         Text(
-          text = if (isAlreadyInstalled) {
-            "Ya instalada: $extensionName"
-          } else {
-            "Extensión detectada: $extensionName"
-          },
+          text = com.example.ui.localizedUiText(
+            if (isAlreadyInstalled) {
+              "Ya instalada: $extensionName"
+            } else {
+              "Extensión detectada: $extensionName"
+            },
+          ),
           style = MaterialTheme.typography.labelLarge,
           color = if (isAlreadyInstalled) {
             MaterialTheme.colorScheme.onSecondaryContainer
@@ -1047,11 +1051,13 @@ fun AmoInstallBanner(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = if (isAlreadyInstalled) {
-            "Esta extensión ya está activa en DexBrowser"
-          } else {
-            "Compatible con DexBrowser (Firefox)"
-          },
+          text = com.example.ui.localizedUiText(
+            if (isAlreadyInstalled) {
+              "Esta extensión ya está activa en DexBrowser"
+            } else {
+              "Compatible con DexBrowser (Firefox)"
+            },
+          ),
           style = MaterialTheme.typography.bodySmall,
           color = if (isAlreadyInstalled) {
             MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
@@ -1074,7 +1080,7 @@ fun AmoInstallBanner(
           .testTag("amo_banner_install_button"),
       ) {
         Text(
-          text = if (isAlreadyInstalled) "Gestionar" else "Instalar",
+          text = com.example.ui.localizedUiText(if (isAlreadyInstalled) "Gestionar" else "Instalar"),
           style = MaterialTheme.typography.labelLarge,
           color = if (isAlreadyInstalled) {
             MaterialTheme.colorScheme.primary
@@ -1090,7 +1096,7 @@ fun AmoInstallBanner(
       ) {
         Icon(
           imageVector = Icons.Filled.Close,
-          contentDescription = "Descartar",
+          contentDescription = com.example.ui.localizedUiText("Descartar"),
           modifier = Modifier.size(18.dp),
           tint = if (isAlreadyInstalled) {
             MaterialTheme.colorScheme.onSecondaryContainer
@@ -1166,13 +1172,13 @@ fun FindInPageBar(
           )
         }
         IconButton(onClick = onPrev, modifier = Modifier.testTag("find_prev_button")) {
-          Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Anterior")
+          Icon(Icons.Filled.KeyboardArrowUp, contentDescription = com.example.ui.localizedUiText("Anterior"))
         }
         IconButton(onClick = onNext, modifier = Modifier.testTag("find_next_button")) {
-          Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Siguiente")
+          Icon(Icons.Filled.KeyboardArrowDown, contentDescription = com.example.ui.localizedUiText("Siguiente"))
         }
         IconButton(onClick = onClose, modifier = Modifier.testTag("find_close_button")) {
-          Icon(Icons.Filled.Close, contentDescription = "Cerrar búsqueda")
+          Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cerrar búsqueda"))
         }
       }
     }
@@ -1206,8 +1212,8 @@ fun OmniboxOverlay(
 
   val clipboardSnippet = remember {
     runCatching {
-      val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-      cm.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()?.takeIf { it.isNotBlank() && it != initialUrl }
+      val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+      cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()?.takeIf { it.isNotBlank() && it != initialUrl }
     }.getOrNull()
   }
 
@@ -1261,7 +1267,7 @@ fun OmniboxOverlay(
           onClick = onDismiss,
           modifier = Modifier.testTag("omnibox_close_button"),
         ) {
-          Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Cerrar")
+          Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Cerrar"))
         }
         Surface(
           shape = RoundedCornerShape(24.dp),
@@ -1322,7 +1328,7 @@ fun OmniboxOverlay(
               ) {
                 Icon(
                   imageVector = Icons.Filled.Close,
-                  contentDescription = "Limpiar",
+                  contentDescription = com.example.ui.localizedUiText("Limpiar"),
                   modifier = Modifier.size(18.dp),
                 )
               }
@@ -1333,7 +1339,7 @@ fun OmniboxOverlay(
                 ) {
                   Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Ir",
+                    contentDescription = com.example.ui.localizedUiText("Ir"),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
                   )
@@ -1366,7 +1372,11 @@ fun OmniboxOverlay(
             },
             label = {
               Text(
-                text = if (isLikelyQuery && !isSelected) "En ${preset.displayName}" else preset.displayName,
+                text = if (isLikelyQuery && !isSelected) {
+                  com.example.ui.localizedUiText("En ${preset.displayName}")
+                } else {
+                  preset.displayName
+                },
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
               )
@@ -1396,7 +1406,7 @@ fun OmniboxOverlay(
             SuggestionRow(
               icon = { Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
               title = fieldValue.text.trim(),
-              subtitle = "Ir o buscar en $searchEngineName",
+              subtitle = com.example.ui.localizedUiText("Ir o buscar en $searchEngineName"),
               onClick = { onSubmit(fieldValue.text) },
             )
           }
@@ -1406,7 +1416,7 @@ fun OmniboxOverlay(
           item(key = "copy_current_url") {
             SuggestionRow(
               icon = { Icon(Icons.Filled.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-              title = "Copiar dirección actual",
+              title = com.example.ui.localizedUiText("Copiar dirección actual"),
               subtitle = UrlUtils.displayHost(initialUrl).ifBlank { initialUrl },
               onClick = {
                 onCopyCurrentUrl()
@@ -1422,7 +1432,7 @@ fun OmniboxOverlay(
               (clipboardSnippet.contains('.') && !clipboardSnippet.contains(' '))
             SuggestionRow(
               icon = { Icon(Icons.Filled.ContentPaste, contentDescription = null, tint = MaterialTheme.colorScheme.secondary) },
-              title = if (isUrl) "Abrir enlace copiado" else "Buscar texto copiado",
+              title = com.example.ui.localizedUiText(if (isUrl) "Abrir enlace copiado" else "Buscar texto copiado"),
               subtitle = clipboardSnippet.take(100),
               onClick = { onSubmit(clipboardSnippet) },
             )
@@ -1451,7 +1461,7 @@ fun OmniboxOverlay(
         if (historyMatches.isNotEmpty()) {
           item(key = "hdr_history") {
             Text(
-              text = if (query.isEmpty()) "Visitados recientemente" else "Historial",
+              text = com.example.ui.localizedUiText(if (query.isEmpty()) "Visitados recientemente" else "Historial"),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -1525,7 +1535,7 @@ fun OmniboxOverlay(
               ) {
                 Icon(
                   imageVector = Icons.Filled.NorthWest,
-                  contentDescription = "Rellenar búsqueda",
+                  contentDescription = com.example.ui.localizedUiText("Rellenar búsqueda"),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant,
                   modifier = Modifier.size(18.dp),
                 )
@@ -1535,7 +1545,7 @@ fun OmniboxOverlay(
               ) {
                 Icon(
                   imageVector = Icons.Filled.Close,
-                  contentDescription = "Quitar búsqueda",
+                  contentDescription = com.example.ui.localizedUiText("Quitar búsqueda"),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                   modifier = Modifier.size(17.dp),
                 )

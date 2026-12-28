@@ -137,17 +137,17 @@ fun BookmarksScreen(
         navigationIcon = {
           if (!embeddedInWindow) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("bookmarks_back_button")) {
-              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver"))
             }
           }
         },
         actions = {
           IconButton(onClick = onImportHtml, modifier = Modifier.testTag("bookmarks_import_html_button")) {
-            Icon(Icons.Filled.FileUpload, contentDescription = "Importar marcadores HTML")
+            Icon(Icons.Filled.FileUpload, contentDescription = com.example.ui.localizedUiText("Importar marcadores HTML"))
           }
           if (bookmarks.isNotEmpty()) {
             IconButton(onClick = onExportHtml, modifier = Modifier.testTag("bookmarks_export_html_button")) {
-              Icon(Icons.Filled.FileDownload, contentDescription = "Exportar marcadores HTML")
+              Icon(Icons.Filled.FileDownload, contentDescription = com.example.ui.localizedUiText("Exportar marcadores HTML"))
             }
           }
         },
@@ -161,7 +161,7 @@ fun BookmarksScreen(
         },
         modifier = Modifier.testTag("bookmarks_add_fab"),
       ) {
-        Icon(Icons.Filled.Add, contentDescription = "Nuevo marcador")
+        Icon(Icons.Filled.Add, contentDescription = com.example.ui.localizedUiText("Nuevo marcador"))
       }
     },
   ) { innerPadding ->
@@ -186,7 +186,7 @@ fun BookmarksScreen(
             trailingIcon = if (query.isNotBlank()) {
               {
                 IconButton(onClick = { query = "" }) {
-                  Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda")
+                  Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"))
                 }
               }
             } else null,
@@ -287,10 +287,10 @@ fun BookmarksScreen(
                     )
                   }
                   IconButton(onClick = { editing = bm; showEditor = true }) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Editar")
+                    Icon(Icons.Filled.Edit, contentDescription = com.example.ui.localizedUiText("Editar"))
                   }
                   IconButton(onClick = { onDelete(bm) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Eliminar")
+                    Icon(Icons.Filled.Delete, contentDescription = com.example.ui.localizedUiText("Eliminar"))
                   }
                 }
               }
@@ -333,7 +333,7 @@ fun BookmarkEditorDialog(
     onDismissRequest = onDismiss,
     shape = RoundedCornerShape(28.dp),
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    title = { Text(if (initialUrl.isBlank()) "Nuevo marcador" else "Guardar marcador", style = MaterialTheme.typography.titleLarge) },
+    title = { Text(com.example.ui.localizedUiText(if (initialUrl.isBlank()) "Nuevo marcador" else "Guardar marcador"), style = MaterialTheme.typography.titleLarge) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedTextField(
@@ -418,14 +418,14 @@ fun HistoryScreen(
         navigationIcon = {
           if (!embeddedInWindow) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("history_back_button")) {
-              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver"))
             }
           }
         },
         actions = {
           if (history.isNotEmpty()) {
             IconButton(onClick = { confirmClear = true }, modifier = Modifier.testTag("history_clear_button")) {
-              Icon(Icons.Filled.DeleteSweep, contentDescription = "Limpiar historial")
+              Icon(Icons.Filled.DeleteSweep, contentDescription = com.example.ui.localizedUiText("Limpiar historial"))
             }
           }
         },
@@ -453,7 +453,7 @@ fun HistoryScreen(
             trailingIcon = if (query.isNotBlank()) {
               {
                 IconButton(onClick = { query = "" }) {
-                  Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda")
+                  Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"))
                 }
               }
             } else null,
@@ -485,7 +485,7 @@ fun HistoryScreen(
             grouped.forEach { (sectionTitle, itemsList) ->
               item(key = "hdr_$sectionTitle") {
                 Text(
-                  text = sectionTitle,
+                  text = com.example.ui.localizedUiText(sectionTitle),
                   style = MaterialTheme.typography.titleSmall,
                   color = MaterialTheme.colorScheme.primary,
                   modifier = Modifier.padding(top = 6.dp, start = 4.dp),
@@ -540,7 +540,7 @@ fun HistoryScreen(
                       )
                     }
                     IconButton(onClick = { onDeleteItem(entry.id) }) {
-                      Icon(Icons.Filled.Delete, contentDescription = "Eliminar")
+                      Icon(Icons.Filled.Delete, contentDescription = com.example.ui.localizedUiText("Eliminar"))
                     }
                   }
                 }
@@ -606,14 +606,14 @@ fun DownloadsScreen(
         navigationIcon = {
           if (!embeddedInWindow) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("downloads_back_button")) {
-              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver"))
             }
           }
         },
         actions = {
           if (downloads.isNotEmpty()) {
             IconButton(onClick = onClearAll, modifier = Modifier.testTag("downloads_clear_button")) {
-              Icon(Icons.Filled.DeleteSweep, contentDescription = "Limpiar registro")
+              Icon(Icons.Filled.DeleteSweep, contentDescription = com.example.ui.localizedUiText("Limpiar registro"))
             }
           }
         },
@@ -706,7 +706,7 @@ fun DownloadsScreen(
                   Column(modifier = Modifier.weight(1f)) {
                     Text(dl.fileName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val subtitleParts = listOfNotNull(
-                      statusLabel,
+                      com.example.ui.localizedUiText(statusLabel),
                       sizeText.takeIf { it.isNotBlank() },
                       UrlUtils.displayHost(dl.url).takeIf { it.isNotBlank() },
                     ).joinToString(" · ")
@@ -721,21 +721,21 @@ fun DownloadsScreen(
 
                   if (isRunning) {
                     IconButton(onClick = { onPause(dl.id) }) {
-                      Icon(Icons.Filled.Pause, contentDescription = "Pausar descarga")
+                      Icon(Icons.Filled.Pause, contentDescription = com.example.ui.localizedUiText("Pausar descarga"))
                     }
                     IconButton(onClick = { onCancel(dl.id) }) {
-                      Icon(Icons.Filled.Close, contentDescription = "Cancelar descarga")
+                      Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cancelar descarga"))
                     }
                   } else if (isPaused) {
                     IconButton(onClick = { onResume(dl.id) }) {
-                      Icon(Icons.Filled.PlayArrow, contentDescription = "Reanudar descarga")
+                      Icon(Icons.Filled.PlayArrow, contentDescription = com.example.ui.localizedUiText("Reanudar descarga"))
                     }
                     IconButton(onClick = { onCancel(dl.id) }) {
-                      Icon(Icons.Filled.Close, contentDescription = "Cancelar descarga")
+                      Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cancelar descarga"))
                     }
                   } else if (isError) {
                     IconButton(onClick = { onRetry(dl.id) }) {
-                      Icon(Icons.Filled.Refresh, contentDescription = "Reintentar descarga")
+                      Icon(Icons.Filled.Refresh, contentDescription = com.example.ui.localizedUiText("Reintentar descarga"))
                     }
                   } else if (!dl.localUri.isNullOrBlank()) {
                     IconButton(onClick = {
@@ -747,7 +747,7 @@ fun DownloadsScreen(
                         context.startActivity(intent)
                       }
                     }) {
-                      Icon(Icons.Filled.OpenInNew, contentDescription = "Abrir archivo")
+                      Icon(Icons.Filled.OpenInNew, contentDescription = com.example.ui.localizedUiText("Abrir archivo"))
                     }
                   }
 
@@ -757,12 +757,12 @@ fun DownloadsScreen(
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, dl.url)
                       }
-                      context.startActivity(Intent.createChooser(share, "Compartir enlace"))
+                      context.startActivity(Intent.createChooser(share, com.example.ui.localizeTextForContext(context, "Compartir enlace")))
                     }) {
-                      Icon(Icons.Filled.Share, contentDescription = "Compartir enlace")
+                      Icon(Icons.Filled.Share, contentDescription = com.example.ui.localizedUiText("Compartir enlace"))
                     }
                     IconButton(onClick = { onDelete(dl.id) }) {
-                      Icon(Icons.Filled.Delete, contentDescription = "Eliminar")
+                      Icon(Icons.Filled.Delete, contentDescription = com.example.ui.localizedUiText("Eliminar"))
                     }
                   }
                 }
@@ -840,7 +840,7 @@ private fun EmptyStateBox(
       }
       Spacer(Modifier.height(16.dp))
       Text(
-        text = message,
+        text = com.example.ui.localizedUiText(message),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,

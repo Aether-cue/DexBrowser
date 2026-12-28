@@ -26,6 +26,7 @@ import com.example.data.BrowserSettings
 import com.example.data.ClearDataOptions
 import com.example.data.CornerStyle
 import com.example.data.CustomMaterialYouPalette
+import com.example.data.DesktopMediaType
 import com.example.data.DesktopSnapMode
 import com.example.data.DesktopToolType
 import com.example.data.DesktopWallpaperPreset
@@ -58,6 +59,7 @@ import com.example.data.TabState
 import com.example.data.TabTranslationState
 import com.example.data.ThemeMode
 import com.example.data.ToolbarMode
+import com.example.data.WebAppNavState
 import com.example.data.TrackingLevel
 import com.example.data.TranslationStatus
 import com.example.data.UiDensity
@@ -85,6 +87,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -212,29 +215,36 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
   val settings: StateFlow<BrowserSettings> = settingsRepo.settingsFlow
     .onEach { _settingsLoaded.value = true }
+    .catch { emit(BrowserSettings()) }
     .stateIn(
       scope = viewModelScope,
       started = SharingStarted.Eagerly,
       initialValue = BrowserSettings(),
     )
 
-  val bookmarks: StateFlow<List<BookmarkEntity>> = localRepo.bookmarks.stateIn(
-    scope = viewModelScope,
-    started = SharingStarted.WhileSubscribed(5000),
-    initialValue = emptyList(),
-  )
+  val bookmarks: StateFlow<List<BookmarkEntity>> = localRepo.bookmarks
+    .catch { emit(emptyList()) }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(5000),
+      initialValue = emptyList(),
+    )
 
-  val history: StateFlow<List<HistoryEntity>> = localRepo.history.stateIn(
-    scope = viewModelScope,
-    started = SharingStarted.WhileSubscribed(5000),
-    initialValue = emptyList(),
-  )
+  val history: StateFlow<List<HistoryEntity>> = localRepo.history
+    .catch { emit(emptyList()) }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(5000),
+      initialValue = emptyList(),
+    )
 
-  val downloads: StateFlow<List<DownloadEntity>> = localRepo.downloads.stateIn(
-    scope = viewModelScope,
-    started = SharingStarted.WhileSubscribed(5000),
-    initialValue = emptyList(),
-  )
+  val downloads: StateFlow<List<DownloadEntity>> = localRepo.downloads
+    .catch { emit(emptyList()) }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(5000),
+      initialValue = emptyList(),
+    )
 
   val extensions: StateFlow<List<InstalledExtensionState>> = geckoEngine.extensions
   val extensionIcons: StateFlow<Map<String, Bitmap>> = geckoEngine.extensionIcons
@@ -301,6 +311,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   private val webAppSessions = mutableMapOf<String, GeckoSession>()
   private val _webAppUrls = MutableStateFlow<Map<String, String>>(emptyMap())
   val webAppUrls: StateFlow<Map<String, String>> = _webAppUrls.asStateFlow()
+  private val _webAppNavStates = MutableStateFlow<Map<String, WebAppNavState>>(emptyMap())
+  val webAppNavStates: StateFlow<Map<String, WebAppNavState>> = _webAppNavStates.asStateFlow()
   private val pendingTranslationRequests = ConcurrentHashMap<String, Pair<String, String>>()
   private var lastActiveSession: GeckoSession? = null
   private var lastClosedTab: Pair<TabState, Int>? = null
@@ -445,16 +457,19 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       val apps = workspaceStore.installedWebApps.value
       val map = buildMap<String, Bitmap> {
         apps.forEach { app ->
-          put(app.id, webAppManager.resolveOrCreateIcon(app))
+          runCatching { webAppManager.resolveOrCreateIcon(app) }
+            .onSuccess { put(app.id, it) }
         }
       }
       _webAppIcons.value = map
       // Upgrade any fallback icons with real site logos in the background
       apps.filter { !webAppManager.hasRealLogo(it.id) }.forEach { app ->
-        val logo = webAppManager.fetchSiteLogo(app.url)
-        if (logo != null) {
-          val composed = webAppManager.saveRealAppIcon(app.id, app.title, app.colorHex, logo)
-          _webAppIcons.update { it + (app.id to composed) }
+        runCatching {
+          val logo = webAppManager.fetchSiteLogo(app.url)
+          if (logo != null) {
+            val composed = webAppManager.saveRealAppIcon(app.id, app.title, app.colorHex, logo)
+            _webAppIcons.update { it + (app.id to composed) }
+          }
         }
       }
     }
@@ -517,58 +532,64 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     if (initializedTabs) return
     initializedTabs = true
     viewModelScope.launch {
-      if (localRepo.isUserDataEmpty()) {
-        val snapshot = backupManager.loadInternalBackupIfPresent()
-        if (snapshot != null && (snapshot.bookmarks.isNotEmpty() || snapshot.savedTabs.isNotEmpty() || snapshot.history.isNotEmpty() || snapshot.favorites.isNotEmpty() || snapshot.tabGroups.isNotEmpty())) {
-          settingsRepo.restoreAllSettings(snapshot.settings)
-          localRepo.restoreBackupData(
-            bookmarks = snapshot.bookmarks,
-            history = snapshot.history,
-            downloads = snapshot.downloads,
-            savedTabs = snapshot.savedTabs,
-          )
-          workspaceStore.restoreWorkspace(
-            groups = snapshot.tabGroups,
-            assignments = snapshot.tabGroupAssignments,
-            favorites = snapshot.favorites,
-            recentSearches = snapshot.recentSearches,
-            installedWebApps = snapshot.installedWebApps,
-            spaces = snapshot.spaces,
-            spaceFavorites = snapshot.spaceFavorites,
-            siteRules = snapshot.siteRules,
-          )
-          loadWebAppIcons()
-        }
-      }
-
-      val saved = if (settings.value.restoreTabs) localRepo.loadSavedTabs() else emptyList()
-      if (saved.isNotEmpty()) {
-        val restored = saved.map { entity ->
-          TabState(
-            id = entity.id,
-            url = entity.url,
-            title = entity.title.ifBlank { "Nueva pestaña" },
-            isPrivate = false,
-            isDesktopMode = entity.isDesktopMode,
-            isBitwardenVault = UrlUtils.isBitwardenVaultUrl(entity.url, settings.value.bitwardenServerUrl),
-            zoomPercent = settings.value.defaultZoomPercent,
-            lastAccessed = entity.lastAccessed,
-            groupId = workspaceStore.groupIdForTab(entity.id),
-            isPinned = entity.isPinned,
-            spaceId = entity.spaceId.ifBlank { KomaSpace.DEFAULT_SPACE_ID },
-            isMuted = entity.isMuted,
-          )
-        }
-        _tabs.value = restored
-        val targetActive = saved.firstOrNull { it.isActive }?.id ?: restored.first().id
-        _activeTabId.value = targetActive
-        restored.firstOrNull { it.id == targetActive }?.let { activeTab ->
-          if (!activeTab.isHomePage) {
-            ensureSession(activeTab).loadUri(activeTab.url)
+      runCatching {
+        if (localRepo.isUserDataEmpty()) {
+          val snapshot = backupManager.loadInternalBackupIfPresent()
+          if (snapshot != null && (snapshot.bookmarks.isNotEmpty() || snapshot.savedTabs.isNotEmpty() || snapshot.history.isNotEmpty() || snapshot.favorites.isNotEmpty() || snapshot.tabGroups.isNotEmpty())) {
+            settingsRepo.restoreAllSettings(snapshot.settings)
+            localRepo.restoreBackupData(
+              bookmarks = snapshot.bookmarks,
+              history = snapshot.history,
+              downloads = snapshot.downloads,
+              savedTabs = snapshot.savedTabs,
+            )
+            workspaceStore.restoreWorkspace(
+              groups = snapshot.tabGroups,
+              assignments = snapshot.tabGroupAssignments,
+              favorites = snapshot.favorites,
+              recentSearches = snapshot.recentSearches,
+              installedWebApps = snapshot.installedWebApps,
+              spaces = snapshot.spaces,
+              spaceFavorites = snapshot.spaceFavorites,
+              siteRules = snapshot.siteRules,
+            )
+            loadWebAppIcons()
           }
         }
-      } else {
-        createNewTab(url = "", isPrivate = false, focus = true)
+
+        val saved = if (settings.value.restoreTabs) localRepo.loadSavedTabs() else emptyList()
+        if (saved.isNotEmpty()) {
+          val restored = saved.map { entity ->
+            TabState(
+              id = entity.id,
+              url = entity.url,
+              title = entity.title.ifBlank { "Nueva pestaña" },
+              isPrivate = false,
+              isDesktopMode = entity.isDesktopMode,
+              isBitwardenVault = UrlUtils.isBitwardenVaultUrl(entity.url, settings.value.bitwardenServerUrl),
+              zoomPercent = settings.value.defaultZoomPercent,
+              lastAccessed = entity.lastAccessed,
+              groupId = workspaceStore.groupIdForTab(entity.id),
+              isPinned = entity.isPinned,
+              spaceId = entity.spaceId.ifBlank { KomaSpace.DEFAULT_SPACE_ID },
+              isMuted = entity.isMuted,
+            )
+          }
+          _tabs.value = restored
+          val targetActive = saved.firstOrNull { it.isActive }?.id ?: restored.first().id
+          _activeTabId.value = targetActive
+          restored.firstOrNull { it.id == targetActive }?.let { activeTab ->
+            if (!activeTab.isHomePage) {
+              ensureSession(activeTab).loadUri(activeTab.url)
+            }
+          }
+        } else {
+          createNewTab(url = "", isPrivate = false, focus = true)
+        }
+      }.onFailure {
+        if (_tabs.value.isEmpty()) {
+          createNewTab(url = "", isPrivate = false, focus = true)
+        }
       }
     }
   }
@@ -1342,6 +1363,19 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   }
 
   fun navigateTo(input: String, tabId: String = _activeTabId.value) {
+    val trimmedInput = input.trim()
+    if (trimmedInput.equals("koma://bitwarden", ignoreCase = true)) {
+      openBitwardenVault()
+      return
+    }
+    if (trimmedInput.equals(WorkspaceStore.DEX_STORE_EXTENSIONS_URL, ignoreCase = true)) {
+      if (settings.value.desktopModeEnabled) {
+        openToolInDesktop(DesktopToolType.STORE)
+      } else {
+        openDexStoreExtensions()
+      }
+      return
+    }
     val resolved = UrlUtils.resolveInput(input, settings.value.resolveSearchTemplate())
     if (resolved.isBlank()) return
     val tab = _tabs.value.find { it.id == tabId } ?: return
@@ -1402,6 +1436,19 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
   }
 
   fun openExternalUrl(url: String) {
+    val trimmed = url.trim()
+    if (trimmed.equals("koma://bitwarden", ignoreCase = true)) {
+      openBitwardenVault()
+      return
+    }
+    if (trimmed.equals(WorkspaceStore.DEX_STORE_EXTENSIONS_URL, ignoreCase = true)) {
+      if (settings.value.desktopModeEnabled) {
+        openToolInDesktop(DesktopToolType.STORE)
+      } else {
+        openDexStoreExtensions()
+      }
+      return
+    }
     val resolved = UrlUtils.resolveInput(url, settings.value.resolveSearchTemplate())
     if (resolved.isBlank()) return
     createNewTab(url = resolved, isPrivate = false, focus = true)
@@ -1410,13 +1457,27 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
   fun openBitwardenVault() {
     val serverUrl = UrlUtils.normalizeServerUrl(settings.value.bitwardenServerUrl)
-    val existing = _tabs.value.firstOrNull {
-      !it.isPrivate && (it.isBitwardenVault || UrlUtils.isBitwardenVaultUrl(it.url, serverUrl))
-    }
     _showMenuSheet.value = false
     _showExtensionsMenu.value = false
     _isOmniboxFocused.value = false
     _activeScreen.value = ActiveScreen.Browser
+    if (settings.value.desktopModeEnabled) {
+      val existingDesktop = _tabs.value.firstOrNull {
+        !it.isPrivate && (it.isBitwardenVault || UrlUtils.isBitwardenVaultUrl(it.url, serverUrl))
+      }
+      if (existingDesktop != null) {
+        openTabInDesktop(existingDesktop.id)
+      } else {
+        createNewTab(url = serverUrl, isPrivate = false, focus = true, markBitwarden = true)
+        if (_activeTabId.value.isNotBlank()) {
+          openTabInDesktop(_activeTabId.value)
+        }
+      }
+      return
+    }
+    val existing = _tabs.value.firstOrNull {
+      !it.isPrivate && (it.isBitwardenVault || UrlUtils.isBitwardenVaultUrl(it.url, serverUrl))
+    }
     if (existing != null) {
       selectTab(existing.id)
     } else {
@@ -1428,16 +1489,17 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     _showMenuSheet.value = false
     _showExtensionsMenu.value = false
     val bw = extensions.value.find { it.id == ExtensionCatalog.BITWARDEN_ID }
-    when {
-      bw?.installStatus == com.example.data.ExtensionInstallStatus.READY && bw.enabled -> {
-        geckoEngine.openExtensionPopupById(ExtensionCatalog.BITWARDEN_ID, openAsPage = false)
+    val onRealPage = currentTab()?.isHomePage == false
+    if (onRealPage && bw?.installStatus == com.example.data.ExtensionInstallStatus.READY && bw.enabled) {
+      geckoEngine.openExtensionPopupById(ExtensionCatalog.BITWARDEN_ID, openAsPage = false)
+      viewModelScope.launch {
+        kotlinx.coroutines.delay(350L)
+        if (geckoEngine.activePopup.value == null && _activeScreen.value == ActiveScreen.Browser) {
+          openBitwardenVault()
+        }
       }
-      bw?.installStatus == com.example.data.ExtensionInstallStatus.INSTALLING -> {
-        viewModelScope.launch { _snackbars.emit(UndoEvent("Bitwarden aún se está instalando…")) }
-      }
-      else -> {
-        openBitwardenVault()
-      }
+    } else {
+      openBitwardenVault()
     }
   }
 
@@ -2720,6 +2782,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     viewModelScope.launch { settingsRepo.updateOnboardingCompleted(false) }
   }
 
+  fun updateAppLanguage(preference: String) {
+    viewModelScope.launch { settingsRepo.updateAppLanguage(preference) }
+  }
+
   fun updateDesktopWallpaper(preset: DesktopWallpaperPreset) {
     viewModelScope.launch { settingsRepo.updateDesktopWallpaper(preset) }
   }
@@ -2831,6 +2897,20 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
   }
 
+  fun switchDesktopWindowTab(windowId: String, tabId: String) {
+    val tab = _tabs.value.find { it.id == tabId } ?: return
+    if (!tab.isHomePage && sessions[tab.id] == null) {
+      ensureSession(tab).loadUri(tab.url)
+    }
+    _activeTabId.value = tabId
+    notifyActiveSessionChanged(if (tab.isHomePage) null else sessions[tabId])
+    workspaceStore.updateDesktopWindows(
+      DesktopWindowCoordinator.switchWindowTab(desktopWindows.value, windowId, tab),
+    )
+    updateTab(tabId) { it.copy(lastAccessed = System.currentTimeMillis()) }
+    persistNormalTabs()
+  }
+
   fun openWebAppInDesktop(app: InstalledWebApp) {
     ensureWebAppSession(app)
     val (updated, ok) = DesktopWindowCoordinator.openOrFocusWebAppWindow(
@@ -2858,6 +2938,24 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       notifyMessage("Máximo ${DesktopWindowState.MAX_OPEN_WINDOWS} ventanas abiertas a la vez")
     } else {
       workspaceStore.updateDesktopWindows(updated)
+    }
+  }
+
+  fun openMediaInDesktop(filePath: String, title: String, mediaType: DesktopMediaType) {
+    val (updated, ok) = DesktopWindowCoordinator.openOrFocusMediaWindow(
+      current = desktopWindows.value,
+      filePath = filePath,
+      title = title,
+      mediaType = mediaType,
+      targetDesktopIndex = activeDesktopIndex.value,
+    )
+    if (!ok) {
+      notifyMessage("Máximo ${DesktopWindowState.MAX_OPEN_WINDOWS} ventanas abiertas a la vez")
+    } else {
+      workspaceStore.updateDesktopWindows(updated)
+      if (!settings.value.desktopModeEnabled) {
+        viewModelScope.launch { settingsRepo.updateDesktopModeEnabled(true) }
+      }
     }
   }
 
@@ -2895,6 +2993,22 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     } else {
       DesktopWindowCoordinator.restoreAllWindows(desktopWindows.value, activeIdx)
     }
+    workspaceStore.updateDesktopWindows(updated)
+  }
+
+  fun duplicateTabInDesktopWindow(sourceTabId: String) {
+    val source = _tabs.value.find { it.id == sourceTabId } ?: return
+    createNewTab(url = source.url, isPrivate = source.isPrivate, focus = true)
+    currentTab()?.let { openTabInDesktop(it.id) }
+  }
+
+  fun cascadeDesktopWindows() {
+    val updated = DesktopWindowCoordinator.cascadeWindows(desktopWindows.value, activeDesktopIndex.value)
+    workspaceStore.updateDesktopWindows(updated)
+  }
+
+  fun tileDesktopWindows(isLandscape: Boolean = true) {
+    val updated = DesktopWindowCoordinator.tileWindows(desktopWindows.value, activeDesktopIndex.value, isLandscape)
     workspaceStore.updateDesktopWindows(updated)
   }
 
@@ -2939,6 +3053,46 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       ) {
         if (!url.isNullOrBlank()) {
           _webAppUrls.update { it + (app.id to url) }
+          _webAppNavStates.update { map ->
+            val prev = map[app.id] ?: WebAppNavState(url = app.url)
+            map + (app.id to prev.copy(url = url))
+          }
+        }
+      }
+
+      override fun onCanGoBack(s: GeckoSession, canGoBack: Boolean) {
+        _webAppNavStates.update { map ->
+          val prev = map[app.id] ?: WebAppNavState(url = app.url)
+          map + (app.id to prev.copy(canGoBack = canGoBack))
+        }
+      }
+
+      override fun onCanGoForward(s: GeckoSession, canGoForward: Boolean) {
+        _webAppNavStates.update { map ->
+          val prev = map[app.id] ?: WebAppNavState(url = app.url)
+          map + (app.id to prev.copy(canGoForward = canGoForward))
+        }
+      }
+    }
+    session.progressDelegate = object : GeckoSession.ProgressDelegate {
+      override fun onPageStart(s: GeckoSession, url: String) {
+        _webAppNavStates.update { map ->
+          val prev = map[app.id] ?: WebAppNavState(url = url)
+          map + (app.id to prev.copy(url = url.ifBlank { prev.url }, isLoading = true, progress = 10))
+        }
+      }
+
+      override fun onProgressChange(s: GeckoSession, progress: Int) {
+        _webAppNavStates.update { map ->
+          val prev = map[app.id] ?: WebAppNavState(url = app.url)
+          map + (app.id to prev.copy(isLoading = progress in 1..99, progress = progress))
+        }
+      }
+
+      override fun onPageStop(s: GeckoSession, success: Boolean) {
+        _webAppNavStates.update { map ->
+          val prev = map[app.id] ?: WebAppNavState(url = app.url)
+          map + (app.id to prev.copy(isLoading = false, progress = if (success) 100 else 0))
         }
       }
     }
@@ -2946,6 +3100,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     session.promptDelegate = buildPromptDelegate()
     webAppSessions[app.id] = session
     _webAppUrls.update { it + (app.id to app.url) }
+    _webAppNavStates.update { it + (app.id to WebAppNavState(url = app.url, isLoading = true, progress = 10)) }
     session.loadUri(app.url)
     return session
   }
@@ -3022,7 +3177,12 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
   fun openInstallWebAppDialogForCurrentTab() {
     _showMenuSheet.value = false
-    val tab = currentTab()
+    openInstallWebAppDialogForTab(_activeTabId.value)
+  }
+
+  fun openInstallWebAppDialogForTab(tabId: String) {
+    _showMenuSheet.value = false
+    val tab = _tabs.value.find { it.id == tabId } ?: currentTab()
     val url = tab?.url?.takeIf { WebAppManager.isSafeWebUrl(it) }.orEmpty()
     val existing = if (url.isNotBlank()) workspaceStore.findWebAppByUrl(url) else null
     _installWebAppDraft.value = existing ?: InstalledWebApp(
@@ -3065,16 +3225,27 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
       val iconBitmap = webAppManager.generateAppIcon(cleanApp.title, cleanApp.colorHex, tabFavicon)
       webAppManager.saveIcon(cleanApp.id, iconBitmap)
       workspaceStore.upsertWebApp(cleanApp)
+      if (settings.value.desktopModeEnabled) {
+        workspaceStore.pinAppToDesktop(cleanApp.id)
+      }
       _webAppIcons.update { it + (cleanApp.id to iconBitmap) }
       scheduleAutoBackup(delayMs = 800L)
 
       val pinned = if (pinShortcut) webAppManager.pinShortcutToHomeScreen(cleanApp, iconBitmap) else false
       if (openNow) {
-        mainHandler.post { webAppManager.launchWebApp(cleanApp) }
+        mainHandler.post {
+          if (settings.value.desktopModeEnabled) {
+            openWebAppInDesktop(cleanApp)
+          } else {
+            webAppManager.launchWebApp(cleanApp)
+          }
+        }
       }
       _snackbars.emit(
         UndoEvent(
           when {
+            settings.value.desktopModeEnabled && openNow -> "«${cleanApp.title}» convertida en app y abierta en Dex"
+            settings.value.desktopModeEnabled -> "«${cleanApp.title}» añadida al escritorio Dex"
             pinned -> "Instalando «${cleanApp.title}» en la pantalla de inicio"
             openNow -> "Abriendo «${cleanApp.title}» como app independiente"
             else -> "App «${cleanApp.title}» guardada"

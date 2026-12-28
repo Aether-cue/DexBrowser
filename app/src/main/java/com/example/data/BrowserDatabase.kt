@@ -203,6 +203,8 @@ abstract class KomaDatabase : RoomDatabase() {
           "koma_browser.db",
         )
           .addMigrations(MIGRATION_1_2)
+          .fallbackToDestructiveMigration(dropAllTables = true)
+          .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
           .build()
           .also { instance = it }
       }

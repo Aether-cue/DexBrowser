@@ -96,7 +96,7 @@ fun DexWallpaperBackground(
     if (customBitmap != null && !customBitmap.isRecycled) {
       Image(
         bitmap = customBitmap.asImageBitmap(),
-        contentDescription = "Fondo de pantalla del escritorio Dex",
+        contentDescription = com.example.ui.localizedUiText("Fondo de pantalla del escritorio Dex"),
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
       )

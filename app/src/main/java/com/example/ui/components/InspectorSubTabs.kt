@@ -118,12 +118,12 @@ fun ConsoleTabContent(
           FilterChip(
             selected = state.consoleFilter == f,
             onClick = { onFilterChange(f) },
-            label = { Text(f.label, style = MaterialTheme.typography.labelSmall) },
+            label = { Text(com.example.ui.localizedUiText(f.label), style = MaterialTheme.typography.labelSmall) },
           )
         }
       }
       IconButton(onClick = onClear) {
-        Icon(Icons.Filled.DeleteSweep, contentDescription = "Limpiar consola", modifier = Modifier.size(18.dp))
+        Icon(Icons.Filled.DeleteSweep, contentDescription = com.example.ui.localizedUiText("Limpiar consola"), modifier = Modifier.size(18.dp))
       }
     }
 
@@ -221,7 +221,7 @@ fun ConsoleTabContent(
               )
               Icon(
                 Icons.Filled.ContentCopy,
-                contentDescription = "Copiar salida",
+                contentDescription = com.example.ui.localizedUiText("Copiar salida"),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
                 modifier = Modifier
                   .padding(start = 6.dp, top = 2.dp)
@@ -293,7 +293,7 @@ fun ConsoleTabContent(
         },
         modifier = Modifier.testTag("inspector_js_run"),
       ) {
-        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Ejecutar JavaScript", modifier = Modifier.size(18.dp))
+        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = com.example.ui.localizedUiText("Ejecutar JavaScript"), modifier = Modifier.size(18.dp))
       }
     }
   }
@@ -342,7 +342,7 @@ fun NetworkTabContent(
         onQueryChange = { query = it },
         trailing = {
           IconButton(onClick = onClear) {
-            Icon(Icons.Filled.DeleteSweep, contentDescription = "Limpiar red", modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.DeleteSweep, contentDescription = com.example.ui.localizedUiText("Limpiar red"), modifier = Modifier.size(18.dp))
           }
         },
       )
@@ -356,7 +356,7 @@ fun NetworkTabContent(
           FilterChip(
             selected = filter == nf,
             onClick = { onFilterChange(nf) },
-            label = { Text(nf.label, style = MaterialTheme.typography.labelSmall) },
+            label = { Text(com.example.ui.localizedUiText(nf.label), style = MaterialTheme.typography.labelSmall) },
           )
         }
       }
@@ -703,7 +703,7 @@ private fun StorageRow(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = entry.value.ifEmpty { "(vacío)" },
+          text = entry.value.ifEmpty { com.example.ui.localizedUiText("(vacío)") },
           fontFamily = FontFamily.Monospace,
           fontSize = 11.sp,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -712,10 +712,10 @@ private fun StorageRow(
         )
       }
       IconButton(onClick = onEdit) {
-        Icon(Icons.Filled.Edit, contentDescription = "Editar ${entry.key}", modifier = Modifier.size(17.dp))
+        Icon(Icons.Filled.Edit, contentDescription = com.example.ui.localizedUiText("Editar ${entry.key}"), modifier = Modifier.size(17.dp))
       }
       IconButton(onClick = onDelete) {
-        Icon(Icons.Filled.Delete, contentDescription = "Borrar ${entry.key}", modifier = Modifier.size(17.dp))
+        Icon(Icons.Filled.Delete, contentDescription = com.example.ui.localizedUiText("Borrar ${entry.key}"), modifier = Modifier.size(17.dp))
       }
     }
   }
@@ -761,7 +761,7 @@ fun InspectorSearchBar(
           decorationBox = { inner ->
             if (query.isEmpty()) {
               Text(
-                text = placeholder,
+                text = com.example.ui.localizedUiText(placeholder),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -774,7 +774,7 @@ fun InspectorSearchBar(
         if (query.isNotEmpty()) {
           Icon(
             Icons.Filled.Close,
-            contentDescription = "Limpiar búsqueda",
+            contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
               .size(16.dp)

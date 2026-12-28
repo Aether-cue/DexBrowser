@@ -272,6 +272,8 @@ class WorkspaceStore(context: Context) {
                 tabId = o.optString("tabId").takeIf { it.isNotBlank() },
                 webAppId = o.optString("webAppId").takeIf { it.isNotBlank() },
                 toolType = DesktopToolType.entries.find { it.name == o.optString("toolType") },
+                mediaPath = o.optString("mediaPath").takeIf { it.isNotBlank() },
+                mediaType = DesktopMediaType.entries.find { it.name == o.optString("mediaType") },
                 snapMode = DesktopSnapMode.entries.find { it.name == o.optString("snapMode") }
                   ?: DesktopSnapMode.FLOATING,
                 isMinimized = o.optBoolean("isMinimized", false),
@@ -480,6 +482,8 @@ class WorkspaceStore(context: Context) {
               .put("tabId", w.tabId ?: "")
               .put("webAppId", w.webAppId ?: "")
               .put("toolType", w.toolType?.name ?: "")
+              .put("mediaPath", w.mediaPath ?: "")
+              .put("mediaType", w.mediaType?.name ?: "")
               .put("snapMode", w.snapMode.name)
               .put("isMinimized", w.isMinimized)
               .put("xFraction", w.xFraction.toDouble())

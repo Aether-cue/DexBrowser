@@ -174,7 +174,9 @@ fun TabsSwitcherScreen(
               style = MaterialTheme.typography.titleLarge,
             )
             Text(
-              text = if (groups.isNotEmpty()) "${tabs.size} abiertas · ${groups.size} grupos" else "${tabs.size} abiertas",
+              text = com.example.ui.localizedUiText(
+                if (groups.isNotEmpty()) "${tabs.size} abiertas · ${groups.size} grupos" else "${tabs.size} abiertas",
+              ),
               style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -182,7 +184,7 @@ fun TabsSwitcherScreen(
         },
         navigationIcon = {
           IconButton(onClick = onBack, modifier = Modifier.testTag("tabs_back_button")) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver"))
           }
         },
         actions = {
@@ -195,7 +197,7 @@ fun TabsSwitcherScreen(
               onClick = onReopenClosedTab,
               modifier = Modifier.testTag("tabs_reopen_closed_button"),
             ) {
-              Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Reabrir pestaña cerrada")
+              Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = com.example.ui.localizedUiText("Reabrir pestaña cerrada"))
             }
           }
           if (laneTabs.isNotEmpty()) {
@@ -203,7 +205,7 @@ fun TabsSwitcherScreen(
               onClick = { onCloseAllInLane(showPrivate) },
               modifier = Modifier.testTag("tabs_close_all_button"),
             ) {
-              Icon(Icons.Filled.DeleteSweep, contentDescription = "Cerrar todas las pestañas")
+              Icon(Icons.Filled.DeleteSweep, contentDescription = com.example.ui.localizedUiText("Cerrar todas las pestañas"))
             }
           }
         },
@@ -218,11 +220,13 @@ fun TabsSwitcherScreen(
         icon = { Icon(Icons.Filled.Add, contentDescription = null) },
         text = {
           Text(
-            when {
-              showPrivate -> "Privada"
-              selectedGroupId != null -> "En grupo"
-              else -> "Nueva pestaña"
-            },
+            com.example.ui.localizedUiText(
+              when {
+                showPrivate -> "Privada"
+                selectedGroupId != null -> "En grupo"
+                else -> "Nueva pestaña"
+              },
+            ),
           )
         },
         modifier = Modifier.testTag("tabs_fab_new"),
@@ -273,7 +277,7 @@ fun TabsSwitcherScreen(
           trailingIcon = if (searchQuery.isNotBlank()) {
             {
               IconButton(onClick = { searchQuery = "" }) {
-                Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda")
+                Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"))
               }
             }
           } else null,
@@ -392,11 +396,13 @@ fun TabsSwitcherScreen(
               )
               Spacer(Modifier.height(12.dp))
               Text(
-                text = when {
-                  privateMode -> "No hay pestañas privadas abiertas"
-                  activeGroupFilter != null -> "No hay pestañas en este grupo"
-                  else -> "No hay pestañas abiertas"
-                },
+                text = com.example.ui.localizedUiText(
+                  when {
+                    privateMode -> "No hay pestañas privadas abiertas"
+                    activeGroupFilter != null -> "No hay pestañas en este grupo"
+                    else -> "No hay pestañas abiertas"
+                  },
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
               )
@@ -625,7 +631,7 @@ private fun GroupSectionHeader(
     ) {
       Icon(
         imageVector = Icons.Filled.KeyboardArrowRight,
-        contentDescription = if (group.isCollapsed) "Expandir grupo" else "Contraer grupo",
+        contentDescription = com.example.ui.localizedUiText(if (group.isCollapsed) "Expandir grupo" else "Contraer grupo"),
         tint = accent,
         modifier = Modifier
           .size(20.dp)
@@ -660,10 +666,10 @@ private fun GroupSectionHeader(
         )
       }
       IconButton(onClick = onAddTab) {
-        Icon(Icons.Filled.Add, contentDescription = "Nueva pestaña en ${group.name}", tint = accent, modifier = Modifier.size(18.dp))
+        Icon(Icons.Filled.Add, contentDescription = com.example.ui.localizedUiText("Nueva pestaña en ${group.name}"), tint = accent, modifier = Modifier.size(18.dp))
       }
       IconButton(onClick = onEdit) {
-        Icon(Icons.Filled.Edit, contentDescription = "Editar grupo ${group.name}", modifier = Modifier.size(17.dp))
+        Icon(Icons.Filled.Edit, contentDescription = com.example.ui.localizedUiText("Editar grupo ${group.name}"), modifier = Modifier.size(17.dp))
       }
     }
   }
@@ -736,7 +742,7 @@ private fun TabGridCard(
         TabFaviconBadge(tab = tab, favicon = favicon, size = 16)
         Spacer(Modifier.width(6.dp))
         Text(
-          text = tab.title.ifBlank { "Nueva pestaña" },
+          text = tab.title.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") },
           style = MaterialTheme.typography.labelLarge,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
@@ -745,7 +751,7 @@ private fun TabGridCard(
         IconButton(onClick = onClose, modifier = Modifier.testTag("tab_card_close")) {
           Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = "Cerrar pestaña",
+            contentDescription = com.example.ui.localizedUiText("Cerrar pestaña"),
             modifier = Modifier.size(18.dp),
           )
         }
@@ -777,7 +783,7 @@ private fun TabGridCard(
           IconButton(onClick = onTogglePin) {
             Icon(
               imageVector = if (tab.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-              contentDescription = if (tab.isPinned) "Desfijar pestaña" else "Fijar pestaña",
+              contentDescription = com.example.ui.localizedUiText(if (tab.isPinned) "Desfijar pestaña" else "Fijar pestaña"),
               tint = if (tab.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.size(16.dp),
             )
@@ -786,7 +792,7 @@ private fun TabGridCard(
             IconButton(onClick = onToggleMute) {
               Icon(
                 imageVector = if (tab.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = if (tab.isMuted) "Activar sonido" else "Silenciar pestaña",
+                contentDescription = com.example.ui.localizedUiText(if (tab.isMuted) "Activar sonido" else "Silenciar pestaña"),
                 tint = if (tab.isMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp),
               )
@@ -796,7 +802,7 @@ private fun TabGridCard(
             IconButton(onClick = onAssignGroup) {
               Icon(
                 imageVector = Icons.Filled.FolderOpen,
-                contentDescription = "Asignar a grupo",
+                contentDescription = com.example.ui.localizedUiText("Asignar a grupo"),
                 tint = groupColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
               )
@@ -807,7 +813,7 @@ private fun TabGridCard(
           IconButton(onClick = onOpenInWindow) {
             Icon(
               imageVector = Icons.Filled.OpenInNew,
-              contentDescription = "Abrir en ventana de escritorio",
+              contentDescription = com.example.ui.localizedUiText("Abrir en ventana de escritorio"),
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.size(16.dp),
             )
@@ -862,7 +868,7 @@ internal fun TabThumbnailVisual(
       Box(modifier = Modifier.fillMaxSize()) {
         Image(
           bitmap = bmp,
-          contentDescription = "Vista previa de ${tab.title}",
+          contentDescription = com.example.ui.localizedUiText("Vista previa de ${tab.title}"),
           contentScale = ContentScale.Crop,
           alignment = Alignment.TopCenter,
           modifier = Modifier.fillMaxSize(),
@@ -1005,7 +1011,7 @@ internal fun TabThumbnailVisual(
         if (!compact) {
           Spacer(Modifier.height(14.dp))
           Text(
-            text = if (tab.isPrivate) "Navegación privada" else "Inicio de DexBrowser",
+            text = com.example.ui.localizedUiText(if (tab.isPrivate) "Navegación privada" else "Inicio de DexBrowser"),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

@@ -151,7 +151,7 @@ fun TabGroupEditorDialog(
     onDismissRequest = onDismiss,
     shape = RoundedCornerShape(28.dp),
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    title = { Text(title, style = MaterialTheme.typography.titleLarge) },
+    title = { Text(com.example.ui.localizedUiText(title), style = MaterialTheme.typography.titleLarge) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
@@ -191,7 +191,7 @@ fun TabGroupEditorDialog(
               if (isSelected) {
                 Icon(
                   Icons.Filled.Check,
-                  contentDescription = preset.label,
+                  contentDescription = com.example.ui.localizedUiText(preset.label),
                   tint = Color.White,
                   modifier = Modifier.size(18.dp),
                 )
@@ -243,7 +243,7 @@ fun AssignTabGroupDialog(
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-          text = tab.title.ifBlank { "Nueva pestaña" },
+          text = tab.title.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") },
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,

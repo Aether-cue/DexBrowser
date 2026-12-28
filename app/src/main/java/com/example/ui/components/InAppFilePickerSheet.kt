@@ -411,7 +411,7 @@ fun InAppFilePickerSheet(
             },
             modifier = Modifier.testTag("file_picker_up_button"),
           ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Subir carpeta")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Subir carpeta"))
           }
         } else {
           Icon(
@@ -423,17 +423,21 @@ fun InAppFilePickerSheet(
         }
         Column(modifier = Modifier.weight(1f)) {
           Text(
-            text = activeLocalDir?.name?.ifBlank { "Almacenamiento" } ?: currentFolder?.label ?: request.title,
+            text = activeLocalDir?.name?.ifBlank { com.example.ui.localizedUiText("Almacenamiento") }
+              ?: currentFolder?.label?.let { com.example.ui.localizedUiText(it) }
+              ?: com.example.ui.localizedUiText(request.title),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
           )
           Text(
-            text = when {
-              request.isFolder -> "Explorador de DexBrowser · Seleccionar carpeta"
-              request.isMultiple -> "Explorador de DexBrowser · Selección múltiple"
-              else -> "Explorador de DexBrowser"
-            },
+            text = com.example.ui.localizedUiText(
+              when {
+                request.isFolder -> "Explorador de DexBrowser · Seleccionar carpeta"
+                request.isMultiple -> "Explorador de DexBrowser · Selección múltiple"
+                else -> "Explorador de DexBrowser"
+              },
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -445,32 +449,32 @@ fun InAppFilePickerSheet(
               showNewFolderDialog = true
             },
           ) {
-            Icon(Icons.Filled.CreateNewFolder, contentDescription = "Nueva carpeta")
+            Icon(Icons.Filled.CreateNewFolder, contentDescription = com.example.ui.localizedUiText("Nueva carpeta"))
           }
         }
         IconButton(onClick = { isGridView = !isGridView }) {
           Icon(
             imageVector = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Filled.GridView,
-            contentDescription = if (isGridView) "Vista de lista" else "Vista de cuadrícula",
+            contentDescription = com.example.ui.localizedUiText(if (isGridView) "Vista de lista" else "Vista de cuadrícula"),
           )
         }
         if (activeLocalDir != null) {
           IconButton(onClick = { showHidden = !showHidden }) {
             Icon(
               imageVector = if (showHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-              contentDescription = "Archivos ocultos",
+              contentDescription = com.example.ui.localizedUiText("Archivos ocultos"),
               tint = if (showHidden) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
         Box {
           IconButton(onClick = { showSortMenu = true }) {
-            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Ordenar")
+            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = com.example.ui.localizedUiText("Ordenar"))
           }
           DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
             PickerSortMode.entries.forEach { mode ->
               DropdownMenuItem(
-                text = { Text(mode.label, fontWeight = if (sortMode == mode) FontWeight.Bold else FontWeight.Normal) },
+                text = { Text(com.example.ui.localizedUiText(mode.label), fontWeight = if (sortMode == mode) FontWeight.Bold else FontWeight.Normal) },
                 onClick = {
                   sortMode = mode
                   showSortMenu = false
@@ -480,7 +484,7 @@ fun InAppFilePickerSheet(
           }
         }
         IconButton(onClick = onDismiss, modifier = Modifier.testTag("file_picker_close_button")) {
-          Icon(Icons.Filled.Close, contentDescription = "Cancelar")
+          Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cancelar"))
         }
       }
 
@@ -521,7 +525,7 @@ fun InAppFilePickerSheet(
                 selectedRootKey = key
                 searchQuery = ""
               },
-              label = { Text(label) },
+              label = { Text(com.example.ui.localizedUiText(label)) },
               leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
             )
           }
@@ -556,14 +560,14 @@ fun InAppFilePickerSheet(
               selectedRootKey = root.treeUri.toString()
               searchQuery = ""
             },
-            label = { Text(root.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = { Text(com.example.ui.localizedUiText(root.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(16.dp)) },
           )
         }
         FilterChip(
           selected = false,
           onClick = { linkFolderLauncher.launch(null) },
-          label = { Text(if (request.isFolder) "Carpeta del sistema" else "Vincular carpeta") },
+          label = { Text(com.example.ui.localizedUiText(if (request.isFolder) "Carpeta del sistema" else "Vincular carpeta")) },
           leadingIcon = { Icon(Icons.Filled.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp)) },
           modifier = Modifier.testTag("file_picker_link_folder"),
         )
@@ -603,7 +607,7 @@ fun InAppFilePickerSheet(
           localBreadcrumbs.forEachIndexed { idx, (label, dir) ->
             val isLast = idx == localBreadcrumbs.lastIndex
             Text(
-              text = label,
+              text = com.example.ui.localizedUiText(label),
               style = MaterialTheme.typography.labelMedium,
               fontWeight = if (isLast) FontWeight.SemiBold else FontWeight.Normal,
               color = if (isLast) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -633,12 +637,12 @@ fun InAppFilePickerSheet(
         OutlinedTextField(
           value = searchQuery,
           onValueChange = { searchQuery = it },
-          placeholder = { Text(if (request.isFolder) "Filtrar carpetas…" else "Buscar archivo o carpeta…") },
+          placeholder = { Text(com.example.ui.localizedUiText(if (request.isFolder) "Filtrar carpetas…" else "Buscar archivo o carpeta…")) },
           leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
           trailingIcon = if (searchQuery.isNotEmpty()) {
             {
               IconButton(onClick = { searchQuery = "" }) {
-                Icon(Icons.Filled.Close, contentDescription = "Limpiar", modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar"), modifier = Modifier.size(18.dp))
               }
             }
           } else null,
@@ -652,7 +656,7 @@ fun InAppFilePickerSheet(
           FilterChip(
             selected = onlyMatchingType,
             onClick = { onlyMatchingType = !onlyMatchingType },
-            label = { Text(if (onlyMatchingType) "Filtro" else "Todo") },
+            label = { Text(com.example.ui.localizedUiText(if (onlyMatchingType) "Filtro" else "Todo")) },
           )
         }
       }
@@ -680,22 +684,26 @@ fun InAppFilePickerSheet(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-              text = when {
-                !hasStorageAccess && currentFolder == null -> "Activa el acceso completo para explorar todas tus carpetas"
-                searchQuery.isNotBlank() -> "Sin resultados para «$searchQuery»"
-                else -> "Esta carpeta está vacía"
-              },
+              text = com.example.ui.localizedUiText(
+                when {
+                  !hasStorageAccess && currentFolder == null -> "Activa el acceso completo para explorar todas tus carpetas"
+                  searchQuery.isNotBlank() -> "Sin resultados para «$searchQuery»"
+                  else -> "Esta carpeta está vacía"
+                },
+              ),
               style = MaterialTheme.typography.titleSmall,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-              text = if (!hasStorageAccess) {
-                "También puedes usar Galería o Vincular carpeta sin activar el permiso general."
-              } else if (request.isFolder) {
-                "Puedes seleccionar esta carpeta directamente con el botón de abajo."
-              } else {
-                "Cambia de carpeta arriba o prueba desactivar el filtro de tipo."
-              },
+              text = com.example.ui.localizedUiText(
+                if (!hasStorageAccess) {
+                  "También puedes usar Galería o Vincular carpeta sin activar el permiso general."
+                } else if (request.isFolder) {
+                  "Puedes seleccionar esta carpeta directamente con el botón de abajo."
+                } else {
+                  "Cambia de carpeta arriba o prueba desactivar el filtro de tipo."
+                },
+              ),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -707,7 +715,7 @@ fun InAppFilePickerSheet(
                 }
               }
               OutlinedButton(onClick = { linkFolderLauncher.launch(null) }) {
-                Text(if (request.isFolder) "Carpeta sistema" else "Vincular carpeta")
+                Text(com.example.ui.localizedUiText(if (request.isFolder) "Carpeta sistema" else "Vincular carpeta"))
               }
             }
           }
@@ -822,7 +830,8 @@ fun InAppFilePickerSheet(
         ) {
           Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
-              text = activeLocalDir?.name?.ifBlank { "Almacenamiento interno" } ?: currentFolder?.label.orEmpty(),
+              text = activeLocalDir?.name?.ifBlank { com.example.ui.localizedUiText("Almacenamiento interno") }
+                ?: currentFolder?.label?.let { com.example.ui.localizedUiText(it) }.orEmpty(),
               style = MaterialTheme.typography.labelLarge,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
@@ -863,7 +872,9 @@ fun InAppFilePickerSheet(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
-            text = if (selectedUris.isEmpty()) "Ningún archivo seleccionado" else "${selectedUris.size} seleccionado(s)",
+            text = com.example.ui.localizedUiText(
+              if (selectedUris.isEmpty()) "Ningún archivo seleccionado" else "${selectedUris.size} seleccionado(s)",
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -983,7 +994,7 @@ private fun InAppFileRow(
         )
         Text(
           text = if (entry.isDirectory) {
-            "Carpeta"
+            com.example.ui.localizedUiText("Carpeta")
           } else {
             val sizeText = formatFileSize(entry.sizeBytes)
             val shortMime = entry.mimeType.substringAfter('/').uppercase(Locale.ROOT)
@@ -1011,7 +1022,7 @@ private fun InAppFileRow(
       } else if (isMultiple && !isFolderRequest) {
         Icon(
           imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-          contentDescription = if (isSelected) "Seleccionado" else "Seleccionar",
+          contentDescription = com.example.ui.localizedUiText(if (isSelected) "Seleccionado" else "Seleccionar"),
           tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
@@ -1091,7 +1102,11 @@ private fun InAppFileGridCard(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = if (entry.isDirectory) "Carpeta" else formatFileSize(entry.sizeBytes).ifBlank { "Archivo" },
+          text = if (entry.isDirectory) {
+            com.example.ui.localizedUiText("Carpeta")
+          } else {
+            formatFileSize(entry.sizeBytes).ifBlank { com.example.ui.localizedUiText("Archivo") }
+          },
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

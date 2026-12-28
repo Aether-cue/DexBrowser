@@ -108,7 +108,8 @@ fun DexStoreExtensionsBrowser(
   var retryNonce by remember { mutableStateOf(0) }
   var pendingUninstall by remember { mutableStateOf<InstalledExtensionState?>(null) }
   val iconCache = remember { mutableStateMapOf<String, Bitmap>() }
-  val catalogLanguage = LocalContext.current.resources.configuration.locales[0].language
+  val locales = LocalContext.current.resources.configuration.locales
+  val catalogLanguage = if (locales.isEmpty) "en" else locales[0]?.language ?: "en"
 
   LaunchedEffect(selectedCategory, query, retryNonce, catalogLanguage) {
     if (selectedCategory == AmoStoreCategory.INSTALLED) {
@@ -260,7 +261,7 @@ fun DexStoreExtensionsBrowser(
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               Text(
-                text = errorMessage ?: "Error al cargar",
+                text = com.example.ui.localizedUiText(errorMessage ?: "Error al cargar"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
               )
@@ -420,7 +421,7 @@ private fun AmoAddonGridCard(
             if (item.isRecommended) {
               Icon(
                 imageVector = Icons.Filled.Verified,
-                contentDescription = "Recomendada por Mozilla",
+                contentDescription = com.example.ui.localizedUiText("Recomendada por Mozilla"),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp),
               )
@@ -463,7 +464,7 @@ private fun AmoAddonGridCard(
       }
 
       Text(
-        text = item.summary.ifBlank { "Extensión de Firefox compatible con DexBrowser." },
+        text = item.summary.ifBlank { com.example.ui.localizedUiText("Extensión de Firefox compatible con DexBrowser.") },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 2,
@@ -532,7 +533,7 @@ private fun StoreInstalledExtensionRow(
             overflow = TextOverflow.Ellipsis,
           )
           Text(
-            text = ext.description.ifBlank { "Extensión instalada" },
+            text = ext.description.ifBlank { com.example.ui.localizedUiText("Extensión instalada") },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -571,7 +572,7 @@ private fun StoreInstalledExtensionRow(
             IconButton(onClick = onRequestUninstall) {
               Icon(
                 imageVector = Icons.Filled.DeleteOutline,
-                contentDescription = "Desinstalar ${ext.name}",
+                contentDescription = com.example.ui.localizedUiText("Desinstalar ${ext.name}"),
                 tint = MaterialTheme.colorScheme.error,
               )
             }
@@ -627,7 +628,7 @@ fun DexStoreExtensionDetailPage(
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       IconButton(onClick = onBack, modifier = Modifier.testTag("store_ext_detail_back")) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver a Dex Store")
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver a Dex Store"))
       }
       TextButton(onClick = { onOpenAmoPage(item.amoPageUrl) }) {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -655,7 +656,7 @@ fun DexStoreExtensionDetailPage(
           if (item.isRecommended) {
             Icon(
               imageVector = Icons.Filled.Verified,
-              contentDescription = "Recomendada por Mozilla",
+              contentDescription = com.example.ui.localizedUiText("Recomendada por Mozilla"),
               tint = MaterialTheme.colorScheme.primary,
               modifier = Modifier.size(20.dp),
             )
@@ -817,7 +818,7 @@ fun DexStoreExtensionDetailPage(
             if (bmp != null) {
               Image(
                 bitmap = bmp.asImageBitmap(),
-                contentDescription = "Captura de ${item.name}",
+                contentDescription = com.example.ui.localizedUiText("Captura de ${item.name}"),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
               )
@@ -838,7 +839,7 @@ fun DexStoreExtensionDetailPage(
       style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     )
     Text(
-      text = item.description.ifBlank { "Extensión oficial alojada en Mozilla Add-ons." },
+      text = item.description.ifBlank { com.example.ui.localizedUiText("Extensión oficial alojada en Mozilla Add-ons.") },
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -882,7 +883,7 @@ fun DexStoreExtensionDetailPage(
         ) {
           Image(
             bitmap = bmp.asImageBitmap(),
-            contentDescription = "Captura ampliada de ${item.name}",
+            contentDescription = com.example.ui.localizedUiText("Captura ampliada de ${item.name}"),
             contentScale = ContentScale.Fit,
             modifier = Modifier
               .fillMaxWidth()
@@ -896,7 +897,7 @@ fun DexStoreExtensionDetailPage(
               .padding(16.dp)
               .background(Color.Black.copy(alpha = 0.55f), CircleShape),
           ) {
-            Icon(Icons.Filled.Close, contentDescription = "Cerrar captura", tint = Color.White)
+            Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cerrar captura"), tint = Color.White)
           }
         }
       }

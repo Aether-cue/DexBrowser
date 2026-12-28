@@ -276,17 +276,17 @@ fun ThemeStudioDialog(
             ) {
               Icon(
                 Icons.Filled.Delete,
-                contentDescription = "Eliminar paleta",
+                contentDescription = com.example.ui.localizedUiText("Eliminar paleta"),
                 tint = MaterialTheme.colorScheme.error,
               )
             }
           }
         }
 
-        StudioSlider("Tono principal (${hueNameInSpanish(primaryHue)})", primaryHue, 0f..360f) {
+        StudioSlider("Tono principal (${com.example.ui.localizedUiText(hueNameInSpanish(primaryHue))})", primaryHue, 0f..360f) {
           primaryHue = it
         }
-        StudioSlider("Tono secundario (${hueNameInSpanish(secondaryHue)})", secondaryHue, 0f..360f) {
+        StudioSlider("Tono secundario (${com.example.ui.localizedUiText(hueNameInSpanish(secondaryHue))})", secondaryHue, 0f..360f) {
           secondaryHue = it
         }
         StudioSlider("Saturación (${(saturation * 100).toInt()}%)", saturation, 0.20f..0.96f) {
@@ -339,7 +339,7 @@ private fun StudioSlider(
 ) {
   Column {
     Text(
-      text = label,
+      text = com.example.ui.localizedUiText(label),
       style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -370,7 +370,7 @@ fun SpaceEditorDialog(
     shape = RoundedCornerShape(28.dp),
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     icon = { Icon(Icons.Filled.Workspaces, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-    title = { Text(if (initialSpace == null) "Nuevo espacio" else "Editar espacio") },
+    title = { Text(com.example.ui.localizedUiText(if (initialSpace == null) "Nuevo espacio" else "Editar espacio")) },
     text = {
       Column(
         modifier = Modifier
@@ -397,7 +397,7 @@ fun SpaceEditorDialog(
                 customPaletteId = null
                 seed = s
               },
-              label = { Text(s.label, style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText(s.label), style = MaterialTheme.typography.labelSmall) },
             )
           }
           customPalettes.forEach { pal ->

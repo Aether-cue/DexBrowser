@@ -146,7 +146,7 @@ fun ElementDetailView(
           ) {
             Icon(
               Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = "Volver al árbol DOM",
+              contentDescription = com.example.ui.localizedUiText("Volver al árbol DOM"),
               modifier = Modifier.size(19.dp),
             )
           }
@@ -184,7 +184,7 @@ fun ElementDetailView(
           ) {
             Icon(
               Icons.Filled.ContentCopy,
-              contentDescription = "Copiar selector CSS",
+              contentDescription = com.example.ui.localizedUiText("Copiar selector CSS"),
               modifier = Modifier.size(18.dp),
             )
           }
@@ -251,7 +251,7 @@ fun ElementDetailView(
         title = "Modelo de caja",
         trailing = {
           TextButton(onClick = { showBoxModel = !showBoxModel }) {
-            Text(if (showBoxModel) "Ocultar" else "Mostrar", fontSize = 11.sp)
+            Text(com.example.ui.localizedUiText(if (showBoxModel) "Ocultar" else "Mostrar"), fontSize = 11.sp)
           }
         },
       ) {
@@ -291,7 +291,7 @@ fun ElementDetailView(
               contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
               modifier = Modifier.testTag("inspector_text_apply"),
             ) {
-              Icon(Icons.Filled.Check, contentDescription = "Aplicar texto", modifier = Modifier.size(18.dp))
+              Icon(Icons.Filled.Check, contentDescription = com.example.ui.localizedUiText("Aplicar texto"), modifier = Modifier.size(18.dp))
             }
           }
         }
@@ -395,7 +395,7 @@ fun ElementDetailView(
               } else {
                 Icon(
                   Icons.Filled.Edit,
-                  contentDescription = "Editar $prop",
+                  contentDescription = com.example.ui.localizedUiText("Editar $prop"),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
                   modifier = Modifier.size(13.dp),
                 )
@@ -456,7 +456,7 @@ fun ElementDetailView(
                       color = MaterialTheme.colorScheme.tertiary,
                     )
                     Text(
-                      text = v.ifEmpty { "(vacío)" },
+                      text = v.ifEmpty { com.example.ui.localizedUiText("(vacío)") },
                       fontFamily = FontFamily.Monospace,
                       fontSize = 11.sp,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -466,7 +466,7 @@ fun ElementDetailView(
                   }
                   Icon(
                     Icons.Filled.Edit,
-                    contentDescription = "Editar atributo $k",
+                    contentDescription = com.example.ui.localizedUiText("Editar atributo $k"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.size(14.dp),
                   )
@@ -488,7 +488,7 @@ fun ElementDetailView(
               IconButton(
                 onClick = { copyToClipboard(context, "html", element.outerHtml) },
               ) {
-                Icon(Icons.Filled.ContentCopy, contentDescription = "Copiar HTML", modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.ContentCopy, contentDescription = com.example.ui.localizedUiText("Copiar HTML"), modifier = Modifier.size(16.dp))
               }
               TextButton(
                 onClick = {
@@ -497,7 +497,7 @@ fun ElementDetailView(
                 },
                 modifier = Modifier.testTag("inspector_toggle_html_edit"),
               ) {
-                Text(if (htmlEditing) "Cancelar" else "Editar", fontSize = 12.sp)
+                Text(com.example.ui.localizedUiText(if (htmlEditing) "Cancelar" else "Editar"), fontSize = 12.sp)
               }
             }
           },
@@ -816,7 +816,7 @@ private fun ElementActionChip(
     ) {
       Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(15.dp))
       Spacer(Modifier.width(5.dp))
-      Text(label, style = MaterialTheme.typography.labelSmall, color = fg, fontWeight = FontWeight.Medium)
+      Text(com.example.ui.localizedUiText(label), style = MaterialTheme.typography.labelSmall, color = fg, fontWeight = FontWeight.Medium)
     }
   }
 }
@@ -840,7 +840,7 @@ fun InspectorSectionCard(
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
         Text(
-          text = title,
+          text = com.example.ui.localizedUiText(title),
           style = MaterialTheme.typography.labelLarge,
           color = MaterialTheme.colorScheme.primary,
           fontWeight = FontWeight.SemiBold,
@@ -935,8 +935,8 @@ private fun BoxModelDiagram(
 
 internal fun copyToClipboard(context: Context, label: String, text: String) {
   runCatching {
-    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText(label, text))
+    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    cm?.setPrimaryClip(ClipData.newPlainText(label, text))
   }
 }
 

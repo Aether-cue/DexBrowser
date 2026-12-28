@@ -7,6 +7,7 @@ import com.example.data.KomaDatabase
 import com.example.data.LocalBackupManager
 import com.example.data.WebAppManager
 import com.example.data.WorkspaceStore
+import com.example.diagnostics.CrashReporter
 import com.example.engine.DownloadController
 import com.example.engine.GeckoEngineManager
 
@@ -27,6 +28,7 @@ class KomaApplication : Application() {
 
   override fun onCreate() {
     super.onCreate()
+    CrashReporter.install(this)
     container = AppContainer(this)
   }
 }

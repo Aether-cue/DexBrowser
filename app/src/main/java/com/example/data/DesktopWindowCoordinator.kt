@@ -116,6 +116,57 @@ object DesktopWindowCoordinator {
     return (current + win) to true
   }
 
+  fun openOrFocusMediaWindow(
+    current: List<DesktopWindowState>,
+    filePath: String,
+    title: String,
+    mediaType: DesktopMediaType,
+    targetDesktopIndex: Int = 0,
+    isLandscape: Boolean = true,
+  ): Pair<List<DesktopWindowState>, Boolean> {
+    val existing = current.find { it.kind == DesktopWindowKind.MEDIA && it.mediaPath == filePath }
+    val nextZ = nextZOrder(current)
+    if (existing != null) {
+      return current.map {
+        if (it.id == existing.id) it.copy(
+          title = title,
+          mediaType = mediaType,
+          isMinimized = false,
+          zOrder = nextZ,
+          desktopIndex = if (existing.desktopIndex == -1) -1 else targetDesktopIndex,
+        ) else it
+      } to true
+    }
+    if (current.size >= DesktopWindowState.MAX_OPEN_WINDOWS) {
+      return current to false
+    }
+    val offset = (current.size % 5) * 0.04f
+    val defaultW = when (mediaType) {
+      DesktopMediaType.VIDEO -> if (isLandscape) 0.72f else 0.90f
+      DesktopMediaType.AUDIO -> if (isLandscape) 0.44f else 0.86f
+      DesktopMediaType.IMAGE -> if (isLandscape) 0.68f else 0.90f
+    }
+    val defaultH = when (mediaType) {
+      DesktopMediaType.VIDEO -> if (isLandscape) 0.76f else 0.62f
+      DesktopMediaType.AUDIO -> if (isLandscape) 0.74f else 0.72f
+      DesktopMediaType.IMAGE -> if (isLandscape) 0.78f else 0.72f
+    }
+    val win = DesktopWindowState(
+      id = "win_media_${UUID.randomUUID().toString().take(8)}",
+      kind = DesktopWindowKind.MEDIA,
+      title = title,
+      mediaPath = filePath,
+      mediaType = mediaType,
+      xFraction = (0.08f + offset).coerceAtMost((1f - defaultW).coerceAtLeast(0f)),
+      yFraction = (0.06f + offset).coerceAtMost((1f - defaultH).coerceAtLeast(0f)),
+      widthFraction = defaultW,
+      heightFraction = defaultH,
+      zOrder = nextZ,
+      desktopIndex = targetDesktopIndex,
+    )
+    return (current + win) to true
+  }
+
   fun minimizeAllWindows(
     current: List<DesktopWindowState>,
     desktopIndex: Int = -1,
@@ -254,6 +305,106 @@ object DesktopWindowCoordinator {
         else -> win
       }
     }
+  }
+
+  fun switchWindowTab(
+    current: List<DesktopWindowState>,
+    windowId: String,
+    tab: TabState,
+  ): List<DesktopWindowState> {
+    val nextZ = nextZOrder(current)
+    return current.map { win ->
+      if (win.id == windowId && win.kind == DesktopWindowKind.TAB) {
+        win.copy(
+          tabId = tab.id,
+          title = tab.title.ifBlank { "Nueva pestaña" },
+          isMinimized = false,
+          zOrder = nextZ,
+        )
+      } else {
+        win
+      }
+    }
+  }
+
+  fun cascadeWindows(
+    current: List<DesktopWindowState>,
+    desktopIndex: Int,
+  ): List<DesktopWindowState> {
+    val targets = current
+      .filter { !it.isMinimized && (it.desktopIndex == desktopIndex || it.desktopIndex == -1) }
+      .sortedBy { it.zOrder }
+    if (targets.isEmpty()) return current
+    var z = nextZOrder(current)
+    val updates = HashMap<String, DesktopWindowState>(targets.size)
+    targets.forEachIndexed { idx, win ->
+      val step = (idx % 6) * 0.045f
+      val w = 0.68f
+      val h = 0.72f
+      val x = (0.04f + step).coerceAtMost(1f - w)
+      val y = (0.03f + step).coerceAtMost(1f - h)
+      updates[win.id] = win.copy(
+        snapMode = DesktopSnapMode.FLOATING,
+        isMinimized = false,
+        xFraction = x,
+        yFraction = y,
+        widthFraction = w,
+        heightFraction = h,
+        zOrder = z++,
+      )
+    }
+    return current.map { updates[it.id] ?: it }
+  }
+
+  fun tileWindows(
+    current: List<DesktopWindowState>,
+    desktopIndex: Int,
+    isLandscape: Boolean = true,
+  ): List<DesktopWindowState> {
+    val targets = current
+      .filter { !it.isMinimized && (it.desktopIndex == desktopIndex || it.desktopIndex == -1) }
+      .sortedBy { it.zOrder }
+    if (targets.isEmpty()) return current
+    val updates = HashMap<String, DesktopWindowState>(targets.size)
+    when (targets.size) {
+      1 -> {
+        val w = targets.first()
+        updates[w.id] = w.copy(
+          snapMode = DesktopSnapMode.MAXIMIZED,
+          xFraction = 0f,
+          yFraction = 0f,
+          widthFraction = 1f,
+          heightFraction = 1f,
+        )
+      }
+      2 -> {
+        if (isLandscape) {
+          updates[targets[0].id] = targets[0].copy(snapMode = DesktopSnapMode.LEFT_HALF, xFraction = 0f, yFraction = 0f, widthFraction = 0.5f, heightFraction = 1f)
+          updates[targets[1].id] = targets[1].copy(snapMode = DesktopSnapMode.RIGHT_HALF, xFraction = 0.5f, yFraction = 0f, widthFraction = 0.5f, heightFraction = 1f)
+        } else {
+          updates[targets[0].id] = targets[0].copy(snapMode = DesktopSnapMode.FLOATING, xFraction = 0f, yFraction = 0f, widthFraction = 1f, heightFraction = 0.5f)
+          updates[targets[1].id] = targets[1].copy(snapMode = DesktopSnapMode.FLOATING, xFraction = 0f, yFraction = 0.5f, widthFraction = 1f, heightFraction = 0.5f)
+        }
+      }
+      else -> {
+        val cols = if (isLandscape) 2 else 1
+        val rows = (targets.size + cols - 1) / cols
+        val cellW = 1f / cols
+        val cellH = 1f / rows
+        targets.forEachIndexed { idx, win ->
+          val col = idx % cols
+          val row = idx / cols
+          updates[win.id] = win.copy(
+            snapMode = DesktopSnapMode.FLOATING,
+            xFraction = col * cellW,
+            yFraction = row * cellH,
+            widthFraction = cellW,
+            heightFraction = cellH,
+          )
+        }
+      }
+    }
+    return current.map { updates[it.id] ?: it }
   }
 
   private fun nextZOrder(current: List<DesktopWindowState>): Long =

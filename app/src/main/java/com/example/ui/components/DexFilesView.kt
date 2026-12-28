@@ -124,6 +124,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.data.DesktopMediaType
 import com.example.data.DownloadEntity
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -259,14 +260,14 @@ private fun loadLocalImageThumb(file: File, maxDim: Int = 200): Bitmap? = runCat
   BitmapFactory.decodeFile(file.absolutePath, opts)
 }.getOrNull()
 
-private fun openLocalFileExternal(context: Context, file: File): Boolean {
+internal fun openLocalFileExternal(context: Context, file: File): Boolean {
   return runCatching {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     val intent = Intent(Intent.ACTION_VIEW).apply {
       setDataAndType(uri, mimeForFile(file))
       addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(intent, "Abrir ${file.name}"))
+    context.startActivity(Intent.createChooser(intent, com.example.ui.localizeTextForContext(context, "Abrir ${file.name}")))
     true
   }.getOrDefault(false)
 }
@@ -295,7 +296,10 @@ private fun shareLocalFiles(context: Context, files: List<File>) {
     context.startActivity(
       Intent.createChooser(
         intent,
-        if (targetFiles.size == 1) "Compartir ${targetFiles.first().name}" else "Compartir ${targetFiles.size} archivos",
+        com.example.ui.localizeTextForContext(
+          context,
+          if (targetFiles.size == 1) "Compartir ${targetFiles.first().name}" else "Compartir ${targetFiles.size} archivos",
+        ),
       ),
     )
   }
@@ -383,6 +387,7 @@ fun DexFilesView(
   downloads: List<DownloadEntity>,
   onOpenDownloadsTab: () -> Unit,
   modifier: Modifier = Modifier,
+  onOpenMediaInWindow: ((filePath: String, title: String, mediaType: DesktopMediaType) -> Unit)? = null,
 ) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
@@ -424,7 +429,7 @@ fun DexFilesView(
   var deletingFiles by remember { mutableStateOf<List<File>>(emptyList()) }
   var infoEntry by remember { mutableStateOf<LocalFileEntry?>(null) }
   var previewTextFile by remember { mutableStateOf<File?>(null) }
-  var previewImageFile by remember { mutableStateOf<File?>(null) }
+  var previewMediaFile by remember { mutableStateOf<Pair<File, DesktopMediaType>?>(null) }
 
   val storageStats = remember(permissionGranted, refreshTick) {
     runCatching {
@@ -561,13 +566,23 @@ fun DexFilesView(
   fun openEntry(entry: LocalFileEntry) {
     if (entry.isDirectory) {
       navigateToDir(entry.file)
-    } else if (isImageFileName(entry.name)) {
-      previewImageFile = entry.file
-    } else if (isTextPreviewable(entry.name) && entry.sizeBytes <= 2_000_000L) {
-      previewTextFile = entry.file
     } else {
-      val opened = openLocalFileExternal(context, entry.file)
-      if (!opened) statusMessage = "No hay ninguna app instalada para abrir «${entry.name}»"
+      val mediaType = MediaFileTypes.classify(entry.name)
+      when {
+        mediaType != null && onOpenMediaInWindow != null -> {
+          onOpenMediaInWindow(entry.file.absolutePath, entry.name, mediaType)
+        }
+        mediaType != null -> {
+          previewMediaFile = entry.file to mediaType
+        }
+        isTextPreviewable(entry.name) && entry.sizeBytes <= 2_000_000L -> {
+          previewTextFile = entry.file
+        }
+        else -> {
+          val opened = openLocalFileExternal(context, entry.file)
+          if (!opened) statusMessage = "No hay ninguna app instalada para abrir «${entry.name}»"
+        }
+      }
     }
   }
 
@@ -599,21 +614,24 @@ fun DexFilesView(
             }
           },
         ) {
-          Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Carpeta superior")
+          Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Carpeta superior"))
         }
       }
       Column(modifier = Modifier.weight(1f)) {
         Text(
-          text = if (selectionMode) "${selectedPaths.size} seleccionados" else "Archivos",
+          text = com.example.ui.localizedUiText(if (selectionMode) "${selectedPaths.size} seleccionados" else "Archivos"),
           style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
         )
+        val currentDirLabel = currentDir.name.ifBlank { com.example.ui.localizedUiText("Interno") }
         Text(
-          text = if (permissionGranted) {
-            if (selectedSection == DexFilesSection.APP_DOWNLOADS) "${downloads.size} descargas de Dex"
-            else "${entries.size} elementos · ${currentDir.name.ifBlank { "Interno" }}"
-          } else {
-            "Permiso pendiente para almacenamiento completo"
-          },
+          text = com.example.ui.localizedUiText(
+            if (permissionGranted) {
+              if (selectedSection == DexFilesSection.APP_DOWNLOADS) "${downloads.size} descargas de Dex"
+              else "${entries.size} elementos · $currentDirLabel"
+            } else {
+              "Permiso pendiente para almacenamiento completo"
+            },
+          ),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
@@ -628,7 +646,7 @@ fun DexFilesView(
         ) {
           Icon(
             imageVector = if (selectionMode) Icons.Filled.Close else Icons.Filled.Checklist,
-            contentDescription = if (selectionMode) "Salir de selección" else "Selección múltiple",
+            contentDescription = com.example.ui.localizedUiText(if (selectionMode) "Salir de selección" else "Selección múltiple"),
             tint = if (selectionMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
@@ -637,7 +655,7 @@ fun DexFilesView(
             onClick = { showCreateMenu = true },
             modifier = Modifier.testTag("files_new_folder_button"),
           ) {
-            Icon(Icons.Filled.Add, contentDescription = "Crear nuevo")
+            Icon(Icons.Filled.Add, contentDescription = com.example.ui.localizedUiText("Crear nuevo"))
           }
           DropdownMenu(expanded = showCreateMenu, onDismissRequest = { showCreateMenu = false }) {
             DropdownMenuItem(
@@ -664,24 +682,24 @@ fun DexFilesView(
         IconButton(onClick = { isGridView = !isGridView }) {
           Icon(
             imageVector = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Filled.GridView,
-            contentDescription = if (isGridView) "Vista de lista" else "Vista de cuadrícula",
+            contentDescription = com.example.ui.localizedUiText(if (isGridView) "Vista de lista" else "Vista de cuadrícula"),
           )
         }
         IconButton(onClick = { showHidden = !showHidden }) {
           Icon(
             imageVector = if (showHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-            contentDescription = if (showHidden) "Ocultar archivos ocultos" else "Mostrar archivos ocultos",
+            contentDescription = com.example.ui.localizedUiText(if (showHidden) "Ocultar archivos ocultos" else "Mostrar archivos ocultos"),
             tint = if (showHidden) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
         Box {
           IconButton(onClick = { showSortMenu = true }) {
-            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Ordenar")
+            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = com.example.ui.localizedUiText("Ordenar"))
           }
           DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
             FileSortMode.entries.forEach { mode ->
               DropdownMenuItem(
-                text = { Text(mode.label, fontWeight = if (sortMode == mode) FontWeight.Bold else FontWeight.Normal) },
+                text = { Text(com.example.ui.localizedUiText(mode.label), fontWeight = if (sortMode == mode) FontWeight.Bold else FontWeight.Normal) },
                 onClick = {
                   sortMode = mode
                   showSortMenu = false
@@ -691,7 +709,7 @@ fun DexFilesView(
           }
         }
         IconButton(onClick = { refreshTick++ }) {
-          Icon(Icons.Filled.Refresh, contentDescription = "Actualizar")
+          Icon(Icons.Filled.Refresh, contentDescription = com.example.ui.localizedUiText("Actualizar"))
         }
       }
       if (!permissionGranted) {
@@ -730,7 +748,7 @@ fun DexFilesView(
           ) {
             Icon(Icons.Filled.SelectAll, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text(if (selectedPaths.size == entries.size && entries.isNotEmpty()) "Ninguno" else "Todos")
+            Text(com.example.ui.localizedUiText(if (selectedPaths.size == entries.size && entries.isNotEmpty()) "Ninguno" else "Todos"))
           }
           if (selectedFiles.isNotEmpty()) {
             TextButton(
@@ -845,7 +863,7 @@ fun DexFilesView(
               }
             }
           },
-          label = { Text(if (sec == DexFilesSection.APP_DOWNLOADS) "Dex (${downloads.size})" else sec.label) },
+          label = { Text(com.example.ui.localizedUiText(if (sec == DexFilesSection.APP_DOWNLOADS) "Dex (${downloads.size})" else sec.label)) },
           leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
         )
       }
@@ -863,7 +881,7 @@ fun DexFilesView(
         breadcrumbSegments.forEachIndexed { idx, (label, dir) ->
           val isLast = idx == breadcrumbSegments.lastIndex
           Text(
-            text = label,
+            text = com.example.ui.localizedUiText(label),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (isLast) FontWeight.SemiBold else FontWeight.Normal,
             color = if (isLast) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -885,7 +903,7 @@ fun DexFilesView(
         trailingIcon = if (searchQuery.isNotEmpty()) {
           {
             IconButton(onClick = { searchQuery = "" }) {
-              Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda", modifier = Modifier.size(18.dp))
+              Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"), modifier = Modifier.size(18.dp))
             }
           }
         } else null,
@@ -907,9 +925,9 @@ fun DexFilesView(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-          Text(msg, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+          Text(com.example.ui.localizedUiText(msg), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
           IconButton(onClick = { statusMessage = null }, modifier = Modifier.size(28.dp)) {
-            Icon(Icons.Filled.Close, contentDescription = "Cerrar aviso", modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cerrar aviso"), modifier = Modifier.size(16.dp))
           }
         }
       }
@@ -933,9 +951,9 @@ fun DexFilesView(
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(18.dp),
           )
-          val label = if (clip.sources.size == 1) clip.sources.first().name else "${clip.sources.size} elementos"
+          val label = if (clip.sources.size == 1) clip.sources.first().name else com.example.ui.localizedUiText("${clip.sources.size} elementos")
           Text(
-            text = "${if (clip.mode == FileClipboardMode.COPY) "Copiar" else "Mover"}: $label",
+            text = com.example.ui.localizedUiText("${if (clip.mode == FileClipboardMode.COPY) "Copiar" else "Mover"}: $label"),
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1051,7 +1069,7 @@ fun DexFilesView(
                   Icon(Icons.Filled.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                   Column(modifier = Modifier.weight(1f)) {
                     Text(dl.fileName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(dl.status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(com.example.ui.localizedUiText(dl.status), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                   }
                 }
               }
@@ -1065,7 +1083,7 @@ fun DexFilesView(
               modifier = Modifier.fillMaxWidth(),
             ) {
               Text(
-                text = if (searchQuery.isNotBlank()) "Sin resultados para «$searchQuery»." else "Esta carpeta está vacía.",
+                text = com.example.ui.localizedUiText(if (searchQuery.isNotBlank()) "Sin resultados para «$searchQuery»." else "Esta carpeta está vacía."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(18.dp),
@@ -1344,7 +1362,7 @@ fun DexFilesView(
 
   // Delete confirmation (single or multiple)
   if (deletingFiles.isNotEmpty()) {
-    val label = if (deletingFiles.size == 1) "«${deletingFiles.first().name}»" else "${deletingFiles.size} elementos"
+    val label = if (deletingFiles.size == 1) "«${deletingFiles.first().name}»" else com.example.ui.localizedUiText("${deletingFiles.size} elementos")
     AlertDialog(
       onDismissRequest = { deletingFiles = emptyList() },
       title = { Text(com.example.ui.localizedUiText("Eliminar $label")) },
@@ -1383,9 +1401,12 @@ fun DexFilesView(
       title = { Text(entry.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          Text("Tipo: ${if (entry.isDirectory) "Carpeta" else mimeForFile(entry.file)}", style = MaterialTheme.typography.bodySmall)
+          val typeLabel = if (entry.isDirectory) com.example.ui.localizedUiText("Carpeta") else mimeForFile(entry.file)
+          Text(com.example.ui.localizedUiText("Tipo: $typeLabel"), style = MaterialTheme.typography.bodySmall)
           Text(
-            text = if (entry.isDirectory) "Contenido: ${entry.childCount} elementos" else "Tamaño: ${formatFileSize(entry.sizeBytes)}",
+            text = com.example.ui.localizedUiText(
+              if (entry.isDirectory) "Contenido: ${entry.childCount} elementos" else "Tamaño: ${formatFileSize(entry.sizeBytes)}",
+            ),
             style = MaterialTheme.typography.bodySmall,
           )
           Text(com.example.ui.localizedUiText("Modificado: ${formatFileDate(entry.lastModified)}"), style = MaterialTheme.typography.bodySmall)
@@ -1429,19 +1450,19 @@ fun DexFilesView(
             IconButton(
               onClick = {
                 textContent?.let { content ->
-                  val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                  cm.setPrimaryClip(ClipData.newPlainText(file.name, content))
+                  val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                  cm?.setPrimaryClip(ClipData.newPlainText(file.name, content))
                   statusMessage = "Texto copiado al portapapeles"
                 }
               },
             ) {
-              Icon(Icons.Filled.ContentCopy, contentDescription = "Copiar contenido")
+              Icon(Icons.Filled.ContentCopy, contentDescription = com.example.ui.localizedUiText("Copiar contenido"))
             }
             IconButton(onClick = { openLocalFileExternal(context, file) }) {
-              Icon(Icons.Filled.OpenInNew, contentDescription = "Abrir con otra app")
+              Icon(Icons.Filled.OpenInNew, contentDescription = com.example.ui.localizedUiText("Abrir con otra app"))
             }
             IconButton(onClick = { previewTextFile = null }) {
-              Icon(Icons.Filled.Close, contentDescription = "Cerrar visor")
+              Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cerrar visor"))
             }
           }
           HorizontalDivider()
@@ -1453,7 +1474,7 @@ fun DexFilesView(
               .fillMaxWidth(),
           ) {
             Text(
-              text = textContent ?: "Cargando…",
+              text = textContent ?: com.example.ui.localizedUiText("Cargando…"),
               style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
               modifier = Modifier
                 .fillMaxSize()
@@ -1466,57 +1487,47 @@ fun DexFilesView(
     }
   }
 
-  // In-app Image preview dialog
-  previewImageFile?.let { file ->
-    val bmp by produceState<Bitmap?>(initialValue = null, file.absolutePath) {
-      value = withContext(Dispatchers.IO) { loadLocalImageThumb(file, maxDim = 1280) }
-    }
+  // In-app Media Player dialog (mobile mode fallback when Dex windowing is inactive)
+  previewMediaFile?.let { (file, mediaType) ->
     Dialog(
-      onDismissRequest = { previewImageFile = null },
+      onDismissRequest = { previewMediaFile = null },
       properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
       Surface(
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier
-          .fillMaxWidth(0.94f)
-          .heightIn(min = 320.dp, max = 640.dp),
+          .fillMaxWidth(0.96f)
+          .heightIn(min = 380.dp, max = 720.dp),
       ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-              Text(file.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-              Text(formatFileSize(file.length()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        Column(modifier = Modifier.fillMaxWidth()) {
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+              .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = "${com.example.ui.localizedUiText(mediaType.label)} · ${file.name}",
+              style = MaterialTheme.typography.titleSmall,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.weight(1f),
+            )
             IconButton(onClick = { shareLocalFiles(context, listOf(file)) }) {
-              Icon(Icons.Filled.Share, contentDescription = "Compartir imagen")
+              Icon(Icons.Filled.Share, contentDescription = com.example.ui.localizedUiText("Compartir"))
             }
-            IconButton(onClick = { openLocalFileExternal(context, file) }) {
-              Icon(Icons.Filled.OpenInNew, contentDescription = "Abrir con visor externo")
-            }
-            IconButton(onClick = { previewImageFile = null }) {
-              Icon(Icons.Filled.Close, contentDescription = "Cerrar")
+            IconButton(onClick = { previewMediaFile = null }) {
+              Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cerrar"))
             }
           }
-          Box(
-            modifier = Modifier
-              .weight(1f)
-              .fillMaxWidth()
-              .clip(RoundedCornerShape(16.dp))
-              .background(MaterialTheme.colorScheme.surface),
-            contentAlignment = Alignment.Center,
-          ) {
-            val loaded = bmp
-            if (loaded != null) {
-              Image(
-                bitmap = loaded.asImageBitmap(),
-                contentDescription = file.name,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(8.dp),
-              )
-            } else {
-              Text(com.example.ui.localizedUiText("Cargando imagen…"), style = MaterialTheme.typography.bodySmall)
-            }
+          Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            DesktopMediaWindowBody(
+              filePath = file.absolutePath,
+              mediaType = mediaType,
+              onOpenExternal = { openLocalFileExternal(context, it) },
+            )
           }
         }
       }
@@ -1633,7 +1644,7 @@ private fun DexFileListRow(
         Text(entry.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
           text = if (entry.isDirectory) {
-            "${entry.childCount} elementos · ${formatFileDate(entry.lastModified)}"
+            com.example.ui.localizedUiText("${entry.childCount} elementos · ${formatFileDate(entry.lastModified)}")
           } else {
             "${formatFileSize(entry.sizeBytes)} · ${formatFileDate(entry.lastModified)}"
           },
@@ -1647,14 +1658,14 @@ private fun DexFileListRow(
         IconButton(onClick = onClick) {
           Icon(
             imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-            contentDescription = if (isSelected) "Seleccionado" else "Seleccionar",
+            contentDescription = com.example.ui.localizedUiText(if (isSelected) "Seleccionado" else "Seleccionar"),
             tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       } else {
         Box {
           IconButton(onClick = { showMenu = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = "Opciones de ${entry.name}")
+            Icon(Icons.Filled.MoreVert, contentDescription = com.example.ui.localizedUiText("Opciones de ${entry.name}"))
           }
           FileActionsMenu(
             expanded = showMenu,
@@ -1724,7 +1735,7 @@ private fun DexFileGridCard(
         Column(modifier = Modifier.weight(1f)) {
           Text(entry.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
           Text(
-            text = if (entry.isDirectory) "${entry.childCount} ítems" else formatFileSize(entry.sizeBytes),
+            text = if (entry.isDirectory) com.example.ui.localizedUiText("${entry.childCount} ítems") else formatFileSize(entry.sizeBytes),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -1732,7 +1743,7 @@ private fun DexFileGridCard(
         if (!selectionMode) {
           Box {
             IconButton(onClick = { showMenu = true }) {
-              Icon(Icons.Filled.MoreVert, contentDescription = "Opciones de ${entry.name}", modifier = Modifier.size(18.dp))
+              Icon(Icons.Filled.MoreVert, contentDescription = com.example.ui.localizedUiText("Opciones de ${entry.name}"), modifier = Modifier.size(18.dp))
             }
             FileActionsMenu(
               expanded = showMenu,

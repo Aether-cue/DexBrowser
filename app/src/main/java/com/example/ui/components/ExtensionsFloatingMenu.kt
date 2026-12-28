@@ -138,7 +138,7 @@ fun ExtensionFloatingMenuDialog(
             Text(com.example.ui.localizedUiText("Gestionar"))
           }
           IconButton(onClick = onDismiss, modifier = Modifier.testTag("floating_menu_close")) {
-            Icon(Icons.Filled.Close, contentDescription = "Cerrar menú de extensiones")
+            Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Cerrar menú de extensiones"))
           }
         }
 
@@ -234,7 +234,7 @@ fun ExtensionFloatingMenuDialog(
                   CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                   Spacer(Modifier.width(10.dp))
                   Text(
-                    text = com.example.ui.localizedUiText("Instalando ${installingExtensions.joinToString("), ") { it.name }}…",
+                    text = com.example.ui.localizedUiText("Instalando ${installingExtensions.joinToString(", ") { it.name }}…"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -323,7 +323,9 @@ fun ExtensionFloatingMenuDialog(
                     }
                   }
                   Text(
-                    text = if (ext.version.isNotBlank()) "v${ext.version} · Toca para menú flotante" else "Toca para menú flotante",
+                    text = com.example.ui.localizedUiText(
+                      if (ext.version.isNotBlank()) "v${ext.version} · Toca para menú flotante" else "Toca para menú flotante",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -336,7 +338,7 @@ fun ExtensionFloatingMenuDialog(
                 ) {
                   Icon(
                     imageVector = Icons.Filled.WebAsset,
-                    contentDescription = "Abrir menú flotante de ${ext.name}",
+                    contentDescription = com.example.ui.localizedUiText("Abrir menú flotante de ${ext.name}"),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                   )
@@ -347,7 +349,7 @@ fun ExtensionFloatingMenuDialog(
                 ) {
                   Icon(
                     imageVector = Icons.Filled.OpenInNew,
-                    contentDescription = "Abrir página de ${ext.name}",
+                    contentDescription = com.example.ui.localizedUiText("Abrir página de ${ext.name}"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(19.dp),
                   )
@@ -359,7 +361,7 @@ fun ExtensionFloatingMenuDialog(
                   ) {
                     Icon(
                       imageVector = Icons.Filled.Settings,
-                      contentDescription = "Opciones de ${ext.name}",
+                      contentDescription = com.example.ui.localizedUiText("Opciones de ${ext.name}"),
                       tint = MaterialTheme.colorScheme.onSurfaceVariant,
                       modifier = Modifier.size(19.dp),
                     )

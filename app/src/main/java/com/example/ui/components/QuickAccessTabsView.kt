@@ -197,7 +197,7 @@ fun QuickAccessCarouselTabs(
               onClick = onReopenClosedTab,
               modifier = Modifier.testTag("carousel_reopen_closed_button"),
             ) {
-              Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Reabrir pestaña cerrada")
+              Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = com.example.ui.localizedUiText("Reabrir pestaña cerrada"))
             }
           }
           if (laneTabs.isNotEmpty()) {
@@ -205,7 +205,7 @@ fun QuickAccessCarouselTabs(
               onClick = { onCloseAllInLane(showPrivate) },
               modifier = Modifier.testTag("carousel_close_all_button"),
             ) {
-              Icon(Icons.Filled.DeleteSweep, contentDescription = "Cerrar todas")
+              Icon(Icons.Filled.DeleteSweep, contentDescription = com.example.ui.localizedUiText("Cerrar todas"))
             }
           }
         }
@@ -220,7 +220,7 @@ fun QuickAccessCarouselTabs(
           trailingIcon = if (searchQuery.isNotBlank()) {
             {
               IconButton(onClick = { searchQuery = "" }) {
-                Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda")
+                Icon(Icons.Filled.Close, contentDescription = com.example.ui.localizedUiText("Limpiar búsqueda"))
               }
             }
           } else null,
@@ -321,11 +321,13 @@ fun QuickAccessCarouselTabs(
             )
             Spacer(Modifier.height(12.dp))
             Text(
-              text = when {
-                showPrivate -> "No hay pestañas privadas"
-                selectedGroupId != null -> "No hay pestañas en este grupo"
-                else -> "No hay pestañas abiertas"
-              },
+              text = com.example.ui.localizedUiText(
+                when {
+                  showPrivate -> "No hay pestañas privadas"
+                  selectedGroupId != null -> "No hay pestañas en este grupo"
+                  else -> "No hay pestañas abiertas"
+                },
+              ),
               style = MaterialTheme.typography.titleMedium,
             )
             Spacer(Modifier.height(6.dp))
@@ -438,7 +440,7 @@ fun QuickAccessCarouselTabs(
                   Spacer(Modifier.width(8.dp))
                   Column(modifier = Modifier.weight(1f)) {
                     Text(
-                      text = tab.title.ifBlank { "Nueva pestaña" },
+                      text = tab.title.ifBlank { com.example.ui.localizedUiText("Nueva pestaña") },
                       style = MaterialTheme.typography.titleMedium,
                       maxLines = 1,
                       overflow = TextOverflow.Ellipsis,
@@ -464,7 +466,7 @@ fun QuickAccessCarouselTabs(
                   IconButton(onClick = { onTogglePinTab(tab.id) }) {
                     Icon(
                       imageVector = if (tab.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                      contentDescription = if (tab.isPinned) "Desfijar pestaña" else "Fijar pestaña",
+                      contentDescription = com.example.ui.localizedUiText(if (tab.isPinned) "Desfijar pestaña" else "Fijar pestaña"),
                       tint = if (tab.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                       modifier = Modifier.size(18.dp),
                     )
@@ -473,7 +475,7 @@ fun QuickAccessCarouselTabs(
                     IconButton(onClick = { onToggleMuteTab(tab.id) }) {
                       Icon(
                         imageVector = if (tab.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = if (tab.isMuted) "Activar audio" else "Silenciar audio",
+                        contentDescription = com.example.ui.localizedUiText(if (tab.isMuted) "Activar audio" else "Silenciar audio"),
                         tint = if (tab.isMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
                       )
@@ -483,7 +485,7 @@ fun QuickAccessCarouselTabs(
                     IconButton(onClick = { assigningTab = tab }) {
                       Icon(
                         Icons.Filled.FolderOpen,
-                        contentDescription = "Asignar a grupo",
+                        contentDescription = com.example.ui.localizedUiText("Asignar a grupo"),
                         tint = gColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                       )
@@ -495,7 +497,7 @@ fun QuickAccessCarouselTabs(
                   ) {
                     Icon(
                       imageVector = Icons.Filled.Close,
-                      contentDescription = "Cerrar pestaña",
+                      contentDescription = com.example.ui.localizedUiText("Cerrar pestaña"),
                       modifier = Modifier.size(20.dp),
                     )
                   }
@@ -550,11 +552,13 @@ fun QuickAccessCarouselTabs(
         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(
-          when {
-            showPrivate -> "Nueva privada"
-            selectedGroupId != null -> "Nueva en grupo"
-            else -> "Nueva pestaña"
-          },
+          com.example.ui.localizedUiText(
+            when {
+              showPrivate -> "Nueva privada"
+              selectedGroupId != null -> "Nueva en grupo"
+              else -> "Nueva pestaña"
+            },
+          ),
         )
       }
     }

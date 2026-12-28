@@ -46,9 +46,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddToHomeScreen
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Extension
@@ -56,6 +59,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
@@ -63,7 +67,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VpnKey
+import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -130,15 +136,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private enum class SettingsCategory(val label: String) {
-  ALL("Todas"),
-  APPEARANCE("Apariencia"),
-  SPACES("Espacios"),
-  PRIVACY("Privacidad"),
-  DESKTOP("Escritorio"),
-  NAVIGATION("Navegación"),
-  APPS("Apps y ext."),
-  BACKUP("Copia"),
+private enum class SettingsCategory(val label: String, val icon: ImageVector) {
+  ALL("Todas", Icons.Filled.Tune),
+  APPEARANCE("Apariencia", Icons.Filled.Palette),
+  SPACES("Espacios", Icons.Filled.Workspaces),
+  PRIVACY("Privacidad", Icons.Filled.Security),
+  DESKTOP("Escritorio", Icons.Filled.DesktopWindows),
+  NAVIGATION("Navegación", Icons.Filled.Public),
+  APPS("Apps y ext.", Icons.Filled.Apps),
+  BACKUP("Copia", Icons.Filled.CloudUpload),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -159,6 +165,7 @@ fun SettingsScreen(
   onToolbarModeChange: (ToolbarMode) -> Unit,
   onSearchEngineChange: (String, String?) -> Unit,
   onThemeModeChange: (ThemeMode) -> Unit,
+  onAppLanguageChange: (String) -> Unit = {},
   onDynamicColorChange: (Boolean) -> Unit,
   onMaterialYouSeedChange: (MaterialYouSeed) -> Unit = {},
   onAmoledBlackChange: (Boolean) -> Unit = {},
@@ -283,57 +290,167 @@ fun SettingsScreen(
         .padding(innerPadding),
       contentAlignment = Alignment.TopCenter,
     ) {
+      val isWideDesktop = maxWidth >= 720.dp
       val containerMaxWidth = if (maxWidth >= 900.dp) 960.dp else 720.dp
-      LazyColumn(
-        modifier = Modifier
-          .fillMaxSize()
-          .widthIn(max = containerMaxWidth),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+      Row(
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.Center,
       ) {
-        // Search bar + category chips
-        item(key = "settings_search") {
-          Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(
-              value = searchQuery,
-              onValueChange = { searchQuery = it },
-              placeholder = { Text(com.example.ui.localizedUiText("Buscar en ajustes…")) },
-              leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-              trailingIcon = if (searchQuery.isNotBlank()) {
-                {
-                  IconButton(onClick = { searchQuery = "" }) {
-                    Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda")
-                  }
-                }
-              } else null,
-              singleLine = true,
-              shape = RoundedCornerShape(28.dp),
-              colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = Color.Transparent,
-              ),
+        if (isWideDesktop) {
+          // Two-pane Desktop Control Center Sidebar
+          Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier
+              .width(232.dp)
+              .fillMaxHeight(),
+          ) {
+            Column(
               modifier = Modifier
-                .fillMaxWidth()
-                .testTag("settings_search_input"),
-            )
-            if (q.isBlank()) {
-              LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(SettingsCategory.entries) { cat ->
-                  FilterChip(
-                    selected = selectedCategory == cat,
-                    onClick = { selectedCategory = cat },
-                    label = { Text(cat.label) },
-                  )
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text(com.example.ui.localizedUiText("Buscar…"), style = MaterialTheme.typography.bodySmall) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                trailingIcon = if (searchQuery.isNotBlank()) {
+                  {
+                    IconButton(onClick = { searchQuery = "" }) {
+                      Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda", modifier = Modifier.size(16.dp))
+                    }
+                  }
+                } else null,
+                singleLine = true,
+                shape = RoundedCornerShape(24.dp),
+                textStyle = MaterialTheme.typography.bodySmall,
+                colors = OutlinedTextFieldDefaults.colors(
+                  focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                  unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                  focusedBorderColor = MaterialTheme.colorScheme.primary,
+                  unfocusedBorderColor = Color.Transparent,
+                ),
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .testTag("settings_search_input"),
+              )
+              Spacer(Modifier.height(4.dp))
+              SettingsCategory.entries.forEach { cat ->
+                val selected = q.isBlank() && selectedCategory == cat
+                Surface(
+                  shape = RoundedCornerShape(14.dp),
+                  color = if (selected) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                  } else {
+                    Color.Transparent
+                  },
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable {
+                      searchQuery = ""
+                      selectedCategory = cat
+                    }
+                    .testTag("settings_sidebar_${cat.name.lowercase()}"),
+                ) {
+                  Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                  ) {
+                    Icon(
+                      imageVector = cat.icon,
+                      contentDescription = null,
+                      tint = if (selected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                      } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                      },
+                      modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                      text = com.example.ui.localizedUiText(cat.label),
+                      style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                      ),
+                      color = if (selected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                      } else {
+                        MaterialTheme.colorScheme.onSurface
+                      },
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                  }
                 }
               }
             }
           }
+          Box(
+            modifier = Modifier
+              .width(1.dp)
+              .fillMaxHeight()
+              .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+          )
         }
 
+        LazyColumn(
+          modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .widthIn(max = containerMaxWidth),
+          contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+          verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+          // Compact search bar + category chips for narrow screens only
+          if (!isWideDesktop) {
+            item(key = "settings_search") {
+              Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                  value = searchQuery,
+                  onValueChange = { searchQuery = it },
+                  placeholder = { Text(com.example.ui.localizedUiText("Buscar en ajustes…")) },
+                  leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                  trailingIcon = if (searchQuery.isNotBlank()) {
+                    {
+                      IconButton(onClick = { searchQuery = "" }) {
+                        Icon(Icons.Filled.Close, contentDescription = "Limpiar búsqueda")
+                      }
+                    }
+                  } else null,
+                  singleLine = true,
+                  shape = RoundedCornerShape(28.dp),
+                  colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
+                  ),
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_search_input"),
+                )
+                if (q.isBlank()) {
+                  LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(SettingsCategory.entries) { cat ->
+                      FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = cat },
+                        leadingIcon = {
+                          Icon(cat.icon, contentDescription = null, modifier = Modifier.size(16.dp))
+                        },
+                        label = { Text(com.example.ui.localizedUiText(cat.label)) },
+                      )
+                    }
+                  }
+                }
+              }
+            }
+          }
+
       // 1. Appearance & Toolbar
-      val showSecAppearance = matches(SettingsCategory.APPEARANCE, "apariencia", "tema", "oscuro", "claro", "material you", "barra", "compacto", "lateral", "color", "pantalla completa", "amoled", "negro", "paleta", "intensidad")
+      val showSecAppearance = matches(SettingsCategory.APPEARANCE, "apariencia", "tema", "oscuro", "claro", "material you", "barra", "compacto", "lateral", "color", "pantalla completa", "amoled", "negro", "paleta", "intensidad", "idioma", "language", "español", "english", "appearance", "theme", "dark", "light", "toolbar", "palette", "fullscreen")
       if (showSecAppearance) {
         item(key = "sec_appearance") {
           SettingsSectionCard(
@@ -345,6 +462,7 @@ fun SettingsScreen(
               amoledBlack = settings.amoledBlack,
               webThemeEnabled = settings.experimentalMaterialYouWeb,
               webIntensity = settings.webThemeIntensity,
+              onOpenThemeStudio = onOpenThemeStudio,
             )
             Spacer(Modifier.height(10.dp))
             Surface(
@@ -360,6 +478,32 @@ fun SettingsScreen(
               )
             }
             Spacer(Modifier.height(12.dp))
+            Text(
+              text = com.example.ui.localizedUiText("Idioma de la app"),
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(
+              modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              listOf(
+                "auto" to "Auto",
+                "es" to "Español",
+                "en" to "English",
+              ).forEach { (code, label) ->
+                FilterChip(
+                  selected = settings.appLanguage == code,
+                  onClick = { onAppLanguageChange(code) },
+                  label = { Text(com.example.ui.localizedUiText(label)) },
+                  modifier = Modifier.testTag("settings_language_$code"),
+                )
+              }
+            }
+            Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               ThemeMode.entries.forEach { mode ->
                 FilterChip(
@@ -560,7 +704,7 @@ fun SettingsScreen(
         }
       }
 
-      val showSecStudio = matches(SettingsCategory.APPEARANCE, "studio", "paleta", "personalización", "camaleon", "camaleón", "esquinas", "densidad", "animaciones", "haptica", "háptica", "saludo", "inicio")
+      val showSecStudio = matches(SettingsCategory.APPEARANCE, "studio", "paleta", "personalización", "camaleon", "camaleón", "esquinas", "densidad", "animaciones", "haptica", "háptica", "saludo", "inicio", "palette", "customization", "chameleon", "corners", "density", "animations", "haptic", "home")
       if (showSecStudio) {
         item(key = "sec_studio") {
           AdvancedCustomizationSettingsCard(
@@ -580,7 +724,7 @@ fun SettingsScreen(
         }
       }
 
-      val showSecSpaces = matches(SettingsCategory.SPACES, "espacios", "espacio", "trabajo", "estudio", "personal", "contexto", "workspace")
+      val showSecSpaces = matches(SettingsCategory.SPACES, "espacios", "espacio", "trabajo", "estudio", "personal", "contexto", "workspace", "spaces", "space", "work")
       if (showSecSpaces) {
         item(key = "sec_spaces") {
           SpacesSettingsCard(
@@ -596,7 +740,7 @@ fun SettingsScreen(
       }
 
       // 2. Dex Desktop Shortcuts (replaces standalone PWA launcher for now)
-      val showSecWebApps = matches(SettingsCategory.APPS, "apps", "app", "dex", "store", "instalar", "web app", "acceso directo", "icono", "escritorio")
+      val showSecWebApps = matches(SettingsCategory.APPS, "apps", "app", "dex", "store", "instalar", "web app", "acceso directo", "icono", "escritorio", "install", "shortcut", "desktop")
       if (showSecWebApps) {
         item(key = "sec_webapps") {
           SettingsSectionCard(
@@ -725,7 +869,7 @@ fun SettingsScreen(
       }
 
       // 3. Search & Home
-      val showSecSearch = matches(SettingsCategory.NAVIGATION, "motor", "busqueda", "búsqueda", "google", "duckduckgo", "brave", "inicio", "busquedas recientes", "portada")
+      val showSecSearch = matches(SettingsCategory.NAVIGATION, "motor", "busqueda", "búsqueda", "google", "duckduckgo", "brave", "inicio", "busquedas recientes", "portada", "search", "engine", "home")
       if (showSecSearch) {
         item(key = "sec_search") {
           SettingsSectionCard(
@@ -797,7 +941,7 @@ fun SettingsScreen(
       }
 
       // 4. Privacy & Security
-      val showSecPrivacy = matches(SettingsCategory.PRIVACY, "privacidad", "seguridad", "etp", "https", "rastrear", "dnt", "capturas", "privadas", "phishing", "navegación segura", "borrar", "cookies")
+      val showSecPrivacy = matches(SettingsCategory.PRIVACY, "privacidad", "seguridad", "etp", "https", "rastrear", "dnt", "capturas", "privadas", "phishing", "navegación segura", "borrar", "cookies", "privacy", "security", "trackers", "screenshots", "safe browsing", "clear")
       if (showSecPrivacy) {
         item(key = "sec_privacy") {
           SettingsSectionCard(
@@ -815,7 +959,7 @@ fun SettingsScreen(
                 FilterChip(
                   selected = settings.trackingLevel == level,
                   onClick = { onTrackingLevelChange(level) },
-                  label = { Text(com.example.ui.localizedUiText("ETP ${level.label}")) },
+                  label = { Text("ETP ${com.example.ui.localizedUiText(level.label)}") },
                 )
               }
             }
@@ -894,7 +1038,7 @@ fun SettingsScreen(
         }
       }
 
-      val showSecExternalPrivacy = matches(SettingsCategory.PRIVACY, "gpc", "terceros", "play store", "apps externas", "aplicaciones externas", "bloquear", "enlaces", "limpiar al salir", "permisos", "reglas", "exclusiones", "escritorio", "dex")
+      val showSecExternalPrivacy = matches(SettingsCategory.PRIVACY, "gpc", "terceros", "play store", "apps externas", "aplicaciones externas", "bloquear", "enlaces", "limpiar al salir", "permisos", "reglas", "exclusiones", "escritorio", "dex", "third-party", "external apps", "block", "permissions", "rules", "clear on exit")
       if (showSecExternalPrivacy) {
         item(key = "sec_external_privacy") {
           ExternalAppsAndRulesSettingsCard(
@@ -912,7 +1056,7 @@ fun SettingsScreen(
         }
       }
 
-      val showSecDesktopDownloads = matches(SettingsCategory.DESKTOP, "escritorio", "dex", "fondo", "wallpaper", "archivos", "icono", "ícono", "logo", "guia", "guía", "onboarding", "ventanas", "descargas", "wifi", "simultaneas", "simultáneas", "zoom", "forzar", "apps externas", "aplicaciones externas", "play store", "bloquear")
+      val showSecDesktopDownloads = matches(SettingsCategory.DESKTOP, "escritorio", "dex", "fondo", "wallpaper", "archivos", "icono", "ícono", "logo", "guia", "guía", "onboarding", "ventanas", "descargas", "wifi", "simultaneas", "simultáneas", "zoom", "forzar", "apps externas", "aplicaciones externas", "play store", "bloquear", "desktop", "files", "icon", "guide", "windows", "downloads", "concurrent")
       if (showSecDesktopDownloads) {
         item(key = "sec_desktop_downloads") {
           DesktopAndDownloadsSettingsCard(
@@ -931,7 +1075,7 @@ fun SettingsScreen(
       }
 
       // 5. Navigation & Content
-      val showSecNav = matches(SettingsCategory.NAVIGATION, "navegación", "navegacion", "javascript", "emergentes", "popups", "escritorio", "pestañas", "restaurar", "texto", "zoom", "pantalla encendida", "descargas", "confirmar")
+      val showSecNav = matches(SettingsCategory.NAVIGATION, "navegación", "navegacion", "javascript", "emergentes", "popups", "escritorio", "pestañas", "restaurar", "texto", "zoom", "pantalla encendida", "descargas", "confirmar", "browsing", "tabs", "restore", "screen on", "downloads")
       if (showSecNav) {
         item(key = "sec_nav") {
           SettingsSectionCard(
@@ -1041,7 +1185,7 @@ fun SettingsScreen(
         }
       }
 
-      val showSecTranslationMedia = matches(SettingsCategory.NAVIGATION, "traduccion", "traducción", "idioma", "autoplay", "reproduccion", "reproducción", "pip", "picture-in-picture", "video", "vídeo")
+      val showSecTranslationMedia = matches(SettingsCategory.NAVIGATION, "traduccion", "traducción", "idioma", "autoplay", "reproduccion", "reproducción", "pip", "picture-in-picture", "video", "vídeo", "translation", "language", "playback", "media")
       if (showSecTranslationMedia) {
         item(key = "sec_translation_media") {
           TranslationAndMediaSettingsCard(
@@ -1054,7 +1198,7 @@ fun SettingsScreen(
       }
 
       // 6. Extensions & Bitwarden
-      val showSecBitwarden = matches(SettingsCategory.APPS, "extensiones", "bitwarden", "contraseñas", "boveda", "bóveda", "ublock", "servidor")
+      val showSecBitwarden = matches(SettingsCategory.APPS, "extensiones", "bitwarden", "contraseñas", "boveda", "bóveda", "ublock", "servidor", "extensions", "passwords", "vault", "server")
       if (showSecBitwarden) {
         item(key = "sec_bitwarden") {
           SettingsSectionCard(
@@ -1144,7 +1288,7 @@ fun SettingsScreen(
       }
 
       // 7. Local Backup & Restore
-      val showSecBackup = matches(SettingsCategory.BACKUP, "copia", "backup", "respaldo", "restaurar", "guardar", "desinstalar", "datos locales")
+      val showSecBackup = matches(SettingsCategory.BACKUP, "copia", "backup", "respaldo", "restaurar", "guardar", "desinstalar", "datos locales", "restore", "save", "local data")
       if (showSecBackup) {
         item(key = "sec_backup") {
           SettingsSectionCard(
@@ -1219,7 +1363,7 @@ fun SettingsScreen(
       }
 
       // 8. About DexBrowser
-      val showSecAbout = matches(SettingsCategory.BACKUP, "acerca", "version", "versión", "dexbrowser", "koma", "geckoview", "info")
+      val showSecAbout = matches(SettingsCategory.BACKUP, "acerca", "version", "versión", "dexbrowser", "koma", "geckoview", "info", "about")
       if (showSecAbout) {
         item(key = "sec_about") {
           SettingsSectionCard(
@@ -1283,7 +1427,8 @@ fun SettingsScreen(
       item(key = "bottom_spacer") {
         Spacer(Modifier.height(24.dp))
       }
-    }
+      }
+      }
     }
   }
 
@@ -1470,6 +1615,7 @@ private fun MaterialYouPreviewCard(
   amoledBlack: Boolean,
   webThemeEnabled: Boolean,
   webIntensity: WebThemeIntensity,
+  onOpenThemeStudio: () -> Unit = {},
 ) {
   val cardSurface by animateColorAsState(
     targetValue = MaterialTheme.colorScheme.surface,
@@ -1477,12 +1623,12 @@ private fun MaterialYouPreviewCard(
     label = "preview_surface",
   )
   val borderTint by animateColorAsState(
-    targetValue = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+    targetValue = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
     animationSpec = KomaMotion.ColorSpring,
     label = "preview_border",
   )
   Surface(
-    shape = RoundedCornerShape(18.dp),
+    shape = RoundedCornerShape(20.dp),
     color = cardSurface,
     border = BorderStroke(1.dp, borderTint),
     modifier = Modifier
@@ -1495,7 +1641,7 @@ private fun MaterialYouPreviewCard(
       ),
   ) {
     Column(
-      modifier = Modifier.padding(12.dp),
+      modifier = Modifier.padding(14.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Row(
@@ -1503,23 +1649,29 @@ private fun MaterialYouPreviewCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        AnimatedContent(
-          targetState = buildString {
-            append(activeSeed.label)
-            if (amoledBlack) append(" · AMOLED")
-            if (webThemeEnabled) append(" · Web ${webIntensity.label}")
-          },
-          transitionSpec = { fadeIn() togetherWith fadeOut() },
-          label = "preview_title",
-          modifier = Modifier.weight(1f),
-        ) { titleText ->
+        Column(modifier = Modifier.weight(1f)) {
           Text(
-            text = titleText,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            text = com.example.ui.localizedUiText("Vista previa en vivo"),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
           )
+          AnimatedContent(
+            targetState = buildString {
+              append(activeSeed.label)
+              if (amoledBlack) append(" · AMOLED")
+              if (webThemeEnabled) append(" · Web ${webIntensity.label}")
+            },
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "preview_title",
+          ) { titleText ->
+            Text(
+              text = titleText,
+              style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+              color = MaterialTheme.colorScheme.onSurface,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
           listOf(
@@ -1530,106 +1682,130 @@ private fun MaterialYouPreviewCard(
           ).forEach { dotColor ->
             Box(
               modifier = Modifier
-                .size(11.dp)
+                .size(12.dp)
                 .clip(CircleShape)
                 .background(dotColor),
             )
           }
         }
       }
+
+      // Live Mini-Desktop Window Preview
       Surface(
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(
-          modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-          verticalArrangement = Arrangement.spacedBy(7.dp),
+          modifier = Modifier.padding(8.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          // Mini floating window
+          Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+            modifier = Modifier.fillMaxWidth(),
           ) {
-            Box(
-              modifier = Modifier
-                .size(18.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary),
-            )
-            Box(
-              modifier = Modifier
-                .weight(1f)
-                .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f)),
-            )
-            Surface(
-              shape = RoundedCornerShape(9.dp),
-              color = if (webThemeEnabled) {
-                MaterialTheme.colorScheme.primaryContainer
-              } else {
-                MaterialTheme.colorScheme.secondaryContainer
-              },
-            ) {
-              Text(
-                text = if (webThemeEnabled) "Web ON" else "Web",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (webThemeEnabled) {
-                  MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                  MaterialTheme.colorScheme.onSecondaryContainer
-                },
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-              )
+            Column {
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f))
+                  .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+              ) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                Box(Modifier.size(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
+                Box(Modifier.size(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error.copy(alpha = 0.8f)))
+                Spacer(Modifier.width(4.dp))
+                Text(
+                  text = com.example.ui.localizedUiText("Ventana de ejemplo"),
+                  style = MaterialTheme.typography.labelSmall,
+                  color = MaterialTheme.colorScheme.onPrimaryContainer,
+                  maxLines = 1,
+                  modifier = Modifier.weight(1f),
+                )
+                Surface(
+                  shape = RoundedCornerShape(6.dp),
+                  color = if (webThemeEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                ) {
+                  Text(
+                    text = if (webThemeEnabled) "Web ON" else "Web",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (webThemeEnabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                  )
+                }
+              }
+              Row(
+                modifier = Modifier.padding(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Surface(
+                  shape = RoundedCornerShape(6.dp),
+                  color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                  modifier = Modifier.weight(1f).height(20.dp),
+                ) {
+                  Box(modifier = Modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+                    Box(
+                      modifier = Modifier
+                        .fillMaxWidth(0.62f)
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)),
+                    )
+                  }
+                }
+                Surface(
+                  shape = RoundedCornerShape(6.dp),
+                  color = MaterialTheme.colorScheme.primary,
+                  modifier = Modifier.height(20.dp),
+                ) {
+                  Box(modifier = Modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                    Box(
+                      modifier = Modifier
+                        .width(20.dp)
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(MaterialTheme.colorScheme.onPrimary),
+                    )
+                  }
+                }
+              }
             }
           }
-          // Mini simulated web page preview adapting with Material You
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          // Mini taskbar bar
+          Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth().height(16.dp),
           ) {
-            Surface(
-              shape = RoundedCornerShape(8.dp),
-              color = MaterialTheme.colorScheme.surfaceContainerHighest,
-              modifier = Modifier
-                .weight(1f)
-                .height(22.dp),
+            Row(
+              modifier = Modifier.padding(horizontal = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-              Box(
-                modifier = Modifier
-                  .fillMaxSize()
-                  .padding(horizontal = 8.dp),
-                contentAlignment = Alignment.CenterStart,
-              ) {
-                Box(
-                  modifier = Modifier
-                    .fillMaxWidth(0.65f)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)),
-                )
-              }
-            }
-            Surface(
-              shape = RoundedCornerShape(8.dp),
-              color = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.height(22.dp),
-            ) {
-              Box(
-                modifier = Modifier.padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
-              ) {
-                Box(
-                  modifier = Modifier
-                    .width(22.dp)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(MaterialTheme.colorScheme.onPrimary),
-                )
-              }
+              Box(Modifier.size(16.dp, 8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.primary))
+              Box(Modifier.size(26.dp, 8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.secondaryContainer))
+              Box(Modifier.size(20.dp, 8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest))
+              Spacer(Modifier.weight(1f))
+              Box(Modifier.size(18.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)))
             }
           }
         }
+      }
+
+      FilledTonalButton(
+        onClick = onOpenThemeStudio,
+        modifier = Modifier.fillMaxWidth().testTag("settings_open_theme_studio_button"),
+      ) {
+        Icon(Icons.Filled.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(com.example.ui.localizedUiText("Estudio Material You"))
       }
     }
   }

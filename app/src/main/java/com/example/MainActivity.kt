@@ -17,29 +17,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -54,10 +47,8 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,23 +72,25 @@ import com.example.data.ActiveScreen
 import com.example.data.DesktopToolType
 import com.example.data.ExtensionCatalog
 import com.example.data.ExtensionInstallStatus
-import com.example.data.InspectorUiState
 import com.example.data.MaterialYouSeed
+import com.example.data.SearchEnginePreset
 import com.example.data.TabState
 import com.example.data.ThemeMode
 import com.example.data.ToolbarMode
+import com.example.data.TrackingLevel
 import com.example.data.TranslateLanguageOption
-import com.example.data.WorkspaceStore
+import com.example.diagnostics.CrashReport
+import com.example.diagnostics.CrashReporter
 import com.example.engine.AppIconManager
 import com.example.engine.UrlUtils
 import com.example.ui.BrowserViewModel
-import com.example.ui.components.AmoInstallBanner
 import com.example.ui.components.BitwardenAutofillBar
 import com.example.ui.components.BookmarksScreen
 import com.example.ui.components.BrowserHostView
+import com.example.ui.components.BrowserMainLayout
 import com.example.ui.components.BrowserMenuSheet
 import com.example.ui.components.ChoicePromptDialog
-import com.example.ui.components.CompactTopChrome
+import com.example.ui.components.CrashRecoveryScreen
 import com.example.ui.components.DesktopWorkspaceView
 import com.example.ui.components.DexFilesView
 import com.example.ui.components.DexOnboardingScreen
@@ -109,17 +102,10 @@ import com.example.ui.components.ExtensionInstallPromptDialog
 import com.example.ui.components.ExtensionPopupSheet
 import com.example.ui.components.ExtensionsScreen
 import com.example.ui.components.ExternalAppConfirmDialog
-import com.example.ui.components.FindInPageBar
 import com.example.ui.components.HistoryScreen
 import com.example.ui.components.InAppFilePickerSheet
-import com.example.ui.components.InspectorPanel
 import com.example.ui.components.InstallWebAppDialog
-import com.example.ui.components.LeftRailChrome
-import com.example.ui.components.LoadingProgressBar
-import com.example.ui.components.NewTabPage
 import com.example.ui.components.OmniboxOverlay
-import com.example.ui.components.QuickAccessBottomChrome
-import com.example.ui.components.QuickAccessCarouselTabs
 import com.example.ui.components.SettingsScreen
 import com.example.ui.components.SitePermissionsRuleDialog
 import com.example.ui.components.SiteRulesManagerDialog
@@ -129,39 +115,65 @@ import com.example.ui.components.ThemeStudioDialog
 import com.example.ui.components.WebContextMenuDialog
 import com.example.ui.components.WebPermissionRuntimeDialog
 import com.example.ui.theme.KomaTheme
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
 
   private val viewModel: BrowserViewModel by viewModels()
   private var isInPipMode by mutableStateOf(false)
+  private var pendingCrash by mutableStateOf<CrashReport?>(null)
 
   override fun attachBaseContext(newBase: Context) {
-    super.attachBaseContext(AppLocaleManager.wrap(newBase, AppLocaleManager.savedPreference(newBase)))
+    super.attachBaseContext(newBase)
+    runCatching {
+      applyOverrideConfiguration(AppLocaleManager.buildLocaleOverrideConfiguration(newBase))
+    }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
 
-    handleIncomingIntent(intent)
+    val crash = CrashReporter.readPendingCrash(this)
+    pendingCrash = crash
+    if (crash == null) {
+      handleIncomingIntent(intent)
+    }
 
     setContent {
-      KomaAppRoot(
-        viewModel = viewModel,
-        isInPipMode = isInPipMode,
-        onRequestPip = { enterPipMode() },
-      )
+      val report = pendingCrash
+      if (report != null) {
+        KomaTheme {
+          CrashRecoveryScreen(
+            report = report,
+            onContinue = {
+              CrashReporter.clearPendingCrash(this)
+              pendingCrash = null
+              handleIncomingIntent(intent)
+            },
+          )
+        }
+      } else {
+        KomaAppRoot(
+          viewModel = viewModel,
+          isInPipMode = isInPipMode,
+          onRequestPip = { enterPipMode() },
+        )
+      }
     }
   }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
-    handleIncomingIntent(intent)
+    if (pendingCrash == null) {
+      handleIncomingIntent(intent)
+    }
   }
 
   override fun onUserLeaveHint() {
     super.onUserLeaveHint()
+    if (pendingCrash != null) return
     if (!isFinishing && viewModel.settings.value.autoEnterPip && viewModel.hasPipEligibleMedia()) {
       enterPipMode()
     }
@@ -177,13 +189,14 @@ class MainActivity : ComponentActivity() {
 
   override fun onStop() {
     super.onStop()
+    if (pendingCrash != null) return
     if (viewModel.settingsLoaded.value) {
       AppIconManager.syncLauncherIcon(this, viewModel.settings.value)
     }
   }
 
   override fun onDestroy() {
-    if (isFinishing) {
+    if (isFinishing && pendingCrash == null) {
       if (viewModel.settingsLoaded.value) {
         AppIconManager.syncLauncherIcon(this, viewModel.settings.value)
       }
@@ -252,6 +265,7 @@ private fun KomaAppRoot(
   val installedWebApps by viewModel.installedWebApps.collectAsStateWithLifecycle()
   val webAppIcons by viewModel.webAppIcons.collectAsStateWithLifecycle()
   val webAppUrls by viewModel.webAppUrls.collectAsStateWithLifecycle()
+  val webAppNavStates by viewModel.webAppNavStates.collectAsStateWithLifecycle()
   val siteRules by viewModel.siteRules.collectAsStateWithLifecycle()
   val desktopWindows by viewModel.desktopWindows.collectAsStateWithLifecycle()
   val desktopCount by viewModel.desktopCount.collectAsStateWithLifecycle()
@@ -297,7 +311,7 @@ private fun KomaAppRoot(
     activeScreen == ActiveScreen.Browser &&
     !settings.desktopModeEnabled
   val shouldImmersive = settings.immersiveMode &&
-    activeScreen == ActiveScreen.Browser &&
+    (activeScreen == ActiveScreen.Browser || settings.desktopModeEnabled) &&
     !isInPipMode
   LaunchedEffect(activity, shouldSecureWindow, settings.keepScreenOn, shouldImmersive) {
     val win = activity?.window ?: return@LaunchedEffect
@@ -386,8 +400,8 @@ private fun KomaAppRoot(
   LaunchedEffect(Unit) {
     viewModel.snackbars.collect { event ->
       val result = snackbarHostState.showSnackbar(
-        message = event.message,
-        actionLabel = event.actionLabel,
+        message = com.example.ui.localizeTextForContext(context, event.message),
+        actionLabel = event.actionLabel?.let { com.example.ui.localizeTextForContext(context, it) },
         duration = SnackbarDuration.Short,
       )
       if (result == SnackbarResult.ActionPerformed) {
@@ -442,6 +456,7 @@ private fun KomaAppRoot(
   ) {
     val colorScheme = MaterialTheme.colorScheme
     LaunchedEffect(settings.experimentalMaterialYouWeb, settings.webThemeIntensity, colorScheme) {
+      delay(120L)
       val paletteJson = JSONObject()
         .put("intensity", settings.webThemeIntensity.wireValue)
         .put("isDark", colorScheme.surface.luminance() < 0.5f)
@@ -492,6 +507,14 @@ private fun KomaAppRoot(
         onToolbarModeChange = { viewModel.updateToolbarMode(it) },
         onSearchEngineChange = { id, custom -> viewModel.updateSearchEngine(id, custom) },
         onThemeModeChange = { viewModel.updateThemeMode(it) },
+        onAppLanguageChange = { language ->
+          pulseHaptic()
+          if (settings.appLanguage != language) {
+            AppLocaleManager.savePreference(context, language)
+            viewModel.updateAppLanguage(language)
+            activity?.recreate()
+          }
+        },
         onDynamicColorChange = { viewModel.updateDynamicColor(it) },
         onMaterialYouSeedChange = { viewModel.updateMaterialYouSeed(it) },
         onAmoledBlackChange = { viewModel.updateAmoledBlack(it) },
@@ -725,7 +748,7 @@ private fun KomaAppRoot(
               onMoveDesktopShortcut = { key, x, y -> viewModel.updateDesktopShortcutPosition(key, x, y) },
               onResetDesktopShortcuts = { pulseHaptic(); viewModel.resetDesktopShortcutPositions() },
               onHideDexFilesTool = { pulseHaptic(); viewModel.updateShowDexFilesTool(false) },
-              onInstallDexShortcut = { pulseHaptic(); viewModel.installDexShortcutFromTab(it) },
+              onInstallDexShortcut = { pulseHaptic(); viewModel.openInstallWebAppDialogForTab(it) },
               onWallpaperChange = { viewModel.updateDesktopWallpaper(it) },
               onCustomWallpaperSelected = { viewModel.updateCustomWallpaperUri(it) },
               onRepeatOnboarding = { pulseHaptic(); viewModel.resetOnboarding() },
@@ -734,6 +757,100 @@ private fun KomaAppRoot(
               onOpenExtensionPopup = { pulseHaptic(); viewModel.openExtensionPopup(it) },
               onOpenExtensionAsPage = { pulseHaptic(); viewModel.openExtensionAsPage(it) },
               onOpenExtensionOptions = { pulseHaptic(); viewModel.openExtensionOptions(it) },
+              favorites = favorites,
+              bookmarkedUrls = remember(bookmarks) { bookmarks.map { it.url }.toSet() },
+              activeExtensionsCount = activeExtensionsCount,
+              onSwitchWindowTab = { winId, tabId ->
+                pulseHaptic()
+                viewModel.switchDesktopWindowTab(winId, tabId)
+              },
+              onNewTabInWindow = { winId ->
+                pulseHaptic()
+                viewModel.createNewTab(url = "", isPrivate = false, focus = true)
+                viewModel.currentTab()?.let { viewModel.switchDesktopWindowTab(winId, it.id) }
+              },
+              onCloseTab = { tabId -> pulseHaptic(); viewModel.closeTab(tabId) },
+              onToggleBookmark = { tabId ->
+                pulseHaptic()
+                viewModel.selectTab(tabId)
+                viewModel.toggleCurrentBookmark()
+              },
+              onAdjustZoom = { tabId, delta ->
+                viewModel.selectTab(tabId)
+                viewModel.adjustPageZoom(delta)
+              },
+              onResetZoom = { tabId ->
+                viewModel.selectTab(tabId)
+                viewModel.resetPageZoom()
+              },
+              onToggleTabDesktopMode = { tabId ->
+                pulseHaptic()
+                viewModel.selectTab(tabId)
+                viewModel.toggleDesktopMode()
+              },
+              onOpenExtensionsMenu = { pulseHaptic(); viewModel.setShowExtensionsMenu(true) },
+              onOpenSecurityDialog = { tabId ->
+                pulseHaptic()
+                viewModel.selectTab(tabId)
+                viewModel.setShowSecurityDialog(true)
+              },
+              onToggleImmersiveMode = {
+                pulseHaptic()
+                viewModel.updateImmersiveMode(!settings.immersiveMode)
+              },
+              bookmarks = bookmarks,
+              history = history,
+              webAppNavStates = webAppNavStates,
+              onNewPrivateTabAndOpenWindow = {
+                pulseHaptic()
+                viewModel.createNewTab(url = "", isPrivate = true, focus = true)
+                viewModel.currentTab()?.let { viewModel.openTabInDesktop(it.id) }
+              },
+              onDuplicateTabInNewWindow = { tabId ->
+                pulseHaptic()
+                viewModel.duplicateTabInDesktopWindow(tabId)
+              },
+              onCascadeWindows = {
+                pulseHaptic()
+                viewModel.cascadeDesktopWindows()
+              },
+              onTileWindows = { isLand ->
+                pulseHaptic()
+                viewModel.tileDesktopWindows(isLand)
+              },
+              onOpenUrlInNewBrowserWindow = { url ->
+                pulseHaptic()
+                viewModel.createNewTab(url = url, isPrivate = false, focus = true)
+                viewModel.currentTab()?.let { viewModel.openTabInDesktop(it.id) }
+              },
+              recentDownloads = downloads,
+              canReopenClosedTab = canReopenClosedTab,
+              onReopenClosedTab = {
+                pulseHaptic()
+                viewModel.undoCloseTab()
+              },
+              onCycleThemeMode = {
+                pulseHaptic()
+                val nextTheme = when (settings.themeMode) {
+                  ThemeMode.SYSTEM -> ThemeMode.DARK
+                  ThemeMode.DARK -> ThemeMode.LIGHT
+                  ThemeMode.LIGHT -> ThemeMode.SYSTEM
+                }
+                viewModel.updateThemeMode(nextTheme)
+              },
+              onToggleTrackingLevel = {
+                pulseHaptic()
+                val nextTracking = if (settings.trackingLevel == TrackingLevel.STRICT) {
+                  TrackingLevel.STANDARD
+                } else {
+                  TrackingLevel.STRICT
+                }
+                viewModel.updateTrackingLevel(nextTracking)
+              },
+              onOpenMediaInDesktop = { path, title, mType ->
+                pulseHaptic()
+                viewModel.openMediaInDesktop(path, title, mType)
+              },
               renderToolContent = { tool ->
                 when (tool) {
                   DesktopToolType.STORE -> DexStoreView(
@@ -782,6 +899,10 @@ private fun KomaAppRoot(
                   DesktopToolType.FILES -> DexFilesView(
                     downloads = downloads,
                     onOpenDownloadsTab = { viewModel.openToolInDesktop(DesktopToolType.DOWNLOADS) },
+                    onOpenMediaInWindow = { path, title, mediaType ->
+                      pulseHaptic()
+                      viewModel.openMediaInDesktop(path, title, mediaType)
+                    },
                   )
                   DesktopToolType.BOOKMARKS -> renderBookmarks(true)
                   DesktopToolType.HISTORY -> renderHistory(true)
@@ -816,6 +937,8 @@ private fun KomaAppRoot(
                   inspectorState = inspectorState,
                   viewModel = viewModel,
                   onPulseHaptic = { pulseHaptic() },
+                  history = history,
+                  canReopenClosedTab = canReopenClosedTab,
                 )
               }
               ActiveScreen.Tabs -> TabsSwitcherScreen(
@@ -1012,22 +1135,26 @@ private fun KomaAppRoot(
             viewModel.setShowThemeStudio(true)
           },
           onCopyLink = {
-            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("url", activeTab.url))
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            cm?.setPrimaryClip(ClipData.newPlainText("url", activeTab.url))
             viewModel.notifyMessage("Enlace copiado")
           },
           onShare = {
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-              type = "text/plain"
-              putExtra(Intent.EXTRA_SUBJECT, activeTab.title)
-              putExtra(Intent.EXTRA_TEXT, activeTab.url)
+            runCatching {
+              val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, activeTab.title)
+                putExtra(Intent.EXTRA_TEXT, activeTab.url)
+              }
+              context.startActivity(Intent.createChooser(shareIntent, com.example.ui.localizeTextForContext(context, "Compartir enlace")))
+            }.onFailure {
+              viewModel.notifyMessage("No hay otra app disponible para compartir")
             }
-            context.startActivity(Intent.createChooser(shareIntent, "Compartir enlace"))
           },
           onOpenExternal = {
             runCatching {
               val viewIntent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(activeTab.url))
-              context.startActivity(Intent.createChooser(viewIntent, "Abrir con…"))
+              context.startActivity(Intent.createChooser(viewIntent, com.example.ui.localizeTextForContext(context, "Abrir con…")))
             }.onFailure {
               viewModel.notifyMessage("No hay otra app disponible para abrir este enlace")
             }
@@ -1097,6 +1224,38 @@ private fun KomaAppRoot(
         ExtensionInstallPromptDialog(prompt = prompt)
       }
 
+      val showNormalOmnibox = !settings.desktopModeEnabled &&
+        activeScreen == ActiveScreen.Browser &&
+        isOmniboxFocused &&
+        !isInPipMode
+      if (showNormalOmnibox) {
+        BackHandler { viewModel.setOmniboxFocused(false) }
+        val activeEngineName = remember(settings.searchEngineId) {
+          SearchEnginePreset.entries.find { it.id == settings.searchEngineId }?.displayName ?: "Buscador"
+        }.let { com.example.ui.localizedUiText(it) }
+        OmniboxOverlay(
+          initialUrl = if (activeTab.isHomePage) "" else activeTab.url,
+          activeEngineId = settings.searchEngineId,
+          searchEngineName = activeEngineName,
+          bookmarks = bookmarks,
+          recentSearches = recentSearches,
+          history = history,
+          onCopyCurrentUrl = if (!activeTab.isHomePage && activeTab.url.isNotBlank()) {
+            {
+              val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+              cm?.setPrimaryClip(ClipData.newPlainText("url", activeTab.url))
+              viewModel.notifyMessage("Enlace copiado")
+            }
+          } else null,
+          onSelectSearchEngine = { viewModel.updateSearchEngine(it, null) },
+          onSearchWithEngine = { q, engineId -> viewModel.navigateToWithEngine(q, engineId) },
+          onRemoveSearch = { viewModel.removeRecentSearch(it) },
+          onClearSearches = { viewModel.clearRecentSearches() },
+          onSubmit = { query -> viewModel.navigateTo(query) },
+          onDismiss = { viewModel.setOmniboxFocused(false) },
+        )
+      }
+
     val showAutofillBar = activeScreen == ActiveScreen.Browser &&
       !activeTab.isHomePage &&
       !activeTab.isExtensionPage &&
@@ -1145,8 +1304,8 @@ private fun KomaAppRoot(
       WebContextMenuDialog(
         menu = contextMenu,
         onCopyUrl = { urlToCopy ->
-          val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-          cm.setPrimaryClip(ClipData.newPlainText("url", urlToCopy))
+          val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+          cm?.setPrimaryClip(ClipData.newPlainText("url", urlToCopy))
         },
       )
     }
@@ -1189,11 +1348,11 @@ private fun KomaAppRoot(
         var inputText by remember(dlg) { mutableStateOf(dlg.defaultInput) }
         AlertDialog(
           onDismissRequest = { dlg.onCancel() },
-          title = { Text(dlg.title) },
+          title = { Text(com.example.ui.localizedUiText(dlg.title)) },
           text = {
             Column {
               if (dlg.message.isNotBlank()) {
-                Text(dlg.message)
+                Text(com.example.ui.localizedUiText(dlg.message))
               }
               if (dlg.hasInput) {
                 OutlinedTextField(
@@ -1261,302 +1420,6 @@ private fun KomaAppRoot(
           onSavePalettes = { pals, activeId -> viewModel.saveCustomPalettes(pals, activeId) },
           onDismiss = { viewModel.setShowThemeStudio(false) },
         )
-      }
-    }
-  }
-}
-
-@Composable
-private fun BrowserMainLayout(
-  toolbarMode: ToolbarMode,
-  tabs: List<TabState>,
-  activeTab: TabState,
-  sameModeCount: Int,
-  uBlockBadge: String?,
-  searchEngineName: String,
-  favorites: List<com.example.data.FavoriteSite>,
-  bookmarks: List<com.example.data.BookmarkEntity>,
-  extensions: List<com.example.data.InstalledExtensionState>,
-  installedWebApps: List<com.example.data.InstalledWebApp>,
-  webAppIcons: Map<String, android.graphics.Bitmap>,
-  spaces: List<com.example.data.KomaSpace>,
-  activeSpace: com.example.data.KomaSpace?,
-  settings: com.example.data.BrowserSettings,
-  findState: com.example.data.FindInPageState,
-  inspectorState: InspectorUiState,
-  viewModel: BrowserViewModel,
-  onPulseHaptic: () -> Unit,
-) {
-  val inspectorBridge = viewModel.geckoEngine.inspectorBridge
-  val contentArea: @Composable (Modifier) -> Unit = { mod ->
-    Column(modifier = mod) {
-      // AMO extension detection banner
-      AnimatedVisibility(
-        visible = activeTab.detectedAmoXpiUrl != null,
-        enter = expandVertically(spring(dampingRatio = 0.82f)) + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
-      ) {
-        val xpiUrl = activeTab.detectedAmoXpiUrl.orEmpty()
-        val extName = activeTab.detectedAmoTitle.orEmpty()
-        val alreadyInstalled = remember(xpiUrl, extensions) {
-          viewModel.isExtensionInstalled(xpiUrl) || viewModel.isExtensionInstalled(activeTab.url)
-        }
-        AmoInstallBanner(
-          extensionName = extName,
-          isAlreadyInstalled = alreadyInstalled,
-          onInstall = {
-            viewModel.installExtensionFromUrl(xpiUrl)
-            viewModel.dismissAmoBanner()
-          },
-          onOpenExtensions = {
-            viewModel.dismissAmoBanner()
-            viewModel.setActiveScreen(ActiveScreen.Extensions)
-          },
-          onDismiss = { viewModel.dismissAmoBanner() },
-        )
-      }
-
-      val navPadMod = if (toolbarMode == ToolbarMode.QUICK_ACCESS) Modifier else Modifier.navigationBarsPadding()
-      val showInspector = inspectorState.isOpen && !activeTab.isHomePage
-
-      val pageContent: @Composable (Modifier) -> Unit = { pageMod ->
-        Box(modifier = pageMod) {
-          if (activeTab.isHomePage) {
-            NewTabPage(
-              isPrivate = activeTab.isPrivate,
-              searchEngineName = searchEngineName,
-              favorites = favorites,
-              bookmarks = bookmarks,
-              extensions = extensions,
-              installedWebApps = installedWebApps,
-              webAppIcons = webAppIcons,
-              spaces = spaces,
-              activeSpaceId = settings.activeSpaceId,
-              customGreeting = settings.customNewTabGreeting,
-              showFavorites = settings.showNewTabFavorites,
-              showWebApps = settings.showNewTabWebApps,
-              showShortcuts = settings.showNewTabShortcuts,
-              onSelectSpace = { onPulseHaptic(); viewModel.switchSpace(it) },
-              onOpenOmnibox = { viewModel.setOmniboxFocused(true) },
-              onNavigate = { url ->
-                if (url == WorkspaceStore.DEX_STORE_EXTENSIONS_URL) {
-                  viewModel.openDexStoreExtensions()
-                } else {
-                  viewModel.navigateTo(url)
-                }
-              },
-              onOpenBitwarden = { viewModel.openBitwardenVault() },
-              onOpenExtensions = { viewModel.setActiveScreen(ActiveScreen.Extensions) },
-              onRetryDefaults = { viewModel.retryDefaultExtensions() },
-              onAddFavorite = { title, url -> viewModel.addFavorite(title, url) },
-              onUpdateFavorite = { id, title, url -> viewModel.updateFavorite(id, title, url) },
-              onRemoveFavorite = { id -> viewModel.removeFavorite(id) },
-              onLaunchWebApp = { viewModel.launchInstalledWebApp(it) },
-              onOpenBookmarks = { viewModel.setActiveScreen(ActiveScreen.Bookmarks) },
-              onOpenHistory = { viewModel.setActiveScreen(ActiveScreen.History) },
-              onOpenDownloads = { viewModel.setActiveScreen(ActiveScreen.Downloads) },
-              onOpenSettings = { viewModel.setActiveScreen(ActiveScreen.Settings) },
-            )
-          } else {
-            BrowserHostView(
-              session = viewModel.activeSession(),
-              onViewAttached = { viewModel.attachGeckoView(it) },
-              onViewDetached = { viewModel.detachGeckoView(it) },
-              modifier = Modifier.fillMaxSize(),
-            )
-
-            androidx.compose.animation.AnimatedVisibility(
-              visible = activeTab.loadError != null,
-              enter = fadeIn() + slideInVertically { it / 2 },
-              exit = fadeOut() + slideOutVertically { it / 2 },
-              modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(16.dp),
-            ) {
-              Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = MaterialTheme.shapes.medium,
-                tonalElevation = 4.dp,
-              ) {
-                Row(
-                  modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                  verticalAlignment = Alignment.CenterVertically,
-                ) {
-                  Text(
-                    text = activeTab.loadError.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.weight(1f),
-                  )
-                  TextButton(onClick = { viewModel.reloadOrStop() }) {
-                    Text(com.example.ui.localizedUiText("Reintentar"))
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      val inspectorContent: @Composable (Boolean, Modifier) -> Unit = { isSidePane, inspMod ->
-        InspectorPanel(
-          state = inspectorState,
-          isSidePane = isSidePane,
-          onSelectTab = { inspectorBridge.selectTab(it) },
-          onTogglePicker = { inspectorBridge.toggleElementPicker() },
-          onToggleDesignMode = { inspectorBridge.toggleDesignMode() },
-          onRefresh = {
-            inspectorBridge.requestDomSnapshot()
-            inspectorBridge.requestStorageSnapshot()
-          },
-          onReloadPage = { viewModel.reloadOrStop() },
-          onToggleExpand = { inspectorBridge.toggleExpanded() },
-          onClose = { viewModel.closeInspector() },
-          onSelectDomNode = { inspectorBridge.selectDomNode(it) },
-          onClearSelectedElement = { inspectorBridge.clearSelectedElement() },
-          onEditStyle = { sel, prop, value, remove -> inspectorBridge.editStyle(sel, prop, value, remove) },
-          onEditAttribute = { sel, name, value, remove -> inspectorBridge.editAttribute(sel, name, value, remove) },
-          onEditText = { sel, text -> inspectorBridge.editText(sel, text) },
-          onEditHtml = { sel, html -> inspectorBridge.editHtml(sel, html) },
-          onToggleHideNode = { sel -> inspectorBridge.toggleHideNode(sel) },
-          onDuplicateNode = { sel -> inspectorBridge.duplicateNode(sel) },
-          onDeleteNode = { sel -> inspectorBridge.deleteNode(sel) },
-          onConsoleFilterChange = { inspectorBridge.setConsoleFilter(it) },
-          onEvalJs = { inspectorBridge.evalJs(it) },
-          onClearConsole = { inspectorBridge.clearConsole() },
-          onNetworkFilterChange = { inspectorBridge.setNetworkFilter(it) },
-          onClearNetwork = { inspectorBridge.clearNetwork() },
-          onSetStorageKey = { scope, key, value -> inspectorBridge.setStorageKey(scope, key, value) },
-          onDeleteStorageKey = { scope, key -> inspectorBridge.deleteStorageKey(scope, key) },
-          onClearStatusMessage = { inspectorBridge.clearStatusMessage() },
-          modifier = inspMod,
-        )
-      }
-
-      BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-        val isWide = maxWidth >= 700.dp
-        if (showInspector && isWide) {
-          Row(modifier = Modifier.fillMaxSize()) {
-            pageContent(Modifier.weight(1f).fillMaxHeight().then(navPadMod))
-            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            inspectorContent(
-              true,
-              Modifier
-                .width(380.dp)
-                .fillMaxHeight()
-                .then(navPadMod)
-                .imePadding(),
-            )
-          }
-        } else if (showInspector) {
-          Column(modifier = Modifier.fillMaxSize()) {
-            pageContent(
-              Modifier
-                .weight(if (inspectorState.isExpanded) 0.22f else 0.52f)
-                .fillMaxWidth(),
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            inspectorContent(
-              false,
-              Modifier
-                .weight(if (inspectorState.isExpanded) 0.78f else 0.48f)
-                .fillMaxWidth()
-                .then(navPadMod)
-                .imePadding(),
-            )
-          }
-        } else {
-          pageContent(Modifier.fillMaxSize().then(navPadMod))
-        }
-      }
-
-      FindInPageBar(
-        state = findState,
-        onQueryChange = { viewModel.updateFindQuery(it) },
-        onPrev = { viewModel.findNext(backwards = true) },
-        onNext = { viewModel.findNext(backwards = false) },
-        onClose = { viewModel.closeFindInPage() },
-      )
-    }
-  }
-
-  val activeExtensionsCount = remember(extensions) {
-    extensions.count { it.installStatus == ExtensionInstallStatus.READY && it.enabled }
-  }
-  AnimatedContent(
-    targetState = toolbarMode,
-    transitionSpec = { fadeIn(spring(stiffness = 380f)) togetherWith fadeOut(spring(stiffness = 420f)) },
-    label = "toolbar_mode_switch",
-    modifier = Modifier.fillMaxSize(),
-  ) { mode ->
-    when (mode) {
-      ToolbarMode.COMPACT_TOP -> {
-        Column(modifier = Modifier.fillMaxSize()) {
-          CompactTopChrome(
-            tabCount = sameModeCount,
-            activeTab = activeTab,
-            uBlockBadge = uBlockBadge,
-            activeExtensionsCount = activeExtensionsCount,
-            activeSpace = activeSpace,
-            onToggleTabMute = { onPulseHaptic(); viewModel.toggleTabMute(activeTab.id) },
-            onOpenTranslationRestore = { viewModel.restoreOriginalPage() },
-            onOpenOmnibox = { viewModel.setOmniboxFocused(true) },
-            onBack = { viewModel.goBack() },
-            onForward = { viewModel.goForward() },
-            onReloadOrStop = { viewModel.reloadOrStop() },
-            onOpenUBlock = { viewModel.openExtensionPopup(ExtensionCatalog.UBLOCK_ID) },
-            onOpenBitwarden = { viewModel.openBitwardenExtension() },
-            onOpenExtensionsMenu = { viewModel.setShowExtensionsMenu(true) },
-            onOpenTabs = { onPulseHaptic(); viewModel.openTabsScreen() },
-            onOpenMenu = { viewModel.setShowMenuSheet(true) },
-            onOpenSecurity = { viewModel.setShowSecurityDialog(true) },
-          )
-          contentArea(Modifier.weight(1f).fillMaxWidth())
-        }
-      }
-
-      ToolbarMode.LEFT_RAIL -> {
-        Row(modifier = Modifier.fillMaxSize()) {
-          LeftRailChrome(
-            tabCount = sameModeCount,
-            activeTab = activeTab,
-            uBlockBadge = uBlockBadge,
-            activeExtensionsCount = activeExtensionsCount,
-            onOpenOmnibox = { viewModel.setOmniboxFocused(true) },
-            onBack = { viewModel.goBack() },
-            onForward = { viewModel.goForward() },
-            onReloadOrStop = { viewModel.reloadOrStop() },
-            onOpenUBlock = { viewModel.openExtensionPopup(ExtensionCatalog.UBLOCK_ID) },
-            onOpenBitwarden = { viewModel.openBitwardenExtension() },
-            onOpenExtensionsMenu = { viewModel.setShowExtensionsMenu(true) },
-            onOpenTabs = { viewModel.openTabsScreen() },
-            onOpenMenu = { viewModel.setShowMenuSheet(true) },
-          )
-          Column(modifier = Modifier.weight(1f).fillMaxHeight().statusBarsPadding()) {
-            LoadingProgressBar(tab = activeTab)
-            contentArea(Modifier.weight(1f).fillMaxWidth())
-          }
-        }
-      }
-
-      ToolbarMode.QUICK_ACCESS -> {
-        Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-          contentArea(Modifier.weight(1f).fillMaxWidth())
-          QuickAccessBottomChrome(
-            tabCount = sameModeCount,
-            activeTab = activeTab,
-            uBlockBadge = uBlockBadge,
-            activeExtensionsCount = activeExtensionsCount,
-            isTabsViewOpen = false,
-            onOpenOmnibox = { viewModel.setOmniboxFocused(true) },
-            onBack = { viewModel.goBack() },
-            onForward = { viewModel.goForward() },
-            onOpenUBlock = { viewModel.openExtensionPopup(ExtensionCatalog.UBLOCK_ID) },
-            onOpenBitwarden = { viewModel.openBitwardenExtension() },
-            onOpenExtensionsMenu = { viewModel.setShowExtensionsMenu(true) },
-            onToggleTabs = { viewModel.openTabsScreen() },
-            onOpenMenu = { viewModel.setShowMenuSheet(true) },
-          )
-        }
       }
     }
   }

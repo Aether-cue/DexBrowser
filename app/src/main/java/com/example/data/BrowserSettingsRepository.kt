@@ -5,10 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
@@ -78,7 +81,15 @@ class BrowserSettingsRepository(private val context: Context) {
     val ACTIVE_SPACE_ID = stringPreferencesKey("active_space_id")
   }
 
-  val settingsFlow: Flow<BrowserSettings> = context.komaDataStore.data.map { prefs ->
+  val settingsFlow: Flow<BrowserSettings> = context.komaDataStore.data
+    .catch { error ->
+      if (error is IOException) {
+        emit(emptyPreferences())
+      } else {
+        throw error
+      }
+    }
+    .map { prefs ->
     val customPalettes = decodeCustomPalettes(prefs[Keys.CUSTOM_PALETTES_JSON])
     val activeCustomId = prefs[Keys.ACTIVE_CUSTOM_PALETTE_ID]?.takeIf { id ->
       id.isNotBlank() && customPalettes.any { it.id == id }

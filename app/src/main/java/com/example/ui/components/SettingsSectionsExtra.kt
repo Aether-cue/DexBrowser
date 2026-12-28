@@ -120,7 +120,7 @@ fun SpacesSettingsCard(
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
               )
-              val palLabel = sp.customPaletteId?.let { id -> customPalettes.find { it.id == id }?.name } ?: sp.seed.label
+              val palLabel = sp.customPaletteId?.let { id -> customPalettes.find { it.id == id }?.name } ?: com.example.ui.localizedUiText(sp.seed.label)
               Text(
                 text = com.example.ui.localizedUiText("Paleta: $palLabel"),
                 style = MaterialTheme.typography.bodySmall,
@@ -132,7 +132,7 @@ fun SpacesSettingsCard(
               )
             }
             IconButton(onClick = { editing = sp }) {
-              Icon(Icons.Filled.Edit, contentDescription = "Editar ${sp.name}", modifier = Modifier.size(18.dp))
+              Icon(Icons.Filled.Edit, contentDescription = com.example.ui.localizedUiText("Editar ${sp.name}"), modifier = Modifier.size(18.dp))
             }
           }
         }
@@ -241,7 +241,7 @@ fun AdvancedCustomizationSettingsCard(
         FilterChip(
           selected = settings.cornerStyle == style,
           onClick = { onCornerStyleChange(style) },
-          label = { Text(style.label) },
+          label = { Text(com.example.ui.localizedUiText(style.label)) },
         )
       }
     }
@@ -254,7 +254,7 @@ fun AdvancedCustomizationSettingsCard(
         FilterChip(
           selected = settings.uiDensity == density,
           onClick = { onUiDensityChange(density) },
-          label = { Text(density.label) },
+          label = { Text(com.example.ui.localizedUiText(density.label)) },
         )
       }
     }
@@ -267,7 +267,7 @@ fun AdvancedCustomizationSettingsCard(
         FilterChip(
           selected = settings.animationSpeed == speed,
           onClick = { onAnimationSpeedChange(speed) },
-          label = { Text(speed.label) },
+          label = { Text(com.example.ui.localizedUiText(speed.label)) },
         )
       }
     }
@@ -324,7 +324,7 @@ fun TranslationAndMediaSettingsCard(
         FilterChip(
           selected = settings.preferredTranslateLang == lang.code,
           onClick = { onPreferredTranslateLangChange(lang.code) },
-          label = { Text(lang.label) },
+          label = { Text(com.example.ui.localizedUiText(lang.label)) },
         )
       }
     }
@@ -337,7 +337,7 @@ fun TranslationAndMediaSettingsCard(
         FilterChip(
           selected = settings.autoplayPolicy == policy,
           onClick = { onAutoplayPolicyChange(policy) },
-          label = { Text(policy.label) },
+          label = { Text(com.example.ui.localizedUiText(policy.label)) },
         )
       }
     }
@@ -404,7 +404,7 @@ fun ExternalAppsAndRulesSettingsCard(
         FilterChip(
           selected = settings.externalAppBehavior == behavior,
           onClick = { onExternalAppBehaviorChange(behavior) },
-          label = { Text(behavior.label) },
+          label = { Text(com.example.ui.localizedUiText(behavior.label)) },
         )
       }
     }
@@ -515,7 +515,7 @@ fun DesktopAndDownloadsSettingsCard(
           FilterChip(
             selected = settings.desktopWallpaper == preset,
             onClick = { onWallpaperChange(preset) },
-            label = { Text(preset.label) },
+            label = { Text(com.example.ui.localizedUiText(preset.label)) },
           )
         }
       FilterChip(
@@ -610,7 +610,7 @@ private fun ExtraSectionCard(
           )
         }
         Text(
-          text = title,
+          text = com.example.ui.localizedUiText(title),
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.onSurface,
         )
@@ -645,9 +645,9 @@ private fun ExtraToggleRow(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
-      Text(title, style = MaterialTheme.typography.bodyLarge)
+      Text(com.example.ui.localizedUiText(title), style = MaterialTheme.typography.bodyLarge)
       Text(
-        subtitle,
+        com.example.ui.localizedUiText(subtitle),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )

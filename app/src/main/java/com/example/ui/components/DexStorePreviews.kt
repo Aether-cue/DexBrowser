@@ -150,7 +150,9 @@ fun DexStoreAppIcon(
     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
     modifier = modifier.size(size),
   ) {
-    if (iconBitmap != null && !iconBitmap.isRecycled) {
+    if (hasCustomBrandIcon(item.iconKey)) {
+      CustomBrandIconBadge(iconKey = item.iconKey, size = size)
+    } else if (iconBitmap != null && !iconBitmap.isRecycled) {
       if (isOpaqueLogo) {
         Image(
           bitmap = iconBitmap.asImageBitmap(),

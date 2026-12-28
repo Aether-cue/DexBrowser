@@ -58,7 +58,7 @@ object PageTranslator {
     val result = linkedMapOf<String, String>()
     if (batch.size == 1) {
       val cleaned = translated
-        .replace(Regex("""\[\[\s*KOMA_0\s*]]"""), "")
+        .replace(Regex("""\[\[\s*KOMA_0\s*\]\]"""), "")
         .trim()
       if (cleaned.isNotBlank()) {
         result[batch[0].first] = cleaned
@@ -66,7 +66,7 @@ object PageTranslator {
       return result
     }
 
-    val markerRegex = Regex("""\[\[\s*KOMA_(\d+)\s*]]\s*""")
+    val markerRegex = Regex("""\[\[\s*KOMA_(\d+)\s*\]\]\s*""")
     val matches = markerRegex.findAll(translated).toList()
     if (matches.isEmpty()) {
       // Fallback: line-by-line matching if markers were stripped

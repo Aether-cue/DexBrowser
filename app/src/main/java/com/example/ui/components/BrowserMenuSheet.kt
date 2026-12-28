@@ -199,29 +199,29 @@ fun BrowserMenuSheet(
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           IconButton(onClick = { onBack(); onDismiss() }, enabled = activeTab.canGoBack && !activeTab.isHomePage) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Atrás"))
           }
           IconButton(onClick = { onForward(); onDismiss() }, enabled = activeTab.canGoForward && !activeTab.isHomePage) {
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Adelante")
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = com.example.ui.localizedUiText("Adelante"))
           }
           IconButton(onClick = { onReload(); onDismiss() }, enabled = !activeTab.isHomePage) {
-            Icon(Icons.Filled.Refresh, contentDescription = "Recargar")
+            Icon(Icons.Filled.Refresh, contentDescription = com.example.ui.localizedUiText("Recargar"))
           }
           IconButton(onClick = { onHome(); onDismiss() }) {
-            Icon(Icons.Filled.Home, contentDescription = "Inicio")
+            Icon(Icons.Filled.Home, contentDescription = com.example.ui.localizedUiText("Inicio"))
           }
           IconButton(onClick = { onToggleBookmark(); onDismiss() }, enabled = !activeTab.isHomePage) {
             Icon(
               imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-              contentDescription = if (isBookmarked) "Quitar marcador" else "Guardar marcador",
+              contentDescription = com.example.ui.localizedUiText(if (isBookmarked) "Quitar marcador" else "Guardar marcador"),
               tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             )
           }
           IconButton(onClick = { onCopyLink(); onDismiss() }, enabled = !activeTab.isHomePage) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = "Copiar enlace")
+            Icon(Icons.Filled.ContentCopy, contentDescription = com.example.ui.localizedUiText("Copiar enlace"))
           }
           IconButton(onClick = { onShare(); onDismiss() }, enabled = !activeTab.isHomePage) {
-            Icon(Icons.Filled.Share, contentDescription = "Compartir")
+            Icon(Icons.Filled.Share, contentDescription = com.example.ui.localizedUiText("Compartir"))
           }
         }
       }
@@ -249,7 +249,7 @@ fun BrowserMenuSheet(
           FilterChip(
             selected = toolbarMode == mode,
             onClick = { onSelectToolbarMode(mode) },
-            label = { Text(shortLabel, style = MaterialTheme.typography.labelMedium) },
+            label = { Text(com.example.ui.localizedUiText(shortLabel), style = MaterialTheme.typography.labelMedium) },
             modifier = Modifier.testTag("menu_mode_${mode.name.lowercase()}"),
           )
         }
@@ -372,7 +372,7 @@ fun BrowserMenuSheet(
             enabled = activeTab.zoomPercent > 50,
             modifier = Modifier.testTag("menu_zoom_out"),
           ) {
-            Icon(Icons.Filled.Remove, contentDescription = "Alejar zoom")
+            Icon(Icons.Filled.Remove, contentDescription = com.example.ui.localizedUiText("Alejar zoom"))
           }
           Surface(
             shape = RoundedCornerShape(10.dp),
@@ -400,7 +400,7 @@ fun BrowserMenuSheet(
             enabled = activeTab.zoomPercent < 200,
             modifier = Modifier.testTag("menu_zoom_in"),
           ) {
-            Icon(Icons.Filled.Add, contentDescription = "Acercar zoom")
+            Icon(Icons.Filled.Add, contentDescription = com.example.ui.localizedUiText("Acercar zoom"))
           }
         }
         MenuItemRow(
@@ -441,12 +441,13 @@ fun BrowserMenuSheet(
         if (isWebPage) {
           val isTranslated = activeTab.translationState.status == TranslationStatus.TRANSLATED
           val isTranslating = activeTab.translationState.status == TranslationStatus.TRANSLATING
+          val localizedTargetLang = com.example.ui.localizedUiText(translateLangLabel)
           MenuItemRow(
             icon = Icons.Filled.Translate,
             label = when {
               isTranslating -> "Traduciendo página…"
               isTranslated -> "Restaurar idioma original"
-              else -> "Traducir página a $translateLangLabel"
+              else -> "Traducir página a $localizedTargetLang"
             },
             onClick = {
               if (isTranslated) onRestoreOriginalPage() else onTranslatePage()
@@ -587,7 +588,7 @@ fun BrowserMenuSheet(
               FilterChip(
                 selected = webThemeIntensity == level,
                 onClick = { onSelectWebThemeIntensity(level) },
-                label = { Text(level.label, style = MaterialTheme.typography.labelMedium) },
+                label = { Text(com.example.ui.localizedUiText(level.label), style = MaterialTheme.typography.labelMedium) },
                 modifier = Modifier.testTag("menu_web_intensity_${level.wireValue}"),
               )
             }
@@ -643,7 +644,7 @@ fun BrowserMenuSheet(
                 ) {
                   Icon(
                     imageVector = Icons.Filled.Check,
-                    contentDescription = "${seed.label} activo",
+                    contentDescription = com.example.ui.localizedUiText("${seed.label} activo"),
                     tint = checkTint,
                     modifier = Modifier.size(14.dp),
                   )
@@ -696,7 +697,7 @@ private fun MenuItemRow(
     )
     Spacer(Modifier.width(16.dp))
     Text(
-      text = label,
+      text = com.example.ui.localizedUiText(label),
       style = MaterialTheme.typography.bodyLarge,
       color = MaterialTheme.colorScheme.onSurface,
     )

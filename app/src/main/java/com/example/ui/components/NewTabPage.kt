@@ -97,10 +97,12 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FilterChip
+import com.example.data.AppIconStyle
 import com.example.data.BookmarkEntity
 import com.example.data.ExtensionCatalog
 import com.example.data.ExtensionInstallStatus
 import com.example.data.FavoriteSite
+import com.example.data.HistoryEntity
 import com.example.data.InstalledExtensionState
 import com.example.data.InstalledWebApp
 import com.example.data.KomaSpace
@@ -108,6 +110,9 @@ import com.example.data.WorkspaceStore
 import com.example.engine.UrlUtils
 import com.example.ui.theme.komaBouncyScale
 import com.example.ui.theme.rememberKomaInteraction
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun NewTabPage(
@@ -124,6 +129,7 @@ fun NewTabPage(
   showFavorites: Boolean = true,
   showWebApps: Boolean = true,
   showShortcuts: Boolean = true,
+  desktopModeEnabled: Boolean = false,
   onSelectSpace: (String) -> Unit = {},
   onOpenOmnibox: () -> Unit,
   onNavigate: (String) -> Unit,
@@ -138,30 +144,12 @@ fun NewTabPage(
   onOpenHistory: () -> Unit = {},
   onOpenDownloads: () -> Unit = {},
   onOpenSettings: () -> Unit = {},
+  history: List<HistoryEntity> = emptyList(),
+  canReopenClosedTab: Boolean = false,
+  onReopenClosedTab: () -> Unit = {},
+  onOpenDexStore: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
-  val uBlock = extensions.find { it.id == ExtensionCatalog.UBLOCK_ID }
-  val bitwarden = extensions.find { it.id == ExtensionCatalog.BITWARDEN_ID }
-  val installingNames = buildList {
-    if (uBlock?.installStatus == ExtensionInstallStatus.INSTALLING) add("uBlock Origin")
-    if (bitwarden?.installStatus == ExtensionInstallStatus.INSTALLING) add("Bitwarden")
-    extensions
-      .filter {
-        it.id != ExtensionCatalog.UBLOCK_ID &&
-          it.id != ExtensionCatalog.BITWARDEN_ID &&
-          it.installStatus == ExtensionInstallStatus.INSTALLING
-      }
-      .forEach { add(it.name) }
-  }
-  val anyInstalling = installingNames.isNotEmpty()
-  val anyError = uBlock?.installStatus == ExtensionInstallStatus.ERROR ||
-    bitwarden?.installStatus == ExtensionInstallStatus.ERROR
-  val readyNames = buildList {
-    if (uBlock?.installStatus == ExtensionInstallStatus.READY) add("uBlock Origin")
-    if (bitwarden?.installStatus == ExtensionInstallStatus.READY) add("Bitwarden")
-  }
-  val bothReady = readyNames.size == 2
-
   var editMode by remember { mutableStateOf(false) }
   var showAddDialog by remember { mutableStateOf(false) }
   var editingFavorite by remember { mutableStateOf<FavoriteSite?>(null) }
@@ -211,7 +199,7 @@ fun NewTabPage(
             Box(contentAlignment = Alignment.Center) {
               Icon(
                 imageVector = Icons.Filled.VisibilityOff,
-                contentDescription = "Navegación privada",
+                contentDescription = com.example.ui.localizedUiText("Navegación privada"),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(30.dp),
               )
@@ -231,13 +219,27 @@ fun NewTabPage(
             textAlign = TextAlign.Center,
           )
         } else {
-          KomaEmblem(modifier = Modifier.size(56.dp))
+          MaterialYouIconBadge(
+            style = if (desktopModeEnabled) AppIconStyle.ORBIT else AppIconStyle.COMPASS,
+            cornerRadius = 18.dp,
+            modifier = Modifier.size(64.dp),
+          )
           Spacer(Modifier.height(10.dp))
           Text(
             text = customGreeting.trim().ifBlank { "DexBrowser" },
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
+          )
+          val dateSubtitle = remember {
+            SimpleDateFormat("EEEE d 'de' MMMM", Locale.getDefault())
+              .format(Date())
+              .replaceFirstChar { it.uppercase() }
+          }
+          Text(
+            text = dateSubtitle,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           if (spaces.size > 1) {
             Spacer(Modifier.height(10.dp))
@@ -314,6 +316,38 @@ fun NewTabPage(
           }
         }
 
+        if (canReopenClosedTab && !isPrivate) {
+          Spacer(Modifier.height(12.dp))
+          Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+            modifier = Modifier
+              .minimumInteractiveComponentSize()
+              .clip(RoundedCornerShape(16.dp))
+              .clickable(onClick = onReopenClosedTab)
+              .testTag("ntp_reopen_closed_tab"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Filled.History,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = com.example.ui.localizedUiText("Reabrir última pestaña cerrada"),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+              )
+            }
+          }
+        }
+
         if (showFavorites) {
           Spacer(Modifier.height(24.dp))
 
@@ -343,7 +377,7 @@ fun NewTabPage(
                 ) {
                   Icon(
                     imageVector = if (editMode) Icons.Filled.Check else Icons.Filled.Edit,
-                    contentDescription = if (editMode) "Terminar edición" else "Editar favoritos",
+                    contentDescription = com.example.ui.localizedUiText(if (editMode) "Terminar edición" else "Editar favoritos"),
                     tint = if (editMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                   )
@@ -483,6 +517,140 @@ fun NewTabPage(
           }
         }
 
+        if (bookmarks.isNotEmpty() && !isPrivate) {
+          Spacer(Modifier.height(22.dp))
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Text(
+              text = com.example.ui.localizedUiText("Marcadores guardados"),
+              style = MaterialTheme.typography.titleSmall,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text = com.example.ui.localizedUiText("Ver todo"),
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onOpenBookmarks)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+          }
+          Spacer(Modifier.height(8.dp))
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            bookmarks.take(8).forEach { bm ->
+              Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                modifier = Modifier
+                  .minimumInteractiveComponentSize()
+                  .clip(RoundedCornerShape(14.dp))
+                  .clickable { onNavigate(bm.url) },
+              ) {
+                Row(
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Filled.Bookmark,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(14.dp),
+                  )
+                  Text(
+                    text = bm.title.ifBlank { UrlUtils.displayHost(bm.url) },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 150.dp),
+                  )
+                }
+              }
+            }
+          }
+        }
+
+        val recentHistory = remember(history) {
+          history.distinctBy { it.url }.take(4)
+        }
+        if (recentHistory.isNotEmpty() && !isPrivate) {
+          Spacer(Modifier.height(22.dp))
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Text(
+              text = com.example.ui.localizedUiText("Continuar donde lo dejaste"),
+              style = MaterialTheme.typography.titleSmall,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text = com.example.ui.localizedUiText("Historial"),
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onOpenHistory)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+          }
+          Spacer(Modifier.height(8.dp))
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            recentHistory.forEach { visit ->
+              Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)),
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .clip(RoundedCornerShape(16.dp))
+                  .clickable { onNavigate(visit.url) },
+              ) {
+                Row(
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Filled.History,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                  )
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                      text = visit.title.ifBlank { UrlUtils.displayHost(visit.url) },
+                      style = MaterialTheme.typography.labelLarge,
+                      color = MaterialTheme.colorScheme.onSurface,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                      text = UrlUtils.displayHost(visit.url),
+                      style = MaterialTheme.typography.labelSmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                  }
+                }
+              }
+            }
+          }
+        }
+
         if (showShortcuts) {
           Spacer(Modifier.height(22.dp))
 
@@ -493,6 +661,12 @@ fun NewTabPage(
               .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
           ) {
+            QuickShortcutPill(
+              icon = Icons.Filled.Storefront,
+              label = "Dex Store",
+              onClick = onOpenDexStore,
+              testTag = "ntp_quick_store",
+            )
             QuickShortcutPill(
               icon = Icons.Filled.Bookmarks,
               label = if (bookmarks.isNotEmpty()) "Marcadores (${bookmarks.size})" else "Marcadores",
@@ -517,98 +691,6 @@ fun NewTabPage(
               onClick = onOpenSettings,
               testTag = "ntp_quick_settings",
             )
-          }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        // Subtle extension status chip
-        Surface(
-          shape = RoundedCornerShape(18.dp),
-          color = MaterialTheme.colorScheme.surfaceContainer,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-          modifier = Modifier
-            .clip(RoundedCornerShape(18.dp))
-            .clickable {
-              if (anyError) onRetryDefaults() else onOpenExtensions()
-            }
-            .testTag("ntp_extension_status_chip"),
-        ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            when {
-              anyInstalling -> {
-                CircularProgressIndicator(
-                  modifier = Modifier.size(16.dp),
-                  strokeWidth = 2.dp,
-                  color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                  text = "Instalando ${installingNames.joinToString(" y ")}…",
-                  style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-              anyError -> {
-                Icon(
-                  imageVector = Icons.Filled.Extension,
-                  contentDescription = null,
-                  modifier = Modifier.size(16.dp),
-                  tint = MaterialTheme.colorScheme.tertiary,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                  text = com.example.ui.localizedUiText("Sin conexión para instalar extensiones · Reintentar"),
-                  style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-              bothReady -> {
-                Icon(
-                  imageVector = Icons.Filled.Shield,
-                  contentDescription = null,
-                  modifier = Modifier.size(16.dp),
-                  tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                  text = com.example.ui.localizedUiText("uBlock Origin y Bitwarden activos"),
-                  style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-              readyNames.isNotEmpty() -> {
-                Icon(
-                  imageVector = Icons.Filled.Shield,
-                  contentDescription = null,
-                  modifier = Modifier.size(16.dp),
-                  tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                  text = "${readyNames.joinToString(" y ")} activo",
-                  style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-              else -> {
-                Icon(
-                  imageVector = Icons.Filled.Shield,
-                  contentDescription = null,
-                  modifier = Modifier.size(16.dp),
-                  tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                  text = com.example.ui.localizedUiText("Protección contra rastreo activa · Extensiones"),
-                  style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-            }
           }
         }
       }
@@ -764,7 +846,7 @@ private fun FavoriteTile(
           Box(contentAlignment = Alignment.Center) {
             Icon(
               Icons.Filled.Delete,
-              contentDescription = "Quitar ${favorite.title}",
+              contentDescription = com.example.ui.localizedUiText("Quitar ${favorite.title}"),
               tint = MaterialTheme.colorScheme.onError,
               modifier = Modifier.size(13.dp),
             )
@@ -812,7 +894,7 @@ private fun AddFavoriteTile(
       Box(contentAlignment = Alignment.Center) {
         Icon(
           imageVector = Icons.Filled.Add,
-          contentDescription = "Añadir favorito",
+          contentDescription = com.example.ui.localizedUiText("Añadir favorito"),
           tint = MaterialTheme.colorScheme.primary,
           modifier = Modifier.size(24.dp),
         )
@@ -846,7 +928,7 @@ private fun FavoriteEditorDialog(
     onDismissRequest = onDismiss,
     shape = RoundedCornerShape(28.dp),
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    title = { Text(titleText, style = MaterialTheme.typography.titleLarge) },
+    title = { Text(com.example.ui.localizedUiText(titleText), style = MaterialTheme.typography.titleLarge) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedTextField(
@@ -914,51 +996,6 @@ private fun FavoriteEditorDialog(
 }
 
 @Composable
-private fun KomaEmblem(modifier: Modifier = Modifier) {
-  val primaryColor = MaterialTheme.colorScheme.primary
-  val accentColor = MaterialTheme.colorScheme.tertiary
-  val sweepAnim = remember { Animatable(40f) }
-  LaunchedEffect(Unit) {
-    sweepAnim.animateTo(
-      targetValue = 290f,
-      animationSpec = spring(
-        dampingRatio = 0.68f,
-        stiffness = Spring.StiffnessLow,
-      ),
-    )
-  }
-  val infinite = rememberInfiniteTransition(label = "koma_emblem_pulse")
-  val dotScale by infinite.animateFloat(
-    initialValue = 0.94f,
-    targetValue = 1.12f,
-    animationSpec = infiniteRepeatable(
-      animation = tween(durationMillis = 1900),
-      repeatMode = RepeatMode.Reverse,
-    ),
-    label = "koma_dot_pulse",
-  )
-
-  Canvas(modifier = modifier) {
-    val strokeWidth = size.minDimension * 0.16f
-    val inset = strokeWidth / 2f
-    drawArc(
-      color = primaryColor,
-      startAngle = 35f,
-      sweepAngle = sweepAnim.value,
-      useCenter = false,
-      topLeft = Offset(inset, inset),
-      size = Size(size.width - strokeWidth, size.height - strokeWidth),
-      style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-    )
-    drawCircle(
-      color = accentColor,
-      radius = size.minDimension * 0.11f * dotScale,
-      center = Offset(size.width * 0.68f, size.height * 0.5f),
-    )
-  }
-}
-
-@Composable
 private fun QuickShortcutPill(
   icon: androidx.compose.ui.graphics.vector.ImageVector,
   label: String,
@@ -992,7 +1029,7 @@ private fun QuickShortcutPill(
         modifier = Modifier.size(16.dp),
       )
       Text(
-        text = label,
+        text = com.example.ui.localizedUiText(label),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         maxLines = 1,

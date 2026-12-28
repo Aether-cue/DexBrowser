@@ -186,7 +186,7 @@ fun InspectorPanel(
           ) {
             Icon(
               imageVector = Icons.Filled.GpsFixed,
-              contentDescription = "Seleccionar elemento en la página",
+              contentDescription = com.example.ui.localizedUiText("Seleccionar elemento en la página"),
               modifier = Modifier.size(19.dp),
             )
           }
@@ -204,7 +204,7 @@ fun InspectorPanel(
           ) {
             Icon(
               imageVector = Icons.Filled.EditNote,
-              contentDescription = "Activar edición directa del texto en la página",
+              contentDescription = com.example.ui.localizedUiText("Activar edición directa del texto en la página"),
               modifier = Modifier.size(21.dp),
             )
           }
@@ -214,7 +214,7 @@ fun InspectorPanel(
           ) {
             Icon(
               imageVector = Icons.Filled.Refresh,
-              contentDescription = "Actualizar inspección",
+              contentDescription = com.example.ui.localizedUiText("Actualizar inspección"),
               modifier = Modifier.size(19.dp),
             )
           }
@@ -229,7 +229,7 @@ fun InspectorPanel(
                 } else {
                   Icons.Filled.KeyboardArrowUp
                 },
-                contentDescription = if (state.isExpanded) "Reducir panel" else "Expandir panel",
+                contentDescription = com.example.ui.localizedUiText(if (state.isExpanded) "Reducir panel" else "Expandir panel"),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -240,7 +240,7 @@ fun InspectorPanel(
           ) {
             Icon(
               imageVector = Icons.Filled.Close,
-              contentDescription = "Cerrar inspector",
+              contentDescription = com.example.ui.localizedUiText("Cerrar inspector"),
               modifier = Modifier.size(19.dp),
             )
           }
@@ -295,7 +295,7 @@ fun InspectorPanel(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
               ) {
                 Text(
-                  text = tab.label,
+                  text = com.example.ui.localizedUiText(tab.label),
                   style = MaterialTheme.typography.labelMedium,
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
@@ -342,11 +342,13 @@ fun InspectorPanel(
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
               Text(
-                text = if (!state.lastError.isNullOrBlank()) {
-                  "Error al conectar el inspector: ${state.lastError}"
-                } else {
-                  "Recarga la página para conectar el inspector en vivo."
-                },
+                text = com.example.ui.localizedUiText(
+                  if (!state.lastError.isNullOrBlank()) {
+                    "Error al conectar el inspector: ${state.lastError}"
+                  } else {
+                    "Recarga la página para conectar el inspector en vivo."
+                  },
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (!state.lastError.isNullOrBlank()) {
                   MaterialTheme.colorScheme.error
@@ -416,7 +418,7 @@ fun InspectorPanel(
             tonalElevation = 4.dp,
           ) {
             Text(
-              text = state.statusMessage.orEmpty(),
+              text = com.example.ui.localizedUiText(state.statusMessage.orEmpty()),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.inverseOnSurface,
               maxLines = 1,
@@ -499,11 +501,13 @@ private fun ElementsTabContent(
         contentAlignment = Alignment.Center,
       ) {
         Text(
-          text = if (state.domNodes.isEmpty()) {
-            "Sin nodos cargados. Pulsa actualizar o usa el selector táctil."
-          } else {
-            "No hay nodos que coincidan con \"$query\"."
-          },
+          text = com.example.ui.localizedUiText(
+            if (state.domNodes.isEmpty()) {
+              "Sin nodos cargados. Pulsa actualizar o usa el selector táctil."
+            } else {
+              "No hay nodos que coincidan con \"$query\"."
+            },
+          ),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

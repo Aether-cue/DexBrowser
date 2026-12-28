@@ -198,7 +198,7 @@ fun ExtensionPopupSheet(
             ) {
               Icon(
                 imageVector = Icons.Filled.Refresh,
-                contentDescription = "Recargar extensión",
+                contentDescription = com.example.ui.localizedUiText("Recargar extensión"),
                 modifier = Modifier.size(19.dp),
               )
             }
@@ -208,7 +208,7 @@ fun ExtensionPopupSheet(
             ) {
               Icon(
                 imageVector = Icons.Filled.OpenInNew,
-                contentDescription = "Abrir como página de extensión",
+                contentDescription = com.example.ui.localizedUiText("Abrir como página de extensión"),
                 modifier = Modifier.size(19.dp),
               )
             }
@@ -219,7 +219,7 @@ fun ExtensionPopupSheet(
               ) {
                 Icon(
                   imageVector = Icons.Filled.Settings,
-                  contentDescription = "Opciones de la extensión",
+                  contentDescription = com.example.ui.localizedUiText("Opciones de la extensión"),
                   modifier = Modifier.size(19.dp),
                 )
               }
@@ -230,7 +230,7 @@ fun ExtensionPopupSheet(
             ) {
               Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = "Cerrar menú flotante",
+                contentDescription = com.example.ui.localizedUiText("Cerrar menú flotante"),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -309,7 +309,7 @@ fun BitwardenAutofillBar(
       ) {
         Icon(
           imageVector = Icons.Filled.Close,
-          contentDescription = "Ocultar sugerencia de Bitwarden",
+          contentDescription = com.example.ui.localizedUiText("Ocultar sugerencia de Bitwarden"),
           modifier = Modifier.size(18.dp),
         )
       }
@@ -527,7 +527,7 @@ private fun ContextActionRow(
     )
     Spacer(Modifier.width(12.dp))
     Text(
-      text = label,
+      text = com.example.ui.localizedUiText(label),
       style = MaterialTheme.typography.bodyLarge,
       color = MaterialTheme.colorScheme.onSurface,
     )
@@ -612,7 +612,7 @@ fun SiteSecurityDialog(
       )
     },
     title = {
-      Text(if (securityInfo.isSecure) "Conexión segura (HTTPS)" else "Conexión no cifrada")
+      Text(com.example.ui.localizedUiText(if (securityInfo.isSecure) "Conexión segura (HTTPS)" else "Conexión no cifrada"))
     },
     text = {
       Column {

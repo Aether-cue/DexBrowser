@@ -118,7 +118,7 @@ fun SitePermissionsRuleDialog(
             FilterChip(
               selected = extAppMode == mode,
               onClick = { extAppMode = mode },
-              label = { Text(mode.label, style = MaterialTheme.typography.labelSmall) },
+              label = { Text(com.example.ui.localizedUiText(mode.label), style = MaterialTheme.typography.labelSmall) },
             )
           }
         }
@@ -133,7 +133,7 @@ fun SitePermissionsRuleDialog(
               FilterChip(
                 selected = tempDurationMinutes == mins,
                 onClick = { tempDurationMinutes = mins },
-                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                label = { Text(com.example.ui.localizedUiText(label), style = MaterialTheme.typography.labelSmall) },
               )
             }
           }
@@ -153,14 +153,14 @@ fun SitePermissionsRuleDialog(
           Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
               Text(
-                text = if (customZoomEnabled) "Zoom fijo: ${zoomValue.roundToInt()}%" else "Zoom del sitio: Global",
+                text = com.example.ui.localizedUiText(if (customZoomEnabled) "Zoom fijo: ${zoomValue.roundToInt()}%" else "Zoom del sitio: Global"),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.weight(1f),
               )
               FilterChip(
                 selected = customZoomEnabled,
                 onClick = { customZoomEnabled = !customZoomEnabled },
-                label = { Text(if (customZoomEnabled) "Personalizado" else "Global") },
+                label = { Text(com.example.ui.localizedUiText(if (customZoomEnabled) "Personalizado" else "Global")) },
               )
             }
             if (customZoomEnabled) {
@@ -231,13 +231,13 @@ private fun PermissionDecisionSelector(
   onSelect: (PermissionDecision) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
+    Text(com.example.ui.localizedUiText(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       PermissionDecision.entries.forEach { decision ->
         FilterChip(
           selected = current == decision,
           onClick = { onSelect(decision) },
-          label = { Text(decision.label, style = MaterialTheme.typography.labelSmall) },
+          label = { Text(com.example.ui.localizedUiText(decision.label), style = MaterialTheme.typography.labelSmall) },
         )
       }
     }
@@ -252,13 +252,13 @@ private fun SiteTriStateSelector(
   onSelect: (SiteRuleTriState) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
+    Text(com.example.ui.localizedUiText(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       SiteRuleTriState.entries.forEach { state ->
         FilterChip(
           selected = current == state,
           onClick = { onSelect(state) },
-          label = { Text(state.label, style = MaterialTheme.typography.labelSmall) },
+          label = { Text(com.example.ui.localizedUiText(state.label), style = MaterialTheme.typography.labelSmall) },
         )
       }
     }
@@ -270,17 +270,18 @@ fun WebPermissionRuntimeDialog(
   prompt: PendingWebPermissionPrompt,
 ) {
   var rememberForSite by remember(prompt) { mutableStateOf(true) }
+  val permLabel = com.example.ui.localizedUiText(prompt.permissionType.label)
 
   AlertDialog(
     onDismissRequest = { prompt.onDecision(false, false) },
     shape = RoundedCornerShape(28.dp),
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     icon = { Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-    title = { Text(com.example.ui.localizedUiText("Permiso de ${prompt.permissionType.label.lowercase()}")) },
+    title = { Text(com.example.ui.localizedUiText("Permiso de ${permLabel.lowercase()}")) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-          text = com.example.ui.localizedUiText("El sitio ${prompt.host.ifBlank { prompt.uri }} solicita acceso a: ${prompt.permissionType.label}."),
+          text = com.example.ui.localizedUiText("El sitio ${prompt.host.ifBlank { prompt.uri }} solicita acceso a: $permLabel."),
           style = MaterialTheme.typography.bodyMedium,
         )
         FilterChip(
@@ -317,16 +318,18 @@ fun ExternalAppConfirmDialog(
     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     icon = { Icon(Icons.Filled.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
     title = {
-      Text(if (prompt.isPlayStore) "Redirección a Play Store" else "Abrir aplicación externa")
+      Text(com.example.ui.localizedUiText(if (prompt.isPlayStore) "Redirección a Play Store" else "Abrir aplicación externa"))
     },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-          text = if (prompt.sourceHost.isNotBlank()) {
-            "Desde ${prompt.sourceHost} se intenta abrir:"
-          } else {
-            "Este enlace intenta abrir otra aplicación instalada:"
-          },
+          text = com.example.ui.localizedUiText(
+            if (prompt.sourceHost.isNotBlank()) {
+              "Desde ${prompt.sourceHost} se intenta abrir:"
+            } else {
+              "Este enlace intenta abrir otra aplicación instalada:"
+            },
+          ),
           style = MaterialTheme.typography.bodyMedium,
         )
         Text(
@@ -365,7 +368,7 @@ fun ExternalAppConfirmDialog(
                 FilterChip(
                   selected = timedMinutes == mins,
                   onClick = { timedMinutes = mins },
-                  label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                  label = { Text(com.example.ui.localizedUiText(label), style = MaterialTheme.typography.labelSmall) },
                 )
               }
             }
@@ -398,7 +401,7 @@ fun ExternalAppConfirmDialog(
           prompt.onDecision(false, mode, timedMinutes)
         },
       ) {
-        Text(if (scopeSelection == "once") "No abrir" else "Bloquear regla")
+        Text(com.example.ui.localizedUiText(if (scopeSelection == "once") "No abrir" else "Bloquear regla"))
       }
     },
   )
@@ -489,16 +492,16 @@ fun SiteRulesManagerDialog(
                     Text(rule.host, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val effExt = rule.effectiveExternalAppMode()
                     val summary = buildList {
-                      if (effExt != ExternalAppRuleMode.GLOBAL) add("Apps: ${effExt.label}")
-                      if (rule.javaScript != SiteRuleTriState.DEFAULT) add("JS: ${rule.javaScript.label}")
-                      if (rule.desktopMode != SiteRuleTriState.DEFAULT) add("Escritorio: ${rule.desktopMode.label}")
-                      if (rule.materialYouWeb != SiteRuleTriState.DEFAULT) add("MY Web: ${rule.materialYouWeb.label}")
+                      if (effExt != ExternalAppRuleMode.GLOBAL) add(com.example.ui.localizedUiText("Apps: ${com.example.ui.localizedUiText(effExt.label)}"))
+                      if (rule.javaScript != SiteRuleTriState.DEFAULT) add(com.example.ui.localizedUiText("JS: ${com.example.ui.localizedUiText(rule.javaScript.label)}"))
+                      if (rule.desktopMode != SiteRuleTriState.DEFAULT) add(com.example.ui.localizedUiText("Escritorio: ${com.example.ui.localizedUiText(rule.desktopMode.label)}"))
+                      if (rule.materialYouWeb != SiteRuleTriState.DEFAULT) add(com.example.ui.localizedUiText("MY Web: ${com.example.ui.localizedUiText(rule.materialYouWeb.label)}"))
                       if (rule.customZoomPercent != null) add("Zoom ${rule.customZoomPercent}%")
-                      if (rule.camera != PermissionDecision.ASK) add("Cámara: ${rule.camera.label}")
-                      if (rule.microphone != PermissionDecision.ASK) add("Mic: ${rule.microphone.label}")
-                      if (rule.location != PermissionDecision.ASK) add("Ubicación: ${rule.location.label}")
-                      if (rule.notifications != PermissionDecision.ASK) add("Notif: ${rule.notifications.label}")
-                    }.joinToString(" · ").ifBlank { "Regla activa" }
+                      if (rule.camera != PermissionDecision.ASK) add(com.example.ui.localizedUiText("Cámara: ${com.example.ui.localizedUiText(rule.camera.label)}"))
+                      if (rule.microphone != PermissionDecision.ASK) add(com.example.ui.localizedUiText("Mic: ${com.example.ui.localizedUiText(rule.microphone.label)}"))
+                      if (rule.location != PermissionDecision.ASK) add(com.example.ui.localizedUiText("Ubicación: ${com.example.ui.localizedUiText(rule.location.label)}"))
+                      if (rule.notifications != PermissionDecision.ASK) add(com.example.ui.localizedUiText("Notif: ${com.example.ui.localizedUiText(rule.notifications.label)}"))
+                    }.joinToString(" · ").ifBlank { com.example.ui.localizedUiText("Regla activa") }
                     Text(
                       text = summary,
                       style = MaterialTheme.typography.bodySmall,
@@ -508,10 +511,10 @@ fun SiteRulesManagerDialog(
                     )
                   }
                   IconButton(onClick = { onEditRule(rule.host) }) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Editar reglas de ${rule.host}")
+                    Icon(Icons.Filled.Edit, contentDescription = com.example.ui.localizedUiText("Editar reglas de ${rule.host}"))
                   }
                   IconButton(onClick = { onDeleteRule(rule.host) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Eliminar reglas de ${rule.host}")
+                    Icon(Icons.Filled.Delete, contentDescription = com.example.ui.localizedUiText("Eliminar reglas de ${rule.host}"))
                   }
                 }
               }

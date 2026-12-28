@@ -123,7 +123,7 @@ fun InstallWebAppDialog(
     },
     title = {
       Text(
-        text = if (isExisting) "Editar app web" else "Instalar como app web",
+        text = com.example.ui.localizedUiText(if (isExisting) "Editar app web" else "Instalar como app web"),
         style = MaterialTheme.typography.titleLarge,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -198,7 +198,7 @@ fun InstallWebAppDialog(
                 if (isSelected) {
                   Icon(
                     Icons.Filled.Check,
-                    contentDescription = preset.label,
+                    contentDescription = com.example.ui.localizedUiText(preset.label),
                     tint = Color.White,
                     modifier = Modifier.size(18.dp),
                   )
@@ -255,7 +255,7 @@ fun InstallWebAppDialog(
         },
         modifier = Modifier.testTag("webapp_confirm_button"),
       ) {
-        Text(if (isExisting) "Guardar" else "Instalar")
+        Text(com.example.ui.localizedUiText(if (isExisting) "Guardar" else "Instalar"))
       }
     },
     dismissButton = {
@@ -290,9 +290,9 @@ private fun WebAppToggleRow(
     )
     Spacer(Modifier.width(10.dp))
     Column(modifier = Modifier.weight(1f)) {
-      Text(title, style = MaterialTheme.typography.bodyMedium)
+      Text(com.example.ui.localizedUiText(title), style = MaterialTheme.typography.bodyMedium)
       Text(
-        subtitle,
+        com.example.ui.localizedUiText(subtitle),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -307,9 +307,10 @@ fun DownloadConfirmDialog(request: PendingDownloadConfirm) {
   val host = remember(request.url) {
     runCatching { Uri.parse(request.url).host?.removePrefix("www.") }.getOrNull().orEmpty()
   }
-  val sizeLabel = remember(request.contentLength) {
+  val unknownSizeLabel = com.example.ui.localizedUiText("Tamaño desconocido")
+  val sizeLabel = remember(request.contentLength, unknownSizeLabel) {
     when {
-      request.contentLength <= 0L -> "Tamaño desconocido"
+      request.contentLength <= 0L -> unknownSizeLabel
       request.contentLength < 1024L -> "${request.contentLength} B"
       request.contentLength < 1024L * 1024L -> String.format(Locale.getDefault(), "%.1f KB", request.contentLength / 1024f)
       request.contentLength < 1024L * 1024L * 1024L -> String.format(Locale.getDefault(), "%.1f MB", request.contentLength / (1024f * 1024f))
@@ -352,7 +353,7 @@ fun DownloadConfirmDialog(request: PendingDownloadConfirm) {
         ) {
           Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-              text = request.fileName.ifBlank { "archivo" },
+              text = request.fileName.ifBlank { com.example.ui.localizedUiText("archivo") },
               style = MaterialTheme.typography.titleSmall,
               maxLines = 2,
               overflow = TextOverflow.Ellipsis,
@@ -493,9 +494,9 @@ private fun ClearDataCheckRow(
     Checkbox(checked = checked, onCheckedChange = null)
     Spacer(Modifier.width(8.dp))
     Column(modifier = Modifier.weight(1f)) {
-      Text(title, style = MaterialTheme.typography.bodyMedium)
+      Text(com.example.ui.localizedUiText(title), style = MaterialTheme.typography.bodyMedium)
       Text(
-        subtitle,
+        com.example.ui.localizedUiText(subtitle),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )

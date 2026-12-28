@@ -119,13 +119,13 @@ fun ExtensionsScreen(
         navigationIcon = {
           if (!embeddedInWindow) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("extensions_back_button")) {
-              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = com.example.ui.localizedUiText("Volver"))
             }
           }
         },
         actions = {
           IconButton(onClick = onOpenAmoStore, modifier = Modifier.testTag("extensions_open_amo")) {
-            Icon(Icons.Filled.OpenInNew, contentDescription = "Explorar Mozilla Add-ons")
+            Icon(Icons.Filled.OpenInNew, contentDescription = com.example.ui.localizedUiText("Explorar Mozilla Add-ons"))
           }
         },
       )
@@ -188,7 +188,7 @@ fun ExtensionsScreen(
               ) {
                 Icon(Icons.Filled.AddLink, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (enteredUrlInstalled) "Ya instalada" else "Instalar URL")
+                Text(com.example.ui.localizedUiText(if (enteredUrlInstalled) "Ya instalada" else "Instalar URL"))
               }
               OutlinedButton(
                 onClick = onImportLocalXpi,
@@ -310,7 +310,7 @@ fun ExtensionsScreen(
             Column(modifier = Modifier.weight(1f)) {
               Text(text = item.name, style = MaterialTheme.typography.titleMedium)
               Text(
-                text = item.summary,
+                text = com.example.ui.localizedUiText(item.summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -405,11 +405,13 @@ private fun InstalledExtensionCard(
             style = MaterialTheme.typography.titleMedium,
           )
           Text(
-            text = when (ext.installStatus) {
-              ExtensionInstallStatus.INSTALLING -> "Descargando e instalando…"
-              ExtensionInstallStatus.ERROR -> ext.errorMessage ?: "Error al instalar"
-              else -> ext.description.ifBlank { "Extensión activa de Firefox" }
-            },
+            text = com.example.ui.localizedUiText(
+              when (ext.installStatus) {
+                ExtensionInstallStatus.INSTALLING -> "Descargando e instalando…"
+                ExtensionInstallStatus.ERROR -> ext.errorMessage ?: "Error al instalar"
+                else -> ext.description.ifBlank { "Extensión activa de Firefox" }
+              },
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = if (ext.installStatus == ExtensionInstallStatus.ERROR) {
               MaterialTheme.colorScheme.tertiary
@@ -450,7 +452,7 @@ private fun InstalledExtensionCard(
           IconButton(onClick = onRequestUninstall) {
             Icon(
               imageVector = Icons.Filled.Delete,
-              contentDescription = "Desinstalar ${ext.name}",
+              contentDescription = com.example.ui.localizedUiText("Desinstalar ${ext.name}"),
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }

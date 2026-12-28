@@ -7,6 +7,29 @@ private data class UiTemplateTranslation(
 
 private val extraEnglishUiTranslations = mapOf(
   "Idioma de la app" to "App language",
+  "Ventanas en cascada" to "Cascade windows",
+  "Ventanas en mosaico" to "Tile windows",
+  "Mostrar / ocultar ventanas" to "Show / hide windows",
+  "Elegir fondo de pantalla" to "Choose wallpaper",
+  "Buscar apps, marcadores, historial..." to "Search apps, bookmarks, history...",
+  "Barra de marcadores" to "Bookmarks bar",
+  "Ocultar barra de marcadores" to "Hide bookmarks bar",
+  "Mostrar barra de marcadores" to "Show bookmarks bar",
+  "Buscar en la página (Ctrl+F)" to "Find in page (Ctrl+F)",
+  "Abrir en nueva ventana" to "Open in new window",
+  "Abrir en pestaña del navegador" to "Open in browser tab",
+  "Inicio de la app" to "App home",
+  "Recargar pestaña" to "Reload tab",
+  "Nueva ventana privada" to "New private window",
+  "Ventana privada" to "Private window",
+  "Nueva ventana" to "New window",
+  "Organizar ventanas" to "Arrange windows",
+  "Marcadores guardados" to "Saved bookmarks",
+  "Mitad izquierda" to "Left half",
+  "Mitad derecha" to "Right half",
+  "Cascada" to "Cascade",
+  "Mosaico" to "Tile",
+  "Ctrl+T nueva · Ctrl+L barra · Ctrl+F buscar" to "Ctrl+T new · Ctrl+L address · Ctrl+F find",
   "Chino · Próximamente" to "Chinese · Coming soon",
   "Automático (dispositivo)" to "Automatic (device)",
   "Arriba compacto" to "Compact top",
@@ -131,7 +154,21 @@ private val extraEnglishUiTranslations = mapOf(
   "Extensiones (\$readyExtCount)" to "Extensions (\$readyExtCount)",
   "Instaladas (\$readyCount)" to "Installed (\$readyCount)",
   "Copiar enlace de \${item.title}" to "Copy link to \${item.title}",
+  "Enlace copiado:" to "Link copied:",
   "Enlace copiado: \${UrlUtils.displayHost(item.url)}" to "Link copied: \${UrlUtils.displayHost(item.url)}",
+  "IA" to "AI",
+  "Comunicación" to "Communication",
+  "Nueva pestaña" to "New tab",
+  "Configuración" to "Settings",
+  "Personalizar tema" to "Customize theme",
+  "Favoritos rápidos" to "Quick favorites",
+  "Abrir en navegador móvil" to "Open in mobile browser",
+  "Sitio de escritorio activo" to "Desktop site enabled",
+  "Sitio móvil" to "Mobile site",
+  "Estudio Material You" to "Material You Studio",
+  "Vista previa en vivo" to "Live preview",
+  "Ventana de ejemplo" to "Sample window",
+  "Rastreadores bloqueados" to "Trackers blocked",
 )
 
 private val dexStoreEnglishTranslations = mapOf(
@@ -305,24 +342,81 @@ private val dexStoreEnglishTranslations = mapOf(
   "Consulta tu colección y recomendaciones." to "Browse your collection and recommendations.",
   "Audiolibros y más" to "Audiobooks and more",
   "Busca contenido disponible para tu cuenta." to "Find content available to your account.",
+  "Centro rápido de Dex" to "Dex Quick Center",
+  "Red activa" to "Network active",
+  "Sin internet" to "No internet",
+  "Sin conexión" to "Offline",
+  "En línea" to "Online",
+  "Datos móviles" to "Mobile data",
+  "Cargando" to "Charging",
+  "Batería" to "Battery",
+  "Tema" to "Theme",
+  "Oscuro" to "Dark",
+  "Claro" to "Light",
+  "Sistema" to "System",
+  "Pantalla completa" to "Fullscreen",
+  "Barras ocultas" to "Bars hidden",
+  "Mostrar todo" to "Show all",
+  "Antirrastreo" to "Tracking shield",
+  "Estricto" to "Strict",
+  "Estándar" to "Standard",
+  "Reabrir pestaña" to "Reopen tab",
+  "Última cerrada" to "Last closed",
+  "Sin recientes" to "None recent",
+  "Abrir ventana privada" to "Open private window",
+  "Descargas recientes" to "Recent downloads",
+  "Ver todas" to "See all",
+  "Ver todo" to "See all",
+  "Descargando" to "Downloading",
+  "No hay descargas recientes." to "No recent downloads.",
+  "Abrir en reproductor integrado" to "Open in built-in player",
+  "Continuar donde lo dejaste" to "Continue where you left off",
+  "Reabrir última pestaña cerrada" to "Reopen last closed tab",
+  "Maximizar" to "Maximize",
+  "Volver app" to "Make app",
+  "App lista" to "App ready",
+  "Volver esta página una app" to "Turn this page into an app",
+  "Buscador de DexBrowser" to "DexBrowser Search",
+  "Busca páginas y conviértelas en apps" to "Search pages and turn them into apps",
+  "Buscar páginas o escribir URL..." to "Search pages or enter URL...",
+  "Buscador" to "Search",
 )
 
 private val uiTemplateTranslations: List<UiTemplateTranslation> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-  (EnglishUiTranslations.values.entries + extraEnglishUiTranslations.entries + dexStoreEnglishTranslations.entries)
-    .filter { it.key.contains('$') }
+  (
+    EnglishUiTranslations.values.entries +
+      extraEnglishUiTranslations.entries +
+      dexStoreEnglishTranslations.entries +
+      dexStoreMoreEnglishTranslations.entries +
+      appEngineAndComponentsTranslations.entries
+    )
+    .filter { it.key.contains('$') && it.key != it.value }
     .mapNotNull { (source, translation) ->
       source.toUiTemplateRegex()?.let { UiTemplateTranslation(it, translation) }
     }
     .sortedByDescending { it.pattern.pattern.length }
 }
 
+private fun translateExactOnly(text: String): String =
+  extraEnglishUiTranslations[text]
+    ?: dexStoreEnglishTranslations[text]
+    ?: dexStoreMoreEnglishTranslations[text]
+    ?: appEngineAndComponentsTranslations[text]
+    ?: EnglishUiTranslations.values[text]
+    ?: text
+
 internal fun EnglishUiTranslations.translate(text: String): String {
   extraEnglishUiTranslations[text]?.let { return it }
   dexStoreEnglishTranslations[text]?.let { return it }
+  dexStoreMoreEnglishTranslations[text]?.let { return it }
+  appEngineAndComponentsTranslations[text]?.let { return it }
   values[text]?.let { return it }
   for (entry in uiTemplateTranslations) {
     val match = entry.pattern.matchEntire(text) ?: continue
-    val captures = (1 until match.groups.size).map { match.groups[it]?.value.orEmpty() }
+    val captures = (1 until match.groups.size).map {
+      val rawCapture = match.groups[it]?.value.orEmpty()
+      translateExactOnly(rawCapture)
+    }
     return entry.translation.replace(UI_PLACEHOLDER_PATTERN) { placeholder ->
       captures.getOrNull(placeholder.range.firstPlaceholderIndex(entry.translation)) ?: placeholder.value
     }
@@ -330,7 +424,7 @@ internal fun EnglishUiTranslations.translate(text: String): String {
   return text
 }
 
-private val UI_PLACEHOLDER_PATTERN = Regex("""\$\{[^}]+}|\$[A-Za-z_][A-Za-z0-9_]*""")
+private val UI_PLACEHOLDER_PATTERN = Regex("""\$\{[^\}]+\}|\$[A-Za-z_][A-Za-z0-9_]*""")
 
 private fun IntRange.firstPlaceholderIndex(template: String): Int {
   val prefix = template.substring(0, first)
@@ -338,6 +432,8 @@ private fun IntRange.firstPlaceholderIndex(template: String): Int {
 }
 
 private fun String.toUiTemplateRegex(): Regex? {
+  val staticWithoutPlaceholders = replace(UI_PLACEHOLDER_PATTERN, "")
+  if (staticWithoutPlaceholders.none { it.isLetter() }) return null
   val pattern = StringBuilder("^")
   var index = 0
   var placeholderCount = 0

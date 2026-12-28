@@ -75,6 +75,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -145,17 +147,22 @@ fun DexStoreView(
   }
 
   LaunchedEffect(Unit) {
+    val semaphore = Semaphore(6)
     coroutineScope {
-      DexStoreCatalog.items.map { item ->
-        async {
-          if (item.id !in storeLogos) {
-            val bmp = onFetchLogo(item.url)
-            if (bmp != null) {
-              storeLogos[item.id] = bmp
+      DexStoreCatalog.items
+        .filterNot { hasCustomBrandIcon(it.iconKey) }
+        .map { item ->
+          async {
+            if (item.id !in storeLogos) {
+              semaphore.withPermit {
+                val bmp = runCatching { onFetchLogo(item.url) }.getOrNull()
+                if (bmp != null) {
+                  storeLogos[item.id] = bmp
+                }
+              }
             }
           }
-        }
-      }.awaitAll()
+        }.awaitAll()
     }
   }
 
@@ -800,11 +807,12 @@ private fun DexStoreAppDetailPage(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.weight(1f),
       )
+      val copiedLinkPrefix = com.example.ui.localizedUiText("Enlace copiado:")
       IconButton(
         onClick = {
-          val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-          cm.setPrimaryClip(ClipData.newPlainText("url", item.url))
-          onNotify(com.example.ui.localizedUiText("Enlace copiado: ${UrlUtils.displayHost(item.url)}"))
+          val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+          cm?.setPrimaryClip(ClipData.newPlainText("url", item.url))
+          onNotify("$copiedLinkPrefix ${UrlUtils.displayHost(item.url)}")
         },
         modifier = Modifier.testTag("store_detail_share"),
       ) {

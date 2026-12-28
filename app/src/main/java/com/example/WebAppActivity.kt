@@ -116,6 +116,13 @@ class WebAppActivity : ComponentActivity() {
   private var attachedView: GeckoView? = null
   private var isSessionClosed = false
 
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(newBase)
+    runCatching {
+      applyOverrideConfiguration(AppLocaleManager.buildLocaleOverrideConfiguration(newBase))
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     runCatching { enableEdgeToEdge() }
@@ -414,7 +421,7 @@ class WebAppActivity : ComponentActivity() {
           return when (decision) {
             com.example.engine.ExternalAppGuard.InterceptDecision.AllowInBrowser -> AllowOrDeny.ALLOW
             is com.example.engine.ExternalAppGuard.InterceptDecision.BlockSilently -> {
-              Toast.makeText(context, decision.reasonMessage, Toast.LENGTH_SHORT).show()
+              Toast.makeText(context, com.example.ui.localizeTextForContext(context, decision.reasonMessage), Toast.LENGTH_SHORT).show()
               AllowOrDeny.DENY
             }
             is com.example.engine.ExternalAppGuard.InterceptDecision.LaunchExternal -> {
@@ -423,7 +430,7 @@ class WebAppActivity : ComponentActivity() {
             }
             is com.example.engine.ExternalAppGuard.InterceptDecision.AskUser -> {
               if (latestSettings.desktopModeEnabled && latestSettings.blockExternalAppsInDesktopMode) {
-                Toast.makeText(context, "Redirección a app externa bloqueada en modo escritorio", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, com.example.ui.localizeTextForContext(context, "Redirección a app externa bloqueada en modo escritorio"), Toast.LENGTH_SHORT).show()
               } else {
                 launchExternalUri(context, decision.url)
               }
@@ -623,7 +630,7 @@ class WebAppActivity : ComponentActivity() {
                 ) {
                   Icon(
                     imageVector = if (canGoBack) Icons.AutoMirrored.Filled.ArrowBack else Icons.Filled.Close,
-                    contentDescription = if (canGoBack) "Atrás" else "Cerrar",
+                    contentDescription = com.example.ui.localizedUiText(if (canGoBack) "Atrás" else "Cerrar"),
                   )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -648,11 +655,11 @@ class WebAppActivity : ComponentActivity() {
                   loadError = null
                   runCatching { sessionHolder?.reload() }
                 }) {
-                  Icon(Icons.Filled.Refresh, contentDescription = "Recargar")
+                  Icon(Icons.Filled.Refresh, contentDescription = com.example.ui.localizedUiText("Recargar"))
                 }
                 Box {
                   IconButton(onClick = { menuExpanded = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = "Más opciones")
+                    Icon(Icons.Filled.MoreVert, contentDescription = com.example.ui.localizedUiText("Más opciones"))
                   }
                   DropdownMenu(
                     expanded = menuExpanded,
@@ -671,8 +678,8 @@ class WebAppActivity : ComponentActivity() {
                       leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
                       onClick = {
                         menuExpanded = false
-                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("url", currentUrl))
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        cm?.setPrimaryClip(ClipData.newPlainText("url", currentUrl))
                       },
                     )
                     DropdownMenuItem(
@@ -686,7 +693,7 @@ class WebAppActivity : ComponentActivity() {
                             putExtra(Intent.EXTRA_SUBJECT, pageTitle)
                             putExtra(Intent.EXTRA_TEXT, currentUrl)
                           }
-                          startActivity(Intent.createChooser(share, "Compartir"))
+                          startActivity(Intent.createChooser(share, com.example.ui.localizeTextForContext(context, "Compartir")))
                         }
                       },
                     )
@@ -877,13 +884,13 @@ private fun WebAppErrorOverlay(
       }
       Spacer(Modifier.height(16.dp))
       Text(
-        text = title,
+        text = com.example.ui.localizedUiText(title),
         style = MaterialTheme.typography.titleMedium,
         textAlign = TextAlign.Center,
       )
       Spacer(Modifier.height(8.dp))
       Text(
-        text = message,
+        text = com.example.ui.localizedUiText(message),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
